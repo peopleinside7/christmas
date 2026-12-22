@@ -122,6 +122,7 @@ git checkout vX.Y.Z -- index.html css js assets       # ② 그 버전의 앱 �
 ├─ CLAUDE.md            ← 이 파일
 ├─ CHANGELOG.md         ← 버전별 변경 기록 (되돌리기의 지도)
 ├─ README.md            ← 실행 방법 · 구글 설문 연결 순서 (사용자용)
+├─ 실행.bat             ← 더블클릭으로 켜기 (서버 시작 + 브라우저 열기). 줄바꿈은 CRLF, 글자는 UTF-8(BOM 없음)
 ├─ index.html           ← 진입점. 주소 끝 #/… 로 화면을 나눈다
 ├─ css/app.css          ← 디자인의 전부 (색은 :root 토큰만)
 ├─ js/                  ← 불러오는 순서 고정: core → qr → screen → join → admin → main
@@ -194,7 +195,7 @@ git checkout vX.Y.Z -- index.html css js assets       # ② 그 버전의 앱 �
 
 ```bash
 for f in js/*.js; do node --check "$f"; done      # 문법
-python -m http.server 8765                         # 실행 → http://localhost:8765
+python -m http.server 8765                         # 실행 → http://localhost:8765  (사용자는 실행.bat 더블클릭)
 ```
 
 브라우저에서 (콘솔 오류 0건이어야 한다):
