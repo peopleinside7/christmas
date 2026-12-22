@@ -1,5 +1,10 @@
 # 변경 기록
 
+## (버전 변경 없음) — 2026-12-22 이미지 공개
+- 요청: 보류했던 이미지도 공개 저장소에 올리기
+- 바꾼 것: `assets/bg24.jpg` · `bg25.jpg` · `x_*.jpg`(8장) 추가, `.gitignore` 의 보류 항목 삭제, `CLAUDE.md` 2.4 · 8장 갱신. 앱 코드는 그대로
+- 검사: GitHub의 assets 폴더에 14개 파일이 있는지 확인
+
 ## v0.2.1 — 2026-12-22
 - 요청: 1. 기존 앱 규칙서를 참고한 CLAUDE.md 2. 앱 제목을 「하늘 영광 땅에 평화 Christmas」로 3. GitHub(peopleinside7/christmas)에 커밋
 - 바꾼 것: 앱 제목 — 브라우저 탭 · 첫 화면 · 관리자 로그인 · 관리자 사이드바 로고 · 백업 파일 이름 · README · 기획서 (`index.html` · `js/main.js` · `js/admin.js` · `css/app.css`). `CLAUDE.md` · `.gitignore` 새로 만듦
