@@ -1,0 +1,21 @@
+# 공개 저장소 — 실명 · 비밀값 · 다른 사람의 사진은 올리지 않는다 (CLAUDE.md 2.4)
+
+# 디자인 참조 원본 (다른 사람의 사진 · 시안)
+ui참조/
+
+# 사용자 공개 승인 대기 (2026-12-22) — 승인되면 아래 세 줄을 지운다
+assets/bg24.jpg
+assets/bg25.jpg
+assets/x_*.jpg
+
+# 실명이 들어가는 것
+*백업*.json
+*명단*
+*.local.*
+
+# 시험 · 도구
+_*.csv
+_patch.py
+.claude/
+node_modules/
+.env*

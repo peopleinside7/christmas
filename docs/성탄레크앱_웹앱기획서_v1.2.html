@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주성령교회 하늘 영광 땅에 평화 Christmas · 웹앱 기획서 v1.2</title>
+<style>
+:root{
+  --brand:#C1121F;--brand-strong:#9B0E19;--brand-soft:#FDECEF;--brand-line:#F3C4CC;
+  --gold:#A8741F;--gold-s:#FBF4E4;--gold-b:#EBD9A8;
+  --red:#A32B36;--red-s:#FBECEC;--red-b:#F2C3C6;
+  --green:#1A6B4A;--green-s:#E7F5EE;--green-b:#B9E2CC;
+  --bg:#FBF6F2;--card:#fff;--muted:#F7F0F1;--border:#EFDFE3;
+  --tx:#3A2A2E;--tx2:#7A6A6F;--tx3:#AB9DA2;
+  --sans:"Pretendard","Malgun Gothic",-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;
+  --mono:ui-monospace,Consolas,"D2Coding",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14.5px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.3}
+code{font-family:var(--mono);font-size:.86em;background:var(--muted);border:1px solid var(--border);border-radius:5px;padding:.05em .38em;color:var(--brand-strong)}
+pre{font-family:var(--mono);font-size:12px;line-height:1.45;background:#fff;color:var(--tx);border:1px solid var(--brand-line);border-radius:12px;padding:14px 16px;overflow:auto;margin:12px 0}
+.shell{display:flex;min-height:100vh}
+.toc{position:sticky;top:0;height:100vh;width:264px;flex:none;overflow-y:auto;background:var(--card);border-right:1px solid var(--border);padding:20px 14px 40px}
+.toc .lg{display:flex;align-items:center;gap:10px;padding:0 6px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.toc .lg b{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--brand);color:#FFD978;font-size:18px}
+.toc .lg span{font-weight:800;font-size:15px;line-height:1.25}
+.toc .lg small{display:block;font-weight:500;font-size:11.5px;color:var(--tx2)}
+.toc .sec{font-weight:800;font-size:11.5px;color:var(--tx3);margin:14px 6px 4px;letter-spacing:.04em}
+.toc a{display:flex;gap:8px;padding:5px 8px;border-radius:7px;color:var(--tx2);font-size:13.2px}
+.toc a:hover{background:var(--brand-soft);color:var(--brand);text-decoration:none}
+.toc a i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--tx3);width:18px;flex:none;padding-top:2px}
+main{flex:1;min-width:0;padding:34px 44px 90px;max-width:1080px}
+.hero{background:linear-gradient(135deg,#3A070C,#9B0E19 55%,#0F3F3A);color:#fff;border-radius:18px;padding:30px 34px;margin-bottom:26px}
+.hero h1{margin:6px 0 8px;font-size:30px}
+.hero p{margin:0;color:#F6E1E3;max-width:720px}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero .tags span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 12px;font-size:12.5px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;color:#FFD978}
+.part{margin:44px 0 8px;font-size:12.5px;font-weight:800;color:var(--gold);letter-spacing:.06em;border-bottom:2px solid var(--gold-b);padding-bottom:6px}
+section{margin:22px 0 34px}
+section>h2{font-size:21px;margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
+section>h2 .n{font-family:var(--mono);font-size:13px;color:#fff;background:var(--brand);border-radius:7px;padding:2px 8px}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:8px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:10px 0;font-size:13.5px}
+th,td{padding:8px 11px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--muted);font-weight:700;font-size:12.5px;color:var(--tx2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.c,th.c{text-align:center}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:10px 0}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.card h4{margin:0 0 4px;font-size:14.5px}
+.card p{margin:2px 0;color:var(--tx2);font-size:13.5px}
+.note{border-left:4px solid var(--gold);background:var(--gold-s);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+.warn{border-left:4px solid var(--red);background:var(--red-s);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+.ok{border-left:4px solid var(--green);background:var(--green-s);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;font-size:13.5px}
+.b{display:inline-block;border-radius:999px;padding:0 9px;font-size:11.5px;font-weight:700;line-height:20px;white-space:nowrap}
+.b.p0{background:var(--red-s);color:var(--red);border:1px solid var(--red-b)}
+.b.p1{background:var(--gold-s);color:var(--gold);border:1px solid var(--gold-b)}
+.b.p2{background:var(--muted);color:var(--tx2);border:1px solid var(--border)}
+.b.done{background:var(--green-s);color:var(--green);border:1px solid var(--green-b)}
+.b.d24{background:#E6F0EC;color:#2F5F52;border:1px solid #C4DBD2}
+.b.d25{background:#FBF4E4;color:#8A5A10;border:1px solid #EBD9A8}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.foot{margin-top:50px;color:var(--tx3);font-size:12.5px;border-top:1px solid var(--border);padding-top:14px}
+@media(max-width:900px){.toc{display:none}main{padding:20px 16px 60px}.g2,.g3{grid-template-columns:1fr}}
+@media print{.toc{display:none}main{max-width:none;padding:0}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="toc">
+  <div class="lg"><b>★</b><span>하늘 영광 땅에 평화<small>Christmas · 웹앱 기획서 v1.2</small></span></div>
+  <div class="sec">개요</div>
+  <a href="#s01"><i>01</i>이 문서 읽는 법</a>
+  <a href="#s02"><i>02</i>제품 정의 · 목표</a>
+  <a href="#s03"><i>03</i>큐시트 ↔ 앱 장면 지도</a>
+  <a href="#s04"><i>04</i>사용자 · 권한</a>
+  <div class="sec">화면과 기능</div>
+  <a href="#s05"><i>05</i>화면 구조 (IA)</a>
+  <a href="#s06"><i>06</i>공통 기능</a>
+  <a href="#s07"><i>07</i>스크린 장면 12종</a>
+  <a href="#s08"><i>08</i>참여자 페이지</a>
+  <a href="#s09"><i>09</i>관리자 페이지</a>
+  <a href="#s10"><i>10</i>기능 요구사항</a>
+  <div class="sec">규칙</div>
+  <a href="#s11"><i>11</i>상태 목록</a>
+  <a href="#s12"><i>12</i>진행 규칙</a>
+  <a href="#s13"><i>13</i>예외 · 빈 상태 문장</a>
+  <div class="sec">데이터 · 보안</div>
+  <a href="#s14"><i>14</i>데이터 모델</a>
+  <a href="#s15"><i>15</i>개인정보 · 보안</a>
+  <div class="sec">디자인</div>
+  <a href="#s16"><i>16</i>디자인 시스템</a>
+  <a href="#s17"><i>17</i>화면 설계</a>
+  <div class="sec">구현 · 품질</div>
+  <a href="#s18"><i>18</i>기술 구조</a>
+  <a href="#s19"><i>19</i>일정 · 작업 순서</a>
+  <a href="#s20"><i>20</i>리허설 점검표</a>
+  <a href="#s21"><i>21</i>리스크 · 대응</a>
+  <a href="#s22"><i>22</i>미결 사항 · 변경 이력</a>
+</nav>
+<main>
+
+<div class="hero">
+  <div class="eyebrow">주성령교회 · 2026 성탄절 2부 레크리에이션</div>
+  <h1>하늘 영광 땅에 평화 Christmas — 웹앱 기획서</h1>
+  <p>12월 24일 · 25일 각 15분. 무대 중앙 대형 스크린에 띄워 놓고 룰렛 · 행운번호 추첨 · 사다리타기 · 제시어 · 감동사연 · 퀴즈 · 선물상자를 진행하는 진행용 웹앱의 제품 요구사항 문서입니다.</p>
+  <div class="tags"><span>문서 v1.2 · 2026-12-22</span><span>기준: 행사기획서 V13 (12/19 최종회의 반영)</span><span>상태: 프로토타입 v0.2.1 반영</span><span>앱 관리자: 유향 박사(레크 · 앱 담당)</span></div>
+</div>
+
+<div class="part">개요 — 무엇을, 왜, 누구를 위해</div>
+
+<section id="s01">
+  <h2><span class="n">01</span>이 문서 읽는 법</h2>
+  <table>
+    <tr><th>근거 자료</th><th>이 문서에서 쓰는 방식</th></tr>
+    <tr><td>주성령교회 성탄절 행사기획서 V13 (경량)</td><td>큐시트 · 「앱 제작 요구사항」 9개 항목 · 최종 운영 원칙을 <b>그대로</b> 옮겼습니다. 행사 내용은 이 문서에서 바꾸지 않습니다.</td></tr>
+    <tr><td>제작 가이드 (ECS Campus PRD v1.1 · 앱 작업 규칙서)</td><td>문서 구성(개요 → 화면 → 규칙 → 데이터 → 디자인 → 구현)과 제작 원칙 — 버전 표기, 화면이 아니라 저장소 기준 판정, 되돌릴 수 없는 동작은 확인창, 색은 토큰으로 — 을 따랐습니다.</td></tr>
+    <tr><td>디자인 참조 (2026-12-22 첨부 · <code>ui참조/</code>)</td><td>성탄 사진 4장(빨강 보케 트리 · 크림 트리와 눈사람 · 청록 금빛 장식 · 랜턴)에서 색과 분위기를, <code>main</code> 시안(Secret Santa 대시보드)에서 관리자 메인 화면의 구조를 가져왔습니다. → 16 · 17장</td></tr>
+    <tr><td>이번 요청 (2026-12-22)</td><td>「퀴즈 · 선물 나눠주는 게임 · 배경화면 · 사연 · 럭키드로우 · 사다리」, 「스크린 화면 · 사용자 화면 · 어드민 접속 페이지」, 「사용자 로그인 아이디 없음」.</td></tr>
+  </table>
+  <p>표기: <span class="b d24">24일</span> <span class="b d25">25일</span>은 쓰는 날, <span class="b p0">P0</span>는 행사에 꼭 필요, <span class="b p1">P1</span>은 있으면 좋음, <span class="b p2">P2</span>는 행사 뒤. <span class="b done">프로토</span>는 이번 프로토타입에 들어간 기능입니다.</p>
+  <div class="note">행사기획서 V13에 <b>없는</b> 기능은 「퀴즈」와 「선물상자 뽑기」 두 가지입니다. 이번 요청에 따라 넣되, 15분 큐시트에는 끼워 넣지 않고 <b>예비 프로그램</b>(시간이 남거나 순서를 바꿔야 할 때 쓰는 것)으로 둡니다. → 22장 미결 Q5</div>
+</section>
+
+<section id="s02">
+  <h2><span class="n">02</span>제품 정의 · 목표</h2>
+  <div class="card"><h4>한 줄 정의</h4><p>진행자 한 사람이 노트북의 관리자 화면에서 누르면, 무대 대형 스크린이 그대로 따라 움직이는 <b>성탄 레크리에이션 진행판</b>.</p></div>
+  <h3>왜 필요한가</h3>
+  <ul>
+    <li><b>15분에 12건(24일) · 10개 순서(25일)</b>를 소화해야 합니다. 추첨 한 번에 30초가 넘으면 시간이 모자랍니다.</li>
+    <li>룰렛 · 사다리 · 사연 · QR을 서로 다른 사이트에서 띄우면 창을 바꾸는 동안 스크린이 비고, 방송팀과 손발이 어긋납니다.</li>
+    <li>「같은 번호가 두 번 나옴」, 「공개에 동의하지 않은 사연이 화면에 나감」은 현장에서 되돌릴 수 없는 사고입니다. 앱이 규칙으로 막아야 합니다.</li>
+  </ul>
+  <h3>목표와 성공 기준</h3>
+  <table>
+    <tr><th>목표</th><th>잴 수 있는 기준</th></tr>
+    <tr><td>조작이 빠르다</td><td>큐 하나를 스크린에 띄우는 데 <b>누르기 2번 이내</b>. 추첨 1건(누르기 → 결과 표시) <b>8초 이내</b>, 행운번호는 4초 이내.</td></tr>
+    <tr><td>사고가 없다</td><td>중복 당첨 <b>0건</b>, 동의 없는 사연 송출 <b>0건</b>, 스크린에 관리자 화면 · 명단 편집 화면 노출 <b>0회</b>.</td></tr>
+    <tr><td>시간을 지킨다</td><td>양일 모두 <b>15분 ± 1분</b>. 관리자 화면의 진행 시계가 큐별 목표 시각을 보여 준다.</td></tr>
+    <tr><td>인터넷이 끊겨도 진행된다</td><td>사연 접수를 뺀 모든 장면은 <b>노트북 한 대로</b>(오프라인) 돌아간다.</td></tr>
+    <tr><td>회중이 읽을 수 있다</td><td>스크린 글자는 1920×1080 기준 <b>본문 44px 이상 · 결과 120px 이상</b>.</td></tr>
+  </table>
+</section>
+
+<section id="s03">
+  <h2><span class="n">03</span>큐시트 ↔ 앱 장면 지도</h2>
+  <p>행사기획서 V13의 큐시트에 「스크린에 무엇이 떠 있어야 하는가」를 붙인 표입니다. 관리자 화면 왼쪽의 큐시트가 이 표 그대로입니다.</p>
+  <h3><span class="b d24">24일</span> 성탄 전야 — 2% 부족한 동방박사</h3>
+  <table>
+    <tr><th>시간</th><th>프로그램</th><th>스크린 장면</th><th>관리자 조작</th></tr>
+    <tr><td>입장 전</td><td>행운권 1~100번 배부</td><td>S01 타이틀 배경</td><td>실제 배부 번호 범위 · 미배부 번호 입력</td></tr>
+    <tr><td>00:00~01:00</td><td>영상 · 버진로드 등장</td><td>(방송팀 영상) → S01 타이틀</td><td>진행 시계 시작</td></tr>
+    <tr><td>01:00~02:30</td><td>만담 · 예물 공개</td><td>S01 타이틀</td><td>—</td></tr>
+    <tr><td>02:30~04:00</td><td>목동 회원 인터뷰 1~2명</td><td>S01 타이틀 (지미집 화면은 방송팀)</td><td>—</td></tr>
+    <tr><td>04:00~06:00</td><td>기관 룰렛 1개</td><td>S04 룰렛 · 기관</td><td>띄우기 → 돌리기</td></tr>
+    <tr><td>06:00~08:00</td><td>부서 룰렛 1개</td><td>S04 룰렛 · 부서</td><td>띄우기 → 돌리기</td></tr>
+    <tr><td>08:00~14:00</td><td>개인 룰렛 10명 · 선물</td><td>S05 행운번호 추첨</td><td>추첨 × 10 (부재 시 다시 뽑기)</td></tr>
+    <tr><td>14:00~15:00</td><td>성탄절 행사 예고</td><td>S02 Coming Soon</td><td>띄우기</td></tr>
+  </table>
+  <h3><span class="b d25">25일</span> 성탄 당일 — 화려하게 변신한 동방박사</h3>
+  <table>
+    <tr><th>시간</th><th>프로그램</th><th>스크린 장면</th><th>관리자 조작</th></tr>
+    <tr><td>00:00~01:30</td><td>변신 영상 · 입장 · 간식 증정</td><td>(방송팀 영상) → S01 타이틀</td><td>진행 시계 시작</td></tr>
+    <tr><td>01:30~02:30</td><td>예물 의미 · 박사 자기소개</td><td>S01 타이틀</td><td>—</td></tr>
+    <tr><td>02:30~03:00</td><td>QR 감동사연 접수 안내</td><td>S08 QR 안내</td><td>접수 열기 → QR 띄우기</td></tr>
+    <tr><td>03:00~05:30</td><td>부서단장 제시어 자기소개</td><td>S07 제시어</td><td>제시어 고르기 / 랜덤</td></tr>
+    <tr><td>05:30~06:30</td><td>부서단장 사다리타기</td><td>S06 사다리 · 단장</td><td>참석자 체크 → 만들기 → 출발</td></tr>
+    <tr><td>06:30~09:30</td><td>감동사연 소개 · 목동 인터뷰</td><td>S09 사연</td><td>선정한 사연 송출</td></tr>
+    <tr><td>09:30~12:00</td><td>신입생 선물 룰렛</td><td>S04 룰렛 · 신입생 선물</td><td>신입생 선택 → 돌리기 (반복)</td></tr>
+    <tr><td>12:00~13:00</td><td>인도자 인터뷰 1명 이내</td><td>S01 타이틀</td><td>—</td></tr>
+    <tr><td>13:00~14:00</td><td>신입생 특별선물 사다리</td><td>S06 사다리 · 신입생</td><td>만들기 → 전체 공개</td></tr>
+    <tr><td>14:00~15:00</td><td>성탄 축하 · 감사 인사</td><td>S03 메리 크리스마스</td><td>띄우기</td></tr>
+  </table>
+</section>
+
+<section id="s04">
+  <h2><span class="n">04</span>사용자 · 권한</h2>
+  <table>
+    <tr><th>역할</th><th>누구</th><th>쓰는 기기</th><th>로그인</th><th>할 수 있는 일</th></tr>
+    <tr><td><b>스크린</b> (전체에게 보여 주는 화면)</td><td>회중 전체 · 방송팀 송출</td><td>무대 대형 스크린</td><td>없음</td><td>보기만. 누를 수 있는 것이 없다.</td></tr>
+    <tr><td><b>참여자</b> (사용자 화면)</td><td>회원 · 신입생</td><td>본인 휴대전화</td><td><b>없음</b> (아이디 · 가입 없음)</td><td>QR로 들어와 사연 1건 쓰기. 이름만 직접 적는다.</td></tr>
+    <tr><td><b>관리자</b> (어드민)</td><td>앱 담당 박사 1명 (+ 예비 1명)</td><td>진행 노트북</td><td><b>관리자 비밀번호 1개</b></td><td>명단 · 선물 편집, 장면 전환, 추첨, 사연 선정 · 송출, 기록 · 백업.</td></tr>
+  </table>
+  <table>
+    <tr><th>기능</th><th class="c">스크린</th><th class="c">참여자</th><th class="c">관리자</th></tr>
+    <tr><td>장면 보기</td><td class="c">●</td><td class="c">—</td><td class="c">● (미리보기)</td></tr>
+    <tr><td>사연 쓰기</td><td class="c">—</td><td class="c">●</td><td class="c">● (대신 입력)</td></tr>
+    <tr><td>사연 읽기 · 선정 · 송출</td><td class="c">—</td><td class="c">—</td><td class="c">●</td></tr>
+    <tr><td>추첨 · 장면 전환</td><td class="c">—</td><td class="c">—</td><td class="c">●</td></tr>
+    <tr><td>명단 · 선물 · 설정</td><td class="c">—</td><td class="c">—</td><td class="c">●</td></tr>
+  </table>
+  <div class="note">관리자 비밀번호는 <b>처음 들어갈 때 직접 정합니다</b>(미리 정해진 값 없음). 스크린 · 참여자 화면에는 관리자 화면으로 가는 버튼을 두지 않습니다.</div>
+</section>
+
+<div class="part">화면과 기능</div>
+
+<section id="s05">
+  <h2><span class="n">05</span>화면 구조 (IA)</h2>
+  <p>주소는 4개뿐입니다. 한 개의 웹앱 안에서 주소 끝(<code>#/…</code>)으로 나뉩니다.</p>
+  <table>
+    <tr><th>주소</th><th>화면</th><th>설명</th></tr>
+    <tr><td><code>#/</code></td><td>첫 화면</td><td>스크린 열기 · 참여하기 · 관리자 세 갈래 안내 (리허설 · 설치용).</td></tr>
+    <tr><td><code>#/screen</code></td><td>스크린</td><td>16:9 전체 화면. 관리자가 보낸 장면을 그대로 그린다.</td></tr>
+    <tr><td><code>#/join</code></td><td>참여자</td><td>휴대전화 세로 화면. QR이 가리키는 주소.</td></tr>
+    <tr><td><code>#/admin</code></td><td>관리자</td><td>비밀번호 → 진행 콘솔 (왼쪽 메뉴 · 홈/도구 10개 · 오른쪽 미리보기와 큐시트).</td></tr>
+  </table>
+  <pre>
+#/admin ─ 로그인(A0)
+   └─ 진행 콘솔(A1)
+        ├─ 왼쪽  : 메뉴 ─ 홈 · 배경화면 · 룰렛 · 번호추첨 · 사다리 · 제시어 · 사연 · 퀴즈 · 선물상자 · 명단/설정 · 당첨기록
+        ├─ 가운데: 홈(지금 스크린 배너 · 카드 3장 · 배경 카드) 또는 고른 도구
+        └─ 오른쪽: 스크린 미리보기(지금 송출 중) + 진행 시계 · 큐시트 + 최근 당첨
+                                   │  장면 명령
+                                   ▼
+#/screen ── S01 타이틀 … S12 당첨 발표           #/join ── J1 안내 → J2 사연 쓰기 → J3 접수 완료
+                                                              │ 사연
+                                                              ▼ 관리자 「사연」 접수함
+  </pre>
+</section>
+
+<section id="s06">
+  <h2><span class="n">06</span>공통 기능</h2>
+  <table>
+    <tr><th>ID</th><th>기능</th><th>설명</th></tr>
+    <tr><td>C01</td><td>장면 동기화</td><td>관리자가 누르면 스크린이 0.5초 안에 바뀐다. 스크린 창을 새로 고쳐도 <b>마지막 장면 그대로</b> 다시 뜬다(진행 중이던 애니메이션은 결과 상태로).</td></tr>
+    <tr><td>C02</td><td>날짜 모드</td><td>24일 / 25일을 고르면 큐시트 · 배경 · 색이 함께 바뀐다. 명단과 기록은 날짜별로 섞이지 않는다.</td></tr>
+    <tr><td>C03</td><td>결과 먼저, 연출 나중</td><td>추첨 결과는 관리자가 누르는 순간 정해져 저장되고, 스크린은 그 결과로 가는 애니메이션만 보여 준다. 스크린이 멈춰도 결과는 남는다.</td></tr>
+    <tr><td>C04</td><td>자동 저장 · 백업</td><td>모든 변경은 즉시 저장. 명단 · 기록 전체를 파일 하나(JSON)로 내보내고 다시 불러올 수 있다.</td></tr>
+    <tr><td>C05</td><td>16:9 고정 무대</td><td>스크린은 1920×1080 기준으로 그리고 창 크기에 맞춰 통째로 늘이거나 줄인다. 어느 프로젝터에서도 배치가 같다.</td></tr>
+    <tr><td>C06</td><td>버전 표기</td><td>관리자 화면 왼쪽 아래에 <code>v0.2.1</code>. 「안 바뀌었다」 싶으면 이 숫자부터 확인.</td></tr>
+    <tr><td>C07</td><td>긴급 배경</td><td>관리자 어느 화면에서든 「배경으로」 한 번이면 스크린이 타이틀 배경으로 돌아간다.</td></tr>
+  </table>
+</section>
+
+<section id="s07">
+  <h2><span class="n">07</span>스크린 장면 12종</h2>
+  <table>
+    <tr><th>ID</th><th>장면</th><th>날</th><th>화면에 보이는 것</th><th>움직임</th></tr>
+    <tr><td>S01</td><td>타이틀 배경</td><td><span class="b d24">24</span> <span class="b d25">25</span></td><td>단체 이미지 + 「2% 부족한 동방박사」/「화려하게 변신한 동방박사」 + 교회명</td><td>별빛 · 눈 입자</td></tr>
+    <tr><td>S02</td><td>Coming Soon</td><td><span class="b d24">24</span></td><td>「내일 성탄절을 기대해 주세요!」</td><td>별빛</td></tr>
+    <tr><td>S03</td><td>메리 크리스마스</td><td><span class="b d25">25</span></td><td>「Merry Christmas! 사랑하고 축복합니다」</td><td>금빛 입자</td></tr>
+    <tr><td>S04</td><td>룰렛</td><td><span class="b d24">24</span> <span class="b d25">25</span></td><td>원판(기관 · 부서 · 신입생 선물 · 자유) + 제목 + 결과 카드</td><td>약 6초 회전 → 당첨 발표 + 꽃가루</td></tr>
+    <tr><td>S05</td><td>행운번호 추첨</td><td><span class="b d24">24</span></td><td>큰 숫자 3칸 + 당첨 번호판(10칸)</td><td>약 3초 숫자 굴림 → 확정</td></tr>
+    <tr><td>S06</td><td>사다리타기</td><td><span class="b d25">25</span></td><td>위: 이름 · 아래: 가려진 결과 · 사다리</td><td>한 명씩 또는 전체 경로 따라가기 → 당첨 강조</td></tr>
+    <tr><td>S07</td><td>제시어</td><td><span class="b d25">25</span></td><td>「오늘의 제시어」 + 단어 하나를 크게</td><td>뒤집히며 등장 · 가리기</td></tr>
+    <tr><td>S08</td><td>QR 안내</td><td><span class="b d25">25</span></td><td>QR 코드 + 3단계 안내 + 지금까지 접수 건수</td><td>—</td></tr>
+    <tr><td>S09</td><td>감동사연</td><td><span class="b d25">25</span></td><td>사연 본문(글자 수에 맞춰 크기 자동) + 이름</td><td>서서히 등장</td></tr>
+    <tr><td>S10</td><td>퀴즈 <span class="b p1">예비</span></td><td>—</td><td>문제 + 보기(OX 또는 4지선다) + 남은 시간 → 정답 강조</td><td>초읽기 · 정답 공개</td></tr>
+    <tr><td>S11</td><td>선물상자 뽑기 <span class="b p1">예비</span></td><td>—</td><td>번호가 붙은 선물상자 6~20개</td><td>고른 상자가 열리며 내용 공개</td></tr>
+    <tr><td>S12</td><td>당첨 발표</td><td><span class="b d24">24</span> <span class="b d25">25</span></td><td>「축하합니다」 + 이름/번호 + 선물명</td><td>꽃가루 (S04~S06 · S11 결과에 겹쳐 뜸)</td></tr>
+  </table>
+</section>
+
+<section id="s08">
+  <h2><span class="n">08</span>참여자 페이지 (사용자 화면 · 로그인 없음)</h2>
+  <table>
+    <tr><th>ID</th><th>화면</th><th>내용</th></tr>
+    <tr><td>J1</td><td>안내</td><td>접수가 닫혀 있을 때: 「지금은 사연 접수 시간이 아닙니다. 진행자의 안내를 기다려 주세요.」</td></tr>
+    <tr><td>J2</td><td>사연 쓰기</td><td>이름(필수) · 사연(필수, 300자) · <b>스크린 공개 동의</b> · <b>현장 인터뷰 동의</b> (두 동의는 따로, 기본값 꺼짐) · [보내기]</td></tr>
+    <tr><td>J3</td><td>접수 완료</td><td>「접수되었습니다. 메리 크리스마스!」 + [하나 더 쓰기]</td></tr>
+  </table>
+  <div class="ok"><b>결정 (2026-12-22): 실제 접수는 구글 설문으로 받는다.</b> 설문 문항은 J2와 같게 4개 — 이름(단답 · 필수) / 오늘 내가 선물을 받아야 하는 이유(장문 · 필수) / 내 사연을 스크린에 공개해도 좋습니다(체크박스 「동의합니다」) / 선정되면 현장 인터뷰에 응하겠습니다(체크박스 「동의합니다」). 「로그인 필요」와 「이메일 수집」은 끈다. 앱 안 참여 화면(J1~J3)은 리허설 · 예비용으로 남긴다.</div>
+  <div class="note">행사기획서 V13: 「이름 · 선물 희망 이유 또는 감동사연 · 공개/인터뷰 동의 여부 접수. 단장님 프로그램 중 실시간 취합.」 — 접수 시간은 QR 안내(02:30)부터 사연 소개(06:30) 전까지 약 4분입니다. 입력 칸을 3개로 줄인 이유입니다.</div>
+</section>
+
+<section id="s09">
+  <h2><span class="n">09</span>관리자 페이지 (어드민)</h2>
+  <table>
+    <tr><th>ID</th><th>화면 · 도구</th><th>하는 일</th></tr>
+    <tr><td>A0</td><td>관리자 로그인</td><td>처음: 비밀번호 정하기(8자 이상, 두 번 입력). 이후: 비밀번호 입력. 5번 틀리면 1분 잠금.</td></tr>
+    <tr><td>A1</td><td>진행 콘솔 · 홈</td><td>main 시안 구조. 왼쪽 메뉴 / 가운데 「지금 스크린에」 배너 + 카드 3장(Lucky 추첨 · Story 사연 · Play 예비) + 배경 카드 / 오른쪽 스크린 미리보기 · 진행 시계 · 큐시트(누르면 해당 도구가 열림) · 최근 당첨. 어디서든 「배경으로」 · 「스크린 창 열기」.</td></tr>
+    <tr><td>A2</td><td>배경</td><td>타이틀 · Coming Soon · 메리 크리스마스 · 사진 배경 10장(동방박사 시안 6 + 성탄 사진 4) · 한 줄 문구.</td></tr>
+    <tr><td>A3</td><td>룰렛</td><td>종류(기관 · 부서 · 신입생 선물 · 자유) 고르기 → 띄우기 → 돌리기. 당첨된 항목 제외 여부. 신입생 선물은 선물 재고가 줄어든다.</td></tr>
+    <tr><td>A4</td><td>번호추첨 (럭키드로우)</td><td>남은 번호 수 · 당첨 n/10 · [추첨] · [부재 — 다시 뽑기] · 새 회차.</td></tr>
+    <tr><td>A5</td><td>사다리</td><td>참석자만 체크 → 당첨 수 · 선물명 → [사다리 만들기] → [한 명씩 출발] / [전체 공개].</td></tr>
+    <tr><td>A6</td><td>제시어</td><td>후보 15개(V13) 칩 · 직접 입력 · 랜덤 · 가리기. 쓴 제시어는 흐리게.</td></tr>
+    <tr><td>A7</td><td>사연</td><td>구글 설문 연결(설문 주소 · 응답 시트 주소 · 지금 가져오기 · 20초 자동) · QR 띄우기 · 접수함(새 글 표시) · 선정 ★ · 송출 · 숨김 · 대신 입력 · 여러 건 붙여넣기. 앱 안 참여 화면을 쓸 때는 접수 열기/닫기.</td></tr>
+    <tr><td>A8</td><td>퀴즈</td><td>문제 목록 · 띄우기 · 초읽기 · 정답 공개 · 다음 문제.</td></tr>
+    <tr><td>A9</td><td>선물상자</td><td>상자 수 · 내용물 → 새 판 만들기 → 번호를 누르면 스크린에서 열림.</td></tr>
+    <tr><td>A10</td><td>명단 · 설정</td><td>기관 · 부서 · 부서단장 · 신입생 · 선물(이름×수량) · 제시어 · 행운권 범위/미배부 번호 · 참여 주소 · 백업/불러오기 · 초기화 · 비밀번호 바꾸기.</td></tr>
+    <tr><td>A11</td><td>당첨 기록</td><td>시각 · 종류 · 당첨자 · 선물. 복사 · 삭제(되돌리기) — 선물요정 전달 확인용.</td></tr>
+  </table>
+</section>
+
+<section id="s10">
+  <h2><span class="n">10</span>기능 요구사항</h2>
+  <table>
+    <tr><th>ID</th><th>기능</th><th>조건 (애매한 말 없이)</th><th>우선</th><th>이번</th></tr>
+    <tr><td>FR-01</td><td>기관 · 부서 룰렛</td><td>명단 2~40개. 누르면 6초 안에 1개 선정. 같은 날 이미 당첨된 항목은 기본 제외.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-02</td><td>행운번호 추첨</td><td>범위 기본 1~100, 미배부 번호 제외. 한 번 나온 번호는 다시 안 나온다(부재로 다시 뽑아도 제외 유지). 목표 10명.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-03</td><td>QR 사연 접수</td><td>휴대전화에서 30초 안에 제출. 접수 열림/닫힘은 관리자가 정한다. 접수 건은 5초 안에 관리자 접수함에 보인다.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span> 구글 설문 연결 (v0.2.0)</td></tr>
+    <tr><td>FR-04</td><td>제시어 화면</td><td>후보에서 고르기 · 직접 입력 · 랜덤(쓴 것 제외) · 가리기.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-05</td><td>단장 사다리</td><td>참석자 2~16명 등록/삭제. 당첨 1~3명. 사다리 모양과 결과 위치는 만들 때마다 무작위.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-06</td><td>사연 발표</td><td><b>공개 동의가 켜진 사연만</b> 송출 버튼이 눌린다. 이름 표시 여부 선택. 300자까지 한 화면.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-07</td><td>신입생 선물 룰렛</td><td>신입생 1명 선택 → 남은 선물 중 1개. 선물 재고 0이면 원판에서 빠진다. 신입생당 1회.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-08</td><td>신입생 특별선물 사다리</td><td>신입생 명단 기반. 17명 이상이면 사다리 대신 룰렛을 권한다.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-09</td><td>관리자</td><td>명단 수정 · 추첨 · 중복 방지 · 방송화면 제어 · 비밀번호.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-10</td><td>배경화면</td><td>타이틀 3종 + 사진 10장. 한 번 눌러 전환.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-11</td><td>큐시트 · 진행 시계</td><td>V13 큐시트 내장. 시작을 누르면 경과 시간과 지금 순서가 표시되고, 15분을 넘으면 빨갛게.</td><td><span class="b p1">P1</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-12</td><td>퀴즈</td><td>OX · 4지선다. 초읽기 10초. 손들기 방식(휴대전화 응답 없음).</td><td><span class="b p1">P1</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-13</td><td>선물상자 뽑기</td><td>상자 6~20개, 내용물은 판을 만들 때 무작위 배치. 연 상자는 다시 안 열린다.</td><td><span class="b p1">P1</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-14</td><td>당첨 기록 · 백업</td><td>모든 추첨 결과를 시각과 함께 저장. 복사 · JSON 백업.</td><td><span class="b p1">P1</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-15</td><td>구글 설문 접수</td><td>QR → 구글 설문(로그인 없이 응답) → 응답 시트 → 관리자 접수함. ① 시트를 「링크가 있는 모든 사용자 · 뷰어」로 공유하면 20초마다 자동으로 가져온다. ② 공유하지 않으면 응답 줄을 복사해 붙여넣는다. 같은 응답은 두 번 들어오지 않는다.</td><td><span class="b p0">P0</span> (25일)</td><td><span class="b done">프로토</span> 시험 데이터로 확인 · 실제 설문 연결은 미확인</td></tr>
+    <tr><td>FR-16</td><td>효과음</td><td>룰렛 딸깍 · 당첨 팡파르. 방송팀 음원과 겹치지 않게 켜고 끄기.</td><td><span class="b p2">P2</span></td><td>—</td></tr>
+    <tr><td>FR-17</td><td>휴대전화 퀴즈 응답</td><td>참여자 화면에서 보기 누르기 · 실시간 집계.</td><td><span class="b p2">P2</span></td><td>—</td></tr>
+  </table>
+</section>
+
+<div class="part">규칙 — 임의로 바꾸면 안 되는 것</div>
+
+<section id="s11">
+  <h2><span class="n">11</span>상태 목록</h2>
+  <div class="grid g2">
+    <div>
+      <h3>사연 상태</h3>
+      <table>
+        <tr><th>상태</th><th>뜻</th></tr>
+        <tr><td>새 글</td><td>접수됨, 아직 안 읽음</td></tr>
+        <tr><td>선정 ★</td><td>발표 후보로 표시</td></tr>
+        <tr><td>송출함</td><td>스크린에 한 번 이상 나감</td></tr>
+        <tr><td>숨김</td><td>목록에서 접음 (지우지 않음)</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>추첨 상태</h3>
+      <table>
+        <tr><th>상태</th><th>뜻</th></tr>
+        <tr><td>준비</td><td>장면만 떠 있음, 결과 없음</td></tr>
+        <tr><td>연출 중</td><td>결과 확정 · 스크린 애니메이션 중</td></tr>
+        <tr><td>확정</td><td>결과 표시 · 당첨 기록에 저장됨</td></tr>
+        <tr><td>무효</td><td>부재 · 실수로 기록에서 뺌 (번호는 계속 제외)</td></tr>
+      </table>
+    </div>
+  </div>
+  <h3>접수 상태</h3>
+  <table><tr><th>상태</th><th>참여자 화면</th></tr><tr><td>닫힘 (기본)</td><td>J1 안내</td></tr><tr><td>열림</td><td>J2 사연 쓰기</td></tr></table>
+</section>
+
+<section id="s12">
+  <h2><span class="n">12</span>진행 규칙</h2>
+  <table>
+    <tr><th>번호</th><th>규칙</th><th>근거</th></tr>
+    <tr><td>R1</td><td>행운번호는 한 행사에서 두 번 나오지 않는다. 다시 뽑아도 앞 번호는 돌아오지 않는다.</td><td>V13 「중복 번호 제외」</td></tr>
+    <tr><td>R2</td><td>행운번호는 <b>실제 배부한 번호</b> 안에서만 나온다(범위 + 미배부 번호 제외).</td><td>V13 「실제 배부 번호 룰렛」</td></tr>
+    <tr><td>R3</td><td>기관 · 부서 룰렛은 각각 1개 선정. 이미 당첨된 곳은 기본 제외(끌 수 있음).</td><td>V13 큐시트</td></tr>
+    <tr><td>R4</td><td>공개 동의가 없는 사연은 스크린에 나가지 않는다. 버튼 자체가 눌리지 않는다.</td><td>V13 「공개 및 인터뷰 동의자 중 대표 사연만」</td></tr>
+    <tr><td>R5</td><td>인터뷰 동의가 없는 사연에는 「인터뷰 안 함」 표시가 관리자에게 보인다(목동 리포터 전달용).</td><td>V13</td></tr>
+    <tr><td>R6</td><td>사다리에는 <b>실제 참석한</b> 단장만 올린다. 체크한 사람만 사다리에 들어간다.</td><td>V13 「실제 참석 단장님만 명단에 등록」</td></tr>
+    <tr><td>R7</td><td>신입생 선물은 준비 수량을 넘겨 나오지 않는다. 한 신입생은 한 번만 돌린다.</td><td>V13 「준비된 선물별 랜덤 추첨」</td></tr>
+    <tr><td>R8</td><td>신입생 이름은 스크린에 띄울지 관리자가 정한다(기본: 표시). 신입생 본인을 무대로 부르는 문구는 쓰지 않는다.</td><td>V13 「신입생 본인 인터뷰 · 무대 호출 없음」</td></tr>
+    <tr><td>R9</td><td>명단 편집 · 설정 화면은 스크린에 절대 나가지 않는다(스크린은 장면만 그린다).</td><td>방송 사고 방지</td></tr>
+    <tr><td>R10</td><td>결과는 관리자에서 정해지고 저장된 뒤에 스크린이 연출한다.</td><td>C03</td></tr>
+    <tr><td>R11</td><td>전체 초기화 · 기록 삭제 · 불러오기는 확인창을 거친다.</td><td>가이드 「되돌릴 수 없는 동작은 확인창」</td></tr>
+    <tr><td>R12</td><td>제시어는 외모 · 인격을 깎아내리는 말을 넣지 않는다. 후보는 V13 표를 기본으로 하고 현장에서 고른다.</td><td>V13 유의 사항</td></tr>
+  </table>
+</section>
+
+<section id="s13">
+  <h2><span class="n">13</span>예외 · 빈 상태 문장</h2>
+  <table>
+    <tr><th>상황</th><th>처리</th><th>화면 문장</th></tr>
+    <tr><td>룰렛 명단이 1개 이하</td><td>돌리기 막음</td><td>「명단이 2개 이상 있어야 돌릴 수 있습니다. [명단 · 설정]에서 입력해 주세요.」</td></tr>
+    <tr><td>남은 행운번호 0</td><td>추첨 막음</td><td>「남은 번호가 없습니다.」</td></tr>
+    <tr><td>당첨자 부재</td><td>[부재 — 다시 뽑기] : 기록은 무효, 번호는 제외 유지</td><td>—</td></tr>
+    <tr><td>선물 재고 0</td><td>원판에서 빠짐. 전부 0이면 막음</td><td>「남은 선물이 없습니다.」</td></tr>
+    <tr><td>사다리 참석자 1명 이하 / 17명 이상</td><td>만들기 막음</td><td>「2~16명만 올릴 수 있습니다. 17명 이상이면 룰렛을 써 주세요.」</td></tr>
+    <tr><td>사연 0건</td><td>빈 상태</td><td>「아직 접수된 사연이 없습니다. QR 화면을 띄우고 접수를 열어 주세요.」</td></tr>
+    <tr><td>스크린 창이 안 열려 있음</td><td>관리자 상단에 경고</td><td>「스크린 창이 연결되지 않았습니다. [스크린 창 열기]」</td></tr>
+    <tr><td>스크린 창 새로 고침</td><td>마지막 장면을 결과 상태로 복원</td><td>—</td></tr>
+    <tr><td>인터넷 끊김</td><td>사연 접수만 영향. 대신 입력 · 붙여넣기로 진행</td><td>—</td></tr>
+    <tr><td>같은 사람이 사연 여러 건</td><td>모두 접수. 관리자가 고른다</td><td>—</td></tr>
+  </table>
+</section>
+
+<div class="part">데이터 · 보안</div>
+
+<section id="s14">
+  <h2><span class="n">14</span>데이터 모델</h2>
+  <p>저장소는 세 칸으로 나눕니다. 쓰는 쪽이 하나씩이라 서로 덮어쓰지 않습니다.</p>
+  <table>
+    <tr><th>저장 칸</th><th>쓰는 쪽</th><th>읽는 쪽</th><th>내용</th></tr>
+    <tr><td><code>jsr.state</code></td><td>관리자</td><td>관리자</td><td>명단 · 선물 · 퀴즈 · 사연 · 당첨 기록 · 설정</td></tr>
+    <tr><td><code>jsr.screen</code></td><td>관리자</td><td>스크린 · 참여자</td><td>지금 장면 1개 + 접수 열림 여부 (명단 전체는 들어가지 않음)</td></tr>
+    <tr><td><code>jsr.inbox</code></td><td>참여자</td><td>관리자</td><td>새 사연 (추가만 가능)</td></tr>
+  </table>
+  <pre>
+state = {
+  day: "24" | "25",
+  lists: { orgs[], depts[], leaders[], newcomers[], words[],
+           gifts[{name, qty}], tickets{from, to, excluded[]} },
+  quiz:   [{ q, choices[], answer }],
+  stories:[{ id, name, text, pub, interview, at, status, src }],
+  wins:   [{ id, at, day, kind, who, prize, void }],
+  used:   { words[], ticketNos[], giftBy{신입생: 선물} },
+  box:    { items[], opened[] },
+  timer:  { startedAt, pausedMs },
+  pw:     "비밀번호의 SHA-256 값",   joinUrl: "QR이 가리킬 주소"
+}
+screen = { seq, day, scene: "bg|wheel|draw|ladder|word|qr|story|quiz|box", data{…}, at, storyOpen }
+  </pre>
+</section>
+
+<section id="s15">
+  <h2><span class="n">15</span>개인정보 · 보안</h2>
+  <table>
+    <tr><th>항목</th><th>원칙</th></tr>
+    <tr><td>모으는 정보</td><td>사연 작성자 이름 · 사연 본문 · 동의 2개뿐. 전화번호 · 생년월일은 받지 않는다.</td></tr>
+    <tr><td>명단 (단장 · 신입생)</td><td>진행 노트북 브라우저에만 저장. 앱 코드 · 문서 · 공개 배포본에는 실명을 넣지 않는다(예시 값만).</td></tr>
+    <tr><td>관리자 비밀번호</td><td>값 자체가 아니라 SHA-256 값으로 저장. 다만 <b>프로토타입은 서버가 없어 「가림막」 수준</b>입니다 — 브라우저를 다룰 줄 아는 사람은 우회할 수 있으므로 진행 노트북을 남에게 맡기지 않는다.</td></tr>
+    <tr><td>구글 설문 · 응답 시트</td><td>자동 가져오기를 쓰려면 응답 시트를 「링크가 있는 모든 사용자 · 뷰어」로 열어야 한다 — 주소를 아는 사람은 공개에 동의하지 않은 사연도 볼 수 있으므로 <b>시트 주소는 어디에도 올리지 않고</b>, 행사 직후 공유를 「제한됨」으로 되돌린다. 걱정되면 공유하지 않고 붙여넣기로 쓴다. 행사 종료 후 1주 안에 응답을 지운다.</td></tr>
+    <tr><td>행사 후</td><td>[명단 · 설정 › 전체 초기화]로 노트북의 명단 · 사연 · 기록을 지운다. 필요한 기록은 먼저 백업.</td></tr>
+  </table>
+</section>
+
+<div class="part">디자인</div>
+
+<section id="s16">
+  <h2><span class="n">16</span>디자인 시스템</h2>
+  <p>첨부한 성탄 사진 4장을 종합해 <b>진홍 · 금 · 청록/세이지 · 크림</b> 네 가지 색으로 정리했습니다. 색은 토큰(<code>--red</code> 등)으로만 쓰고, 스크린은 날짜 모드가 토큰 값을 바꿉니다.</p>
+  <table>
+    <tr><th>참조 사진</th><th>가져온 것</th><th>쓰는 곳</th></tr>
+    <tr><td>빨강 보케 트리와 선물상자</td><td>진홍 <code>#C1121F</code> · 깊은 와인 <code>#3A070C</code> · 금빛 보케</td><td>25일 스크린 바탕, 메리 크리스마스 장면, 첫 화면, 기본 버튼</td></tr>
+    <tr><td>크림빛 트리 · 눈사람 · 전구 줄</td><td>크림 <code>#FBF6EE</code> · 따뜻한 조명</td><td>참여자(휴대전화) 화면, 관리자 로그인, 홈 배너 그림</td></tr>
+    <tr><td>청록 금빛 장식</td><td>청록 밤 <code>#051E1C</code>→<code>#0F3F3A</code> · 금 <code>#F0D08A</code></td><td>24일 스크린 바탕, Coming Soon 장면</td></tr>
+    <tr><td>랜턴과 눈사람</td><td>촛불빛 · 아늑함</td><td>감동사연 장면 배경, 관리자 오른쪽 패널 그림</td></tr>
+    <tr><td><code>main</code> 시안 (대시보드)</td><td>연분홍 <code>#FDECEF</code> 사이드바 · 분홍 <code>#EFB9C5</code> 배너 · 세이지 <code>#7FA596</code> 카드 · 둥근 모서리 18~22px · 세리프 제목</td><td>관리자 콘솔 전체</td></tr>
+  </table>
+  <table>
+    <tr><th></th><th><span class="b d24">24일</span> 별빛 밤의 순례</th><th><span class="b d25">25일</span> 황금빛 성탄 축제</th></tr>
+    <tr><td>스크린 바탕</td><td>청록 밤 <code>#051E1C</code> → <code>#0F3F3A</code></td><td>진홍 <code>#3A070C</code> → <code>#7A1420</code></td></tr>
+    <tr><td>강조</td><td>별빛 금 <code>#F0D08A</code></td><td>왕관 금 <code>#FFD978</code></td></tr>
+    <tr><td>타이틀 이미지</td><td>사막의 동방박사 (캐릭터북 1)</td><td>왕실 예복 단체 (캐릭터북 2)</td></tr>
+    <tr><td>게임 장면 배경</td><td>청록 금빛 장식 + 어두운 막</td><td>빨간 성탄 트리 + 어두운 막</td></tr>
+    <tr><td>움직이는 입자</td><td>흰 눈이 내려옴</td><td>금빛이 떠오름</td></tr>
+  </table>
+  <h3>스크린 가독성 규칙</h3>
+  <ul>
+    <li>1920×1080 기준 — 제목 72px 이상, 본문 44px 이상, 결과(당첨 이름 · 번호) 120px 이상, 굵기 700 이상.</li>
+    <li>게임 장면은 배경 사진 위에 어두운 막(80% 안팎)을 깔고 밝은 글자를 쓴다. 프로젝터에서 흰 바탕은 번지고 눈이 부시다.</li>
+    <li>한 장면에 정보는 하나. 스크린에는 버튼 · 메뉴 · 마우스 커서가 보이지 않는다.</li>
+    <li>움직임은 결과를 기다리게 하는 용도로만: 룰렛 6초, 번호 3초(빠르게 1.5초), 사다리 1명 3.2초 · 전체 5.2초. 그 외 전환은 0.45초.</li>
+    <li>세로 사진은 왼쪽에 선명하게 두고 오른쪽을 흐린 보케로 이어 16:9를 채운다(사진을 잘라 내지 않는다).</li>
+  </ul>
+  <h3>관리자 · 참여자 화면</h3>
+  <ul>
+    <li>관리자: 흰 본문에 연분홍 사이드바 · 오른쪽 패널. 선택된 메뉴와 「지금 누를 것」(돌리기 · 추첨 · 전체 공개)만 진홍 버튼. 한 도구에 큰 진홍 버튼은 하나.</li>
+    <li>아이콘은 이모지가 아니라 선 그림(SVG)으로 통일한다.</li>
+    <li>참여자: 크림빛 트리 사진 위에 흰 카드 한 장. 글자 16px 이상(확대 방지), 버튼 높이 52px.</li>
+  </ul>
+</section>
+
+<section id="s17">
+  <h2><span class="n">17</span>화면 설계</h2>
+  <h3>관리자 진행 콘솔 · 홈 (A1) — main 시안 구조 · 노트북 1280px 이상</h3>
+  <pre>
+┌────────────┬───────────────────────────────────────────────┬──────────────────────────┐
+│ ▣ Christmas │ 메리 크리스마스!             [24일|25일] 알림 설정 나가기│ 스크린 미리보기  기관 룰렛   │
+│            │ 진행자 콘솔 · 12.24 성탄 전야                      │ ┌──────────────────────┐ │
+│ ▌홈        │ ┌───────────────────────────────────────────┐ │ │  (스크린과 같은 화면)    │ │
+│ 진행 도구    │ │ 지금 스크린에                    ╭ 트리 사진 ╮│ │ └──────────────────────┘ │
+│  배경화면    │ │ 타이틀 배경                     │         ││ │ ● 스크린 창 연결됨 [배경으로]│
+│  룰렛       │ │ [배경으로] [스크린 창 열기]        ╰─────────╯│ │                          │
+│  번호추첨    │ └───────────────────────────────────────────┘ │ 큐시트  12.24 · 15분       │
+│  사다리     │ ┌ Lucky ─────┐ ┌ Story ─────┐ ┌ Play ──────┐ │ ┌ 04:12 / 15:00 ───────┐ │
+│  제시어     │ │ 추첨·선물증정 │ │ 사연·제시어  │ │ 예비 프로그램 │ │ │ [시작][멈춤][처음으로]  │ │
+│  사연 ②    │ │[룰렛][번호]  │ │[사연][제시어]│ │[퀴즈][상자]  │ │ └──────────────────────┘ │
+│  퀴즈       │ │[사다리]     │ │            │ │            │ │  00:00 영상 · 등장        │
+│  선물상자    │ └───────────┘ └────────────┘ └────────────┘ │ ▌04:00 기관 룰렛 1개       │
+│ 관리        │ 배경화면                      (전체)(24일)(25일) │  06:00 부서 룰렛 1개       │
+│  명단 · 설정 │ ┌─────┐┌─────┐┌─────┐┌─────┐┌─────┐          │  08:00 개인 룰렛 10명      │
+│  당첨 기록   │ │타이틀 ││Coming││Merry ││ 사진 ││ 사진 │ …        │                          │
+│ ╭────────╮ │ └─────┘└─────┘└─────┘└─────┘└─────┘          │ 최근 당첨  3건             │
+│ │스크린 창 │ │                                               │  20:41 기관 룰렛 · 3기관    │
+│ │[열기]   │ │                                               │  20:43 행운번호 · 47번     │
+│ ╰────────╯ │                                               │                          │
+│ v0.1.0     │                                               │ ╭ 랜턴 그림 ╮              │
+└────────────┴───────────────────────────────────────────────┴──────────────────────────┘
+  </pre>
+  <table>
+    <tr><th>main 시안의 요소</th><th>이 앱에서 맡는 일</th></tr>
+    <tr><td>왼쪽 메뉴 (Home · Messages …)</td><td>홈 + 진행 도구 8개 + 관리 2개. 선택된 메뉴는 진홍 알약 모양.</td></tr>
+    <tr><td>큰 배너 「Your Secret Santa — 이름」</td><td>「지금 스크린에 — 장면 이름」. 스크린에 무엇이 떠 있는지 가장 크게.</td></tr>
+    <tr><td>카드 3장 (Games · Party · Music)</td><td>Lucky(추첨 · 선물 증정) · Story(사연 · 제시어) · Play(예비 프로그램) — 도구 바로가기.</td></tr>
+    <tr><td>사진 카드 줄 「Gift idea」 + 분류 칩</td><td>배경화면 카드. 누르면 바로 스크린에 뜬다. 칩은 전체 · 24일 · 25일.</td></tr>
+    <tr><td>오른쪽 달력</td><td>스크린 미리보기 + 진행 시계 + 그날의 큐시트(지금 순서 강조).</td></tr>
+    <tr><td>오른쪽 친구 목록</td><td>최근 당첨 기록.</td></tr>
+    <tr><td>사이드바 아래 안내 카드 「Upgrade now」</td><td>「스크린 창 열기」.</td></tr>
+    <tr><td>종 · 톱니 아이콘</td><td>새 사연 알림(건수) · 명단/설정.</td></tr>
+  </table>
+  <h3>스크린 — 룰렛(S04) · 행운번호(S05)</h3>
+  <pre>
+┌─────────────────────────────────────────┐   ┌─────────────────────────────────────────┐
+│ 주성령교회 · 2026 성탄        12.24 성탄 전야 │   │ 주성령교회 · 2026 성탄        12.24 성탄 전야 │
+│                 ▼                        │   │   행운번호 추첨           ┌──┬──┬──┬──┬──┐ │
+│            ╭────────╮    기관 룰렛          │   │                        │07│47│  │  │  │ │
+│          ╱   원 판    ╲   ───────          │   │    ┌───┐┌───┐┌───┐     ├──┼──┼──┼──┼──┤ │
+│          ╲            ╱   오늘 선물을 받을     │   │    │ 0 ││ 4 ││ 7 │     │  │  │  │  │  │ │
+│            ╰────────╯    기관은?            │   │    └───┘└───┘└───┘     └──┴──┴──┴──┴──┘ │
+│                                          │   │      2번째 당첨 / 10                      │
+└─────────────────────────────────────────┘   └─────────────────────────────────────────┘
+  </pre>
+  <h3>참여자 — 사연 쓰기(J2) · 휴대전화</h3>
+  <pre>
+┌───────────────────────┐
+│ ★ 주성령교회 성탄절       │
+│ 내가 선물을 받아야 하는 이유 │
+│ 이름  [               ] │
+│ 사연  [               ] │
+│       [          0/300] │
+│ □ 스크린 공개에 동의합니다  │
+│ □ 현장 인터뷰에 동의합니다  │
+│ [       보내기         ] │
+└───────────────────────┘
+  </pre>
+</section>
+
+<div class="part">구현 · 품질</div>
+
+<section id="s18">
+  <h2><span class="n">18</span>기술 구조</h2>
+  <div class="grid g2">
+    <div class="card"><h4>1단계 — 프로토타입 (지금)</h4><p>서버 없는 정적 웹앱. 폴더 하나(<code>index.html</code> + css · js · assets). 노트북 브라우저의 저장소(localStorage)에 저장하고, 같은 브라우저의 관리자 창 ↔ 스크린 창이 즉시 연동됩니다. 인터넷이 없어도 됩니다.</p></div>
+    <div class="card"><h4>사연 접수 — 구글 설문 (v0.2.0)</h4><p>회중 휴대전화의 사연만 인터넷을 탑니다. QR은 구글 설문 주소를 가리키고, 관리자 화면이 응답 시트를 CSV로 읽어 접수함에 넣습니다(자동 20초 또는 붙여넣기). 서버를 따로 만들지 않습니다. 나머지 기능은 1단계 그대로입니다.</p></div>
+  </div>
+  <pre>
+  관리자 창 (#/admin) ──장면 명령──▶ 스크린 창 (#/screen) ─HDMI─▶ 방송팀 스위처 ─▶ 대형 스크린
+        ▲                                                         QR ─▶ 구글 설문
+        └──────── 사연 접수함 ◀── 구글 응답 시트 ◀── 구글 설문 ◀────────────┘
+  </pre>
+  <table>
+    <tr><th>항목</th><th>결정</th><th>이유</th></tr>
+    <tr><td>프레임워크</td><td>없음 (순수 HTML · CSS · JS)</td><td>설치 · 빌드 없이 더블클릭/정적 호스팅으로 실행. 이틀 안에 고칠 수 있어야 한다.</td></tr>
+    <tr><td>장면 연동</td><td>localStorage + storage 이벤트 + BroadcastChannel + 0.5초 확인</td><td>세 겹으로 받아 한 가지가 막혀도 스크린이 따라온다.</td></tr>
+    <tr><td>무작위</td><td><code>crypto.getRandomValues</code></td><td>추첨의 공정성. 결과는 누르는 순간 한 번만 뽑는다.</td></tr>
+    <tr><td>QR 생성</td><td>앱 안에서 직접 그림 (외부 서비스 호출 없음)</td><td>행사장 인터넷 상태와 무관하게 QR이 뜬다.</td></tr>
+    <tr><td>송출 방식</td><td>노트북 「확장」 디스플레이 — 스크린 창을 둘째 화면으로 옮겨 F11</td><td>회중에게 관리자 화면이 보이지 않는다.</td></tr>
+  </table>
+</section>
+
+<section id="s19">
+  <h2><span class="n">19</span>일정 · 작업 순서</h2>
+  <table>
+    <tr><th>날짜</th><th>할 일</th><th>완료 기준</th></tr>
+    <tr><td>12/22 (화)</td><td>기획서 v1.0 · 프로토타입 v0.1</td><td>12개 장면이 관리자 조작으로 스크린에 뜬다.</td></tr>
+    <tr><td>12/23 (수)</td><td>실제 명단 · 선물 입력, 수정 요청 반영, 구글 설문 만들기 · 연결 확인, 방송팀 송출 테스트</td><td>20장 점검표 전 항목 통과. 휴대전화 3대로 사연 접수 확인.</td></tr>
+    <tr><td>12/24 (목)</td><td>행사 1일차 — 행운권 배부 번호 입력 후 진행</td><td>12건 추첨 · 15분.</td></tr>
+    <tr><td>12/25 (금)</td><td>행사 2일차 — 단장 참석 체크 · 신입생 명단/선물 입력 후 진행</td><td>10개 순서 · 15분. 종료 후 백업 → 초기화.</td></tr>
+  </table>
+</section>
+
+<section id="s20">
+  <h2><span class="n">20</span>리허설 점검표</h2>
+  <table>
+    <tr><th>#</th><th>확인할 것</th><th>통과 기준</th></tr>
+    <tr><td>1</td><td>확장 디스플레이에 스크린 창 전체 화면</td><td>네 모서리까지 꽉 차고 주소창 · 커서가 안 보인다.</td></tr>
+    <tr><td>2</td><td>맨 뒷자리에서 글자 읽기</td><td>룰렛 항목명 · 사연 본문이 읽힌다.</td></tr>
+    <tr><td>3</td><td>24일 전 순서 통과</td><td>기관 1 · 부서 1 · 번호 10을 6분 안에.</td></tr>
+    <tr><td>4</td><td>번호 중복 · 미배부 번호</td><td>100번 모두 뽑아도 중복 0, 제외 번호 0.</td></tr>
+    <tr><td>5</td><td>부재 — 다시 뽑기</td><td>기록이 무효로 바뀌고 새 번호가 나온다.</td></tr>
+    <tr><td>6</td><td>25일 전 순서 통과</td><td>QR → 제시어 5개 → 사다리 → 사연 2건 → 선물 룰렛 → 특별 사다리.</td></tr>
+    <tr><td>7</td><td>공개 미동의 사연</td><td>송출 버튼이 눌리지 않는다.</td></tr>
+    <tr><td>8</td><td>스크린 창 새로 고침 · 닫았다 열기</td><td>마지막 장면으로 돌아온다.</td></tr>
+    <tr><td>9</td><td>인터넷 끄고 진행</td><td>사연 접수 외 전부 동작.</td></tr>
+    <tr><td>10</td><td>백업 → 초기화 → 불러오기</td><td>명단 · 기록이 그대로 돌아온다.</td></tr>
+  </table>
+</section>
+
+<section id="s21">
+  <h2><span class="n">21</span>리스크 · 대응</h2>
+  <table>
+    <tr><th>영향</th><th>리스크</th><th>대응</th></tr>
+    <tr><td><span class="b p0">상</span></td><td>행사장 와이파이 · LTE가 막혀 사연이 안 들어온다</td><td>관리자 「대신 입력」 · 「여러 건 붙여넣기」. 종이 메모 5장을 예비로. QR은 02:30에 띄워 4분을 번다.</td></tr>
+    <tr><td><span class="b p0">상</span></td><td>노트북 · 브라우저가 멈춘다</td><td>결과는 누르는 순간 저장되므로 새로 고치면 이어진다. 12/24 아침 백업 파일을 USB에. 예비 노트북에 같은 폴더 복사.</td></tr>
+    <tr><td><span class="b p0">상</span></td><td>관리자 화면이 스크린에 나간다</td><td>「확장」 모드 고정(복제 금지). 스크린 창은 주소가 달라 명단이 그려질 수 없다(R9).</td></tr>
+    <tr><td><span class="b p1">중</span></td><td>명단이 당일 바뀐다 (단장 불참 · 신입생 추가)</td><td>명단은 한 줄에 한 명 텍스트로 30초 안에 고친다. 사다리는 체크만.</td></tr>
+    <tr><td><span class="b p1">중</span></td><td>시간이 밀린다</td><td>진행 시계가 큐별 초과를 표시. 행운번호는 「빠르게」(1.5초) 모드. 예비 프로그램(퀴즈 · 선물상자)은 건너뛴다.</td></tr>
+    <tr><td><span class="b p1">중</span></td><td>부적절한 사연이 접수된다</td><td>관리자가 고른 것만 나간다(자동 송출 없음). 숨김 처리.</td></tr>
+    <tr><td><span class="b p2">하</span></td><td>신입생이 17명을 넘어 사다리가 좁다</td><td>특별선물은 룰렛(이름 원판)으로 대체.</td></tr>
+  </table>
+</section>
+
+<section id="s22">
+  <h2><span class="n">22</span>미결 사항 · 변경 이력</h2>
+  <table>
+    <tr><th>#</th><th>정해야 할 것</th><th>지금 가정</th><th>기한</th></tr>
+    <tr><td>Q1</td><td>기관 · 부서 실제 명단</td><td>예시 값(1기관 … / 예시부서 …)</td><td>12/23</td></tr>
+    <tr><td>Q2</td><td>부서단장 명단 · 25일 참석 여부</td><td>예시 값. 당일 체크</td><td>12/25 오전</td></tr>
+    <tr><td>Q3</td><td>신입생 명단 · 선물 품목과 수량 · 특별선물</td><td>예시 선물 4종. V13도 「협의 후 확정」</td><td>12/24</td></tr>
+    <tr><td>Q4</td><td><s>사연 접수 방식</s> → <b>구글 설문으로 결정 (2026-12-22)</b>. 남은 일: 설문 만들기, 휴대전화 3대로 실제 응답이 접수함에 들어오는지 확인</td><td>설문 주소 · 시트 주소를 관리자 「사연」에 입력</td><td>12/23</td></tr>
+    <tr><td>Q5</td><td>퀴즈 · 선물상자를 실제 순서에 넣을지</td><td>예비 프로그램</td><td>12/23</td></tr>
+    <tr><td>Q6</td><td>스크린 해상도 · 송출 방식(HDMI 확장 / 방송팀 PC에서 주소로 열기)</td><td>노트북 HDMI 확장, 16:9</td><td>12/23 방송팀 테스트</td></tr>
+    <tr><td>Q7</td><td>신입생 이름을 스크린에 표시할지</td><td>표시(끄기 가능)</td><td>12/24</td></tr>
+  </table>
+  <h3>변경 이력</h3>
+  <table>
+    <tr><th>버전</th><th>날짜</th><th>내용</th></tr>
+    <tr><td>v1.0</td><td>2026-12-22</td><td>첫 작성 — 행사기획서 V13 「앱 제작 요구사항」 9개 항목 + 퀴즈 · 선물상자 · 배경화면 · 큐시트.</td></tr>
+    <tr><td>v1.1</td><td>2026-12-22</td><td>디자인 참조 반영 — 16장(성탄 사진 4장 기반 색 · 배경) · 17장(main 시안 구조의 관리자 홈) · 5 · 9장 화면 설명. 프로토타입 v0.1.0과 맞춤.</td></tr>
+    <tr><td>v1.2</td><td>2026-12-22</td><td>사연 접수를 구글 설문으로 결정 — 8 · 9 · 10 · 15 · 18 · 19 · 22장. 프로토타입 v0.2.0과 맞춤. 앱 제목을 「하늘 영광 땅에 평화 Christmas」로 정함(v0.2.1).</td></tr>
+  </table>
+</section>
+
+<div class="foot">주성령교회 2026 성탄절 2부 레크리에이션 · 하늘 영광 땅에 평화 Christmas 웹앱 기획서 v1.2 · 본 문서는 제작용 기획서이며 행사 내용의 기준은 행사기획서 V13입니다.</div>
+</main>
+</div>
+</body>
+</html>
