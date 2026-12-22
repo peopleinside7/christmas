@@ -376,3 +376,111 @@ body.r-screen{background:#000;overflow:hidden;cursor:none}
 #overlay .wn{font-weight:900;line-height:1.18;color:#fff;margin:12px 0;text-shadow:0 0 40px rgba(244,213,138,.6)}
 #overlay .ws{font-size:60px;color:var(--s-gold2)}
 #stage canvas.conf{z-index:6}
+
+/* ───────── v0.3.0 — 관리자 대시보드를 시안처럼: 옅은 바탕 위에 둥근 카드 한 장 + 전구 줄 · 나무 장식 ───────── */
+body.r-admin{background:#EEF2EF;overflow:hidden}
+.deco{display:contents}
+.deco svg{position:fixed;pointer-events:none}
+.deco .lights{right:0;top:0;width:300px;z-index:3}
+.deco .trees{bottom:0;width:150px;z-index:1}
+.deco .trees.tl{left:4px}
+.deco .trees.tr{right:4px}
+.adm{position:fixed;left:44px;right:44px;top:26px;bottom:30px;height:auto;min-width:1120px;border-radius:38px;overflow:hidden;box-shadow:0 24px 70px rgba(90,60,66,.16);z-index:2;grid-template-columns:232px minmax(0,1fr) 324px}
+.sb{padding:26px 16px 16px}
+.nv{height:42px;margin-bottom:4px}
+.mn{padding:24px 26px 40px}
+.hd{align-items:center;margin-bottom:14px}
+.hd .hi small{font-size:13px;color:var(--sage-strong);font-weight:600}
+.hd .hi b{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.hero{min-height:212px;padding:28px 32px}
+.hero .s{font-size:19px;font-weight:500}
+.hero h2{font-family:var(--disp);font-size:50px;font-weight:700;max-width:64%;word-break:keep-all}
+.cats{gap:18px}
+button.cat{border:0;text-align:left;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s}
+button.cat:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(155,14,25,.18)}
+.cat{min-height:148px}
+.cat h3{font-size:32px;font-style:italic;position:relative;z-index:1;text-shadow:0 2px 10px rgba(120,40,50,.35)}
+.cat:after{top:auto;bottom:-16px;right:-16px;width:108px;height:108px}
+.cat h3 small{font-style:normal}
+.cat .go{position:relative;z-index:1;align-self:flex-start;background:rgba(255,255,255,.93);border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:800;color:var(--red-strong)}
+.cat.sage .go{color:var(--sage-strong)}
+.rp{padding:26px 20px 24px}
+.cal-h{font-size:15px;color:var(--tx3);margin-bottom:10px}
+.cal-h b{color:var(--sage-strong);font-weight:700;margin-right:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;text-align:center;font-size:13px;color:var(--tx2)}
+.cal i{font-style:normal;color:var(--tx3);font-size:12.5px;padding-bottom:4px}
+.cal span,.cal button{height:30px;display:grid;place-items:center;border-radius:50%;width:30px;margin:0 auto}
+.cal .o{color:#D9C9CD}
+.cal .today{background:var(--sage);color:#fff;font-weight:700}
+.cal button.ev{border:0;background:var(--red);color:#fff;font-weight:800;font-size:13px;box-shadow:0 4px 10px rgba(193,18,31,.3)}
+.cal button.ev:hover{background:var(--red-strong)}
+.cal button.ev.today{outline:3px solid var(--sage);outline-offset:2px}
+.wins-av{display:flex;flex-wrap:wrap;gap:6px}
+.wins-av .av{width:42px;height:42px;border-radius:50%;border:3px solid #fff;background:var(--pink);color:var(--red-strong);font-size:12px;font-weight:800;display:grid;place-items:center;overflow:hidden;white-space:nowrap;margin-right:-10px;box-shadow:0 2px 6px rgba(155,14,25,.15)}
+.wins-av .av:hover{transform:translateY(-2px);z-index:1}
+.wins-av .av.k-ticket{background:var(--sage);color:#fff;font-size:14px}
+.wins-av .av.k-org,.wins-av .av.k-dept{background:var(--red);color:#fff}
+.wins-av .av.k-gift,.wins-av .av.k-special,.wins-av .av.k-box{background:var(--gold-s);color:#7A5210}
+.rp .art{height:130px}
+.story .x.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ───────── 프로그램 화면 — 성탄 사진 배경 · 왼쪽 위 뒤로가기 · 가운데 위 프로그램 메뉴 · 무대 · 조작판 ───────── */
+body.r-stage{background:#1a0a0d}
+.stg{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:68px minmax(0,1fr);background:#2A0C12 center/cover no-repeat;z-index:2}
+.stg:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,6,10,.55),rgba(20,6,10,.25) 30%,rgba(20,6,10,.45))}
+.stg-top{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:0 16px}
+.back{width:46px;height:46px;flex:none;border-radius:15px;border:0;background:#fff;color:var(--red);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.back:hover{background:var(--red);color:#fff}
+.back svg,.tbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.stg-day{flex:none;color:#fff;font-weight:800;font-size:15px;margin:0 6px 0 4px;text-shadow:0 2px 8px rgba(0,0,0,.6);white-space:nowrap}
+.pills{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;padding:8px 4px;scrollbar-width:none}
+.pills .pill:first-child{margin-left:auto}
+.pills .pill:last-child{margin-right:auto}
+.pills.tight .pill{padding:0 12px;font-size:13.5px}
+.pills.tight .pill small{display:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{position:relative;flex:none;height:42px;padding:0 15px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:14.5px;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pill small{font-weight:600;font-size:11.5px;opacity:.8;margin-right:6px;font-variant-numeric:tabular-nums}
+.pill:hover{background:rgba(255,255,255,.3)}
+.pill.on{background:#fff;color:var(--red);border-color:#fff;text-shadow:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.pill.ex{border-style:dashed}
+.pill.now:after{content:"";position:absolute;left:50%;bottom:-7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#FFD978;box-shadow:0 0 8px #FFD978}
+.pill .dot{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;line-height:20px;padding:0 5px;text-shadow:none}
+.pill:focus-visible,.back:focus-visible,.tbtn:focus-visible,.tchip:focus-visible{outline:3px solid #FFD978;outline-offset:2px}
+.tchip{flex:none;height:42px;padding:0 13px;border-radius:13px;border:1.5px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums;line-height:39px}
+.tchip b{font-size:19px}
+.tchip span{font-size:12px;opacity:.75}
+.tchip.run{border-color:#9BE7A0}
+.tchip.run b{color:#C9F5CC}
+.tchip.over{border-color:#FF9AA2;background:rgba(160,20,30,.6)}
+.tbtn{flex:none;width:42px;height:42px;border-radius:13px;border:1.5px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center}
+.tbtn.txt{width:auto;padding:0 13px;font-weight:800;font-size:13.5px;background:#FFD978;color:#3A2A12;border-color:#FFD978}
+.tbtn:hover{background:rgba(255,255,255,.28)}
+.stg-body{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr);gap:14px;padding:4px 16px 16px;min-height:0}
+.stg.nopanel .stg-body{grid-template-columns:minmax(0,1fr)}
+.stg.nopanel .stg-panel{display:none}
+.stg-view{min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden}
+.stg-frame{position:relative;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.25)}
+.stg-frame iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+.stg-panel{background:rgba(255,255,255,.96);border-radius:20px;overflow:auto;padding:16px 14px;min-height:0;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.stg-panel .tool-h h2{font-size:20px;color:var(--red)}
+.stg-panel .box{border-radius:16px;padding:14px}
+.stg-panel .g2,.stg-panel .g3{grid-template-columns:1fr}
+.stg-panel .btn-lg{flex:1;min-width:150px}
+.stg-panel .big-stat{gap:18px}
+.stg-panel .big-stat div b{font-size:24px}
+.stg-panel .ck-list{grid-template-columns:1fr 1fr}
+.stg-panel .bx-grid{grid-template-columns:repeat(4,1fr)}
+.stg-panel .ta{min-height:84px}
+.bgp{margin-top:12px}
+.bgp summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--tx2)}
+.bgs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.bgs button{padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;aspect-ratio:1/1;background:#000}
+.bgs button.on{border-color:var(--red)}
+.bgs img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ───────── 스크린 — 성탄 사진이 보이도록 막을 옅게, 글자에는 그림자 ───────── */
+#stage .dim{background:#07080C}
+#scene{text-shadow:0 3px 16px rgba(0,0,0,.6)}
+.dr .num i,.wd .card,.ld .lb.top,.ld .lb.bot.hit,.qz .ch div,.bx .no,.qr-card,.wh .hub{text-shadow:none}
+.bgc h1.sm{font-size:112px}

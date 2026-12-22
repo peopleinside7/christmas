@@ -2,7 +2,7 @@
    기획서: docs/성탄레크앱_웹앱기획서_v1.0.html 14장 데이터 모델 */
 'use strict';
 var X = window.X = {};
-X.VERSION = 'v0.2.1';
+X.VERSION = 'v0.3.0';
 X.K = { state: 'jsr.state', screen: 'jsr.screen', inbox: 'jsr.inbox', hb: 'jsr.hb', lock: 'jsr.lock' };
 
 X.$ = function (s, r) { return (r || document).querySelector(s); };
@@ -87,7 +87,7 @@ X.pwHash = function (pw) { return X.sha256('jsr-xmas-2026:' + pw); };
 /* 기본값 — 명단은 전부 예시. 실명은 코드에 넣지 않는다 (기획서 15장) */
 X.defaults = function () {
   return {
-    v: 1, day: '24', pw: '', joinUrl: '', sheetUrl: '', sheetAuto: false, showNewName: true, storyOpen: false, sample: true,
+    v: 1, day: '24', pw: '', joinUrl: '', sheetUrl: '', sheetAuto: false, showNewName: true, storyOpen: false, sample: true, progBg: {}, progLine: {},
     lists: {
       orgs: ['1기관', '2기관', '3기관', '4기관', '5기관', '6기관', '7기관', '8기관'],
       depts: ['예시부서 A', '예시부서 B', '예시부서 C', '예시부서 D', '예시부서 E', '예시부서 F', '예시부서 G', '예시부서 H', '예시부서 I', '예시부서 J'],
@@ -110,7 +110,7 @@ X.defaults = function () {
     ladder: null, box: null,
     timer: { startedAt: 0, acc: 0, running: false },
     ui: { wheelKind: 'org', wheelExcl: true, freeTitle: '자유 룰렛', freeItems: '', ladderKind: 'leader', ladderSel: {}, ladderWinners: 1, ladderPrize: '선물 당첨',
-      ladderFree: '', drawTotal: 10, drawFast: false, storyShowName: true, storyFilter: 'all', boxCount: 12, boxItems: '예시 선물 가*1\n예시 선물 나*2\n사탕 한 봉지*3', boxBlank: '다음 기회에', bgLine: '' }
+      ladderFree: '', panelOff: false, drawTotal: 10, drawFast: false, storyShowName: true, storyFilter: 'all', boxCount: 12, boxItems: '예시 선물 가*1\n예시 선물 나*2\n사탕 한 봉지*3', boxBlank: '다음 기회에', bgLine: '' }
   };
 };
 X.loadState = function () {
@@ -120,6 +120,7 @@ X.loadState = function () {
   Object.keys(d).forEach(function (k) { if (s[k] === undefined) s[k] = d[k]; });
   Object.keys(d.lists).forEach(function (k) { if (s.lists[k] === undefined) s.lists[k] = d.lists[k]; });
   Object.keys(d.ui).forEach(function (k) { if (s.ui[k] === undefined) s.ui[k] = d.ui[k]; });
+  if (!s.progBg) s.progBg = {}; if (!s.progLine) s.progLine = {};
   return s;
 };
 
@@ -130,6 +131,32 @@ X.DAYS = {
 X.IMGS = { bg24: '사막의 동방박사', bg25: '왕실 예복 단체', x_red: '빨간 성탄 트리', x_cream: '크림빛 트리와 눈사람', x_teal: '청록 금빛 장식', x_lantern: '랜턴과 눈사람', earth: '지구와 별', desert: '별빛 사막', hall: '황금빛 예배당', heaven: '빛의 교회' };
 X.IMG_DAY = { bg24: '24', bg25: '25', x_teal: '24', earth: '24', desert: '24', x_red: '25', x_cream: '25', x_lantern: '25', hall: '25', heaven: '25' };
 X.KIND = { org: '기관 룰렛', dept: '부서 룰렛', ticket: '행운번호', leader: '단장 사다리', gift: '신입생 선물', special: '신입생 특별선물', free: '자유 룰렛', ladder: '자유 사다리', box: '선물상자' };
+
+/* 날짜별 프로그램 — 관리자 「24일 · 25일」 메뉴에 들어가면 가운데 위에 뜨는 메뉴 (행사기획서 V13 큐시트 순서).
+   t = 시작(초), tool = 조작판 종류, arg = 종류 안 선택값, bg = 기본 배경 사진, extra = 큐시트에 없는 예비 프로그램 */
+X.PROGS = {
+  '24': [
+    { id: 'open', label: '오프닝', t: 0, tool: 'bg', arg: 'title', bg: 'bg24' },
+    { id: 'org', label: '기관 룰렛', t: 240, tool: 'wheel', arg: 'org', bg: 'x_red' },
+    { id: 'dept', label: '부서 룰렛', t: 360, tool: 'wheel', arg: 'dept', bg: 'x_teal' },
+    { id: 'draw', label: '행운번호', t: 480, tool: 'draw', bg: 'x_lantern' },
+    { id: 'coming', label: '예고', t: 840, tool: 'bg', arg: 'coming', bg: 'x_cream' },
+    { id: 'quiz', label: '퀴즈', extra: true, tool: 'quiz', bg: 'x_cream' },
+    { id: 'box', label: '선물상자', extra: true, tool: 'box', bg: 'x_red' }
+  ],
+  '25': [
+    { id: 'open', label: '오프닝', t: 0, tool: 'bg', arg: 'title', bg: 'bg25' },
+    { id: 'qr', label: 'QR 사연', t: 150, tool: 'qr', bg: 'x_cream' },
+    { id: 'word', label: '제시어', t: 180, tool: 'word', bg: 'x_teal' },
+    { id: 'leader', label: '단장 사다리', t: 330, tool: 'ladder', arg: 'leader', bg: 'x_red' },
+    { id: 'show', label: '감동사연', t: 390, tool: 'show', bg: 'x_lantern' },
+    { id: 'gift', label: '신입생 선물', t: 570, tool: 'wheel', arg: 'gift', bg: 'x_cream' },
+    { id: 'special', label: '특별선물 사다리', t: 780, tool: 'ladder', arg: 'special', bg: 'x_teal' },
+    { id: 'merry', label: '엔딩', t: 840, tool: 'bg', arg: 'merry', bg: 'x_red' },
+    { id: 'quiz', label: '퀴즈', extra: true, tool: 'quiz', bg: 'x_cream' },
+    { id: 'box', label: '선물상자', extra: true, tool: 'box', bg: 'x_red' }
+  ]
+};
 
 /* 큐시트 — 행사기획서 V13 그대로. s·e = 시작·끝(초), tool = 열릴 도구, arg = 도구 안 선택값 */
 X.CUES = {

@@ -16,6 +16,9 @@ X.screen = (function () {
   function stopAll() { jobs.forEach(function (j) { j(); }); jobs = []; }
   function fs(len, steps) { for (var i = 0; i < steps.length; i++) if (len <= steps[i][0]) return steps[i][1]; return steps[steps.length - 1][1]; }
   function setBg(img, dim) { bgEl.style.backgroundImage = 'url(assets/' + img + '.jpg)'; dimEl.style.opacity = dim; }
+  /* 게임 장면 배경 — 프로그램이 고른 사진(dt.bg)을 쓰고, 밝은 사진은 막을 조금 더 짙게 */
+  var BRIGHT = { x_cream: 0.16, heaven: 0.18, hall: 0.18, bg25: 0.14, x_lantern: 0.05 };
+  function gbg(dt, d, dim, def) { var img = dt.bg || def || d.game; setBg(img, Math.min(0.88, dim + (BRIGHT[img] || 0))); }
 
   /* ── 장면 ── */
   var SC = {};
@@ -34,6 +37,12 @@ X.screen = (function () {
       setBg(dt.img || d.img, 0);
       sceneEl.innerHTML = '<div class="bgt"><div class="k">주성령교회 · 2026 성탄절 2부</div><h1>' + (cur.day === '24' ? '<em>2%</em> 부족한 동방박사' : '<em>화려하게 변신한</em> 동방박사') + '</h1><p>' + e(dt.line || d.sub) + '</p></div>';
     }
+  };
+
+  SC.card = function (dt, d) { // 프로그램 첫 화면 — 제목 한 장
+    gbg(dt, d, 0.42);
+    var t = String(dt.title || '');
+    sceneEl.innerHTML = '<div class="bgc"><div class="pn">' + (dt.cap ? '<small>' + X.esc(dt.cap) + '</small>' : '') + '<h1' + (t.length > 9 ? ' class="sm"' : '') + '>' + X.esc(t) + '</h1>' + (dt.sub ? '<p>' + X.esc(dt.sub) + '</p>' : '') + '</div></div>';
   };
 
   function drawWheel(cv, items, day) {
@@ -59,7 +68,7 @@ X.screen = (function () {
     ctx.restore();
   }
   SC.wheel = function (dt, d) {
-    setBg(d.game, 0.8);
+    gbg(dt, d, 0.5);
     var items = dt.items || [], n = items.length, e = X.esc;
     sceneEl.innerHTML = '<div class="wh"><div class="ptr"></div><canvas width="880" height="880"></canvas><div class="hub">★</div></div>' +
       '<div class="whs"><div class="cap">' + e(dt.cap || 'ROULETTE') + '</div><h2>' + e(dt.title || '룰렛') + '</h2><div class="sub">' + e(dt.sub || '') + '</div><div class="res"></div></div>';
@@ -78,7 +87,7 @@ X.screen = (function () {
   };
 
   SC.draw = function (dt, d) {
-    setBg(d.game, 0.82);
+    gbg(dt, d, 0.55);
     var digits = dt.digits || 3, winners = dt.winners || [], total = Math.max(dt.total || 10, winners.length), e = X.esc;
     function numHtml(v) { var s = v == null ? '' : String(v); while (s.length < digits) s = (v == null ? '?' : '0') + s; return s.split('').map(function (c) { return '<i>' + c + '</i>'; }).join(''); }
     sceneEl.innerHTML = '<div class="dr"><div class="cap">LUCKY DRAW</div><h2>' + e(dt.title || '행운번호 추첨') + '</h2><div class="num"></div><div class="c"></div></div>' +
@@ -106,7 +115,7 @@ X.screen = (function () {
   };
 
   SC.ladder = function (dt, d) {
-    setBg(d.game, 0.86);
+    gbg(dt, d, 0.66);
     var names = dt.names || [], n = names.length, W = 1720, H = 606, e = X.esc, i;
     var pad = Math.max(80, W / (2 * n)), gap = n > 1 ? (W - 2 * pad) / (n - 1) : 0, xs = [];
     for (i = 0; i < n; i++) xs.push(n > 1 ? pad + i * gap : W / 2);
@@ -165,13 +174,13 @@ X.screen = (function () {
   };
 
   SC.word = function (dt, d) {
-    setBg(d.game, 0.8);
+    gbg(dt, d, 0.5);
     var w = dt.hidden ? '?' : String(dt.word || '');
     sceneEl.innerHTML = '<div class="wd"><div class="cap">오늘의 제시어</div><div class="card' + (dt.hidden ? ' hid' : '') + '" style="font-size:' + fs(w.length, [[2, 360], [4, 280], [6, 200], [9, 150], [99, 110]]) + 'px">' + X.esc(w) + '</div><p>' + (dt.hidden ? '다음 제시어는 무엇일까요?' : '이 단어를 꼭 넣어서 자기소개!') + '</p></div>';
   };
 
   SC.qr = function (dt, d) {
-    setBg(d.game, 0.84);
+    gbg(dt, d, 0.58);
     sceneEl.innerHTML = '<div class="qr-card"><canvas></canvas></div><div class="qr-u">' + X.esc(dt.url || '') + '</div>' +
       '<div class="qr-s"><div class="cap">QR 감동사연</div><h2>오늘 내가 꼭 선물을<br>받아야 하는 이유!</h2><ol><li>휴대전화 카메라로 QR을 비춰 주세요</li><li>이름과 사연을 적어 주세요</li><li>[보내기]를 누르면 끝!</li></ol>' +
       '<div class="n">지금까지<b>' + (dt.count || 0) + '</b>건 접수</div></div>';
@@ -180,14 +189,14 @@ X.screen = (function () {
   };
 
   SC.story = function (dt, d) {
-    setBg('x_lantern', 0.78);
+    gbg(dt, d, 0.5, 'x_lantern');
     var t = String(dt.text || ''), e = X.esc;
     sceneEl.innerHTML = '<div class="st"><div class="card"><div class="q">“</div><div class="x" style="font-size:' + fs(t.length, [[50, 84], [90, 70], [140, 58], [200, 50], [260, 44], [999, 38]]) + 'px">' + e(t) + '</div>' +
       (dt.name ? '<div class="nm">— ' + e(dt.name) + ' 님</div>' : '') + '</div></div>';
   };
 
   SC.quiz = function (dt, d) {
-    setBg(d.game, 0.84);
+    gbg(dt, d, 0.6);
     var ch = dt.choices || [], ox = ch.length === 2, e = X.esc, q = String(dt.q || '');
     sceneEl.innerHTML = '<div class="qz"><div class="top"><span class="cap">성탄 퀴즈 ' + (dt.no || 1) + ' / ' + (dt.total || 1) + '</span><span class="tm"></span></div>' +
       '<h2 style="font-size:' + fs(q.length, [[22, 92], [36, 76], [52, 64], [99, 54]]) + 'px">' + e(q) + '</h2><div class="ch' + (ox ? ' ox' : '') + '">' +
@@ -199,7 +208,7 @@ X.screen = (function () {
   };
 
   SC.box = function (dt, d) {
-    setBg(d.game, 0.84);
+    gbg(dt, d, 0.55);
     var n = dt.n || 12, opened = dt.opened || {}, e = X.esc;
     var cols = n <= 6 ? 3 : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n <= 15 ? 5 : n <= 18 ? 6 : 7, rows = Math.ceil(n / cols);
     var ch = (780 - (rows - 1) * 24) / rows, base = Math.min(ch, (1720 - (cols - 1) * 24) / cols);
@@ -236,7 +245,7 @@ X.screen = (function () {
     })();
   }
   function particles(cv) {
-    var ctx = cv.getContext('2d'), ps = [], N = embedded ? 36 : 90;
+    var ctx = cv.getContext('2d'), ps = [], N = embedded && !/stage/.test(location.search) ? 36 : 90;
     for (var i = 0; i < N; i++) ps.push({ x: Math.random() * 1920, y: Math.random() * 1080, r: 1.2 + Math.random() * 3.2, v: 0.25 + Math.random() * 0.9, p: Math.random() * 6.3, s: 0.01 + Math.random() * 0.03 });
     (function loop() {
       var up = cur && cur.day === '25';
@@ -265,7 +274,7 @@ X.screen = (function () {
     hudBadge.textContent = d.badge;
     overlayEl.className = ''; overlayEl.innerHTML = '';
     (SC[cur.scene] || SC.bg)(dt, d);
-    if (cur.scene !== lastScene) { sceneEl.classList.remove('enter'); void sceneEl.offsetWidth; sceneEl.classList.add('enter'); }
+    if (cur.scene !== lastScene) { confP = []; sceneEl.classList.remove('enter'); void sceneEl.offsetWidth; sceneEl.classList.add('enter'); } // 장면이 바뀌면 남은 꽃가루를 치운다
     lastScene = cur.scene;
     if (dt.win) {
       var wait = dt.win.at - Date.now();

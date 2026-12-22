@@ -1,8 +1,8 @@
-/* 관리자 — 로그인(A0) · 진행 콘솔(A1) · 도구 A2~A11 (기획서 9장)
-   화면 구조는 main 시안: 왼쪽 메뉴 | 가운데 본문(배너 · 카드 3장 · 사진 카드) | 오른쪽 패널(미리보기 · 큐시트 · 최근 당첨) */
+/* 관리자 — 로그인 · 대시보드(첫 화면 · 사연함 · 당첨 기록 · 명단) · 프로그램 화면(24일 · 25일 › 프로그램)
+   대시보드는 ui참조/main 시안 구조. 프로그램 화면은 성탄 사진 배경 위에 무대 + 조작판 (기획서 5 · 9 · 17장) */
 'use strict';
 X.admin = (function () {
-  var S, root, e = X.esc, A = { tool: 'home', live: null, busyUntil: 0, bgFilter: 'all', editStory: null };
+  var S, root, e = X.esc, A = { view: 'dash', page: 'home', prog: 'open', tool: 'home', live: null, busyUntil: 0, pgFilter: 'all', editStory: null };
   var ICON = {
     gift: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4.5-6.5-2-3 0M12 7c2-4.5 6.5-2 3 0"/>',
     home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -18,15 +18,21 @@ X.admin = (function () {
     wins: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
     gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
-    out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/>'
+    out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    tree: '<path d="M12 3l5 6h-3l4 5h-4l4 5H6l4-5H6l4-5H7zM12 19v3"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+    screen: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    reset: '<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>'; }
-  var NAV = [['home', '홈'], '진행 도구', ['bg', '배경화면'], ['wheel', '룰렛'], ['draw', '번호추첨'], ['ladder', '사다리'], ['word', '제시어'], ['story', '사연'], ['quiz', '퀴즈'], ['box', '선물상자'], '관리', ['lists', '명단 · 설정'], ['wins', '당첨 기록']];
   var TOOLH = {
-    bg: ['배경화면', '한 번 누르면 스크린이 바뀝니다. 진행이 꼬이면 언제든 [배경으로].'], wheel: ['룰렛', '기관 · 부서 · 신입생 선물 · 자유. 결과는 누르는 순간 정해지고 기록됩니다.'],
-    draw: ['번호추첨 (럭키드로우)', '실제 배부한 행운권 번호 안에서만, 한 번 나온 번호는 다시 나오지 않습니다.'], ladder: ['사다리타기', '참석한 사람만 체크 → 만들기 → 한 명씩 출발 또는 전체 공개.'],
-    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], story: ['사연', '공개에 동의한 사연만 스크린에 띄울 수 있습니다.'],
-    quiz: ['퀴즈 (예비 프로그램)', '문제 띄우기 → 초읽기 → 정답 공개. 손들기 방식입니다.'], box: ['선물상자 뽑기 (예비 프로그램)', '번호를 누르면 스크린에서 상자가 열립니다.'],
+    bg: ['배경', '문구를 적고 띄웁니다. 진행이 꼬이면 언제든 이 화면으로 돌아오면 됩니다.'], wheel: ['룰렛', '결과는 누르는 순간 정해지고 기록됩니다. 스페이스 = 돌리기.'],
+    draw: ['행운번호', '실제 배부한 번호 안에서만, 한 번 나온 번호는 다시 나오지 않습니다. 스페이스 = 추첨.'], ladder: ['사다리', '참석한 사람만 체크 → 만들기 → 한 명씩 출발 또는 전체 공개.'],
+    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], qr: ['QR 사연', 'QR을 띄워 사연을 받습니다. 들어온 사연은 「감동사연」에서 송출합니다.'],
+    show: ['감동사연', '공개에 동의한 사연만 스크린에 띄울 수 있습니다.'], story: ['사연함', '구글 설문 연결 · 접수된 사연 관리 · 대신 입력.'],
+    quiz: ['퀴즈', '문제 띄우기 → 초읽기 → 정답 공개. 손들기 방식입니다.'], box: ['선물상자', '번호를 누르면 스크린에서 상자가 열립니다.'],
     lists: ['명단 · 설정', '한 줄에 하나씩 적고 [명단 저장]을 누릅니다.'], wins: ['당첨 기록', '모든 추첨 결과가 시각과 함께 남습니다. 선물요정 전달 확인용.']
   };
 
@@ -44,8 +50,9 @@ X.admin = (function () {
     X.$('[data-m=ok]', m).focus();
   }
   function send(scene, data) {
-    var prev = X.load(X.K.screen) || {};
-    var p = { seq: (prev.seq || 0) + 1, day: S.day, scene: scene, data: data, at: Date.now(), storyOpen: !!S.storyOpen };
+    var prev = X.load(X.K.screen) || {}, pg = curProg();
+    if (pg) { if (scene === 'bg') { if (!data.img) data.img = progBg(pg); } else if (!data.bg) data.bg = progBg(pg); } // 프로그램의 배경 사진
+    var p = { seq: (prev.seq || 0) + 1, day: S.day, scene: scene, data: data, at: Date.now(), storyOpen: !!S.storyOpen, prog: pg ? pg.id : '' };
     X.save(X.K.screen, p); if (X.bc) X.bc.postMessage(p);
     A.live = p; paintLive();
   }
@@ -72,6 +79,7 @@ X.admin = (function () {
       case 'story': return '감동사연' + (d.name ? ' · ' + d.name : '');
       case 'quiz': return '퀴즈 ' + d.no + '번' + (d.reveal ? ' · 정답 공개' : '');
       case 'box': return '선물상자 뽑기';
+      case 'card': return d.title || '';
       default: return { coming: 'Coming Soon', merry: '메리 크리스마스', photo: '사진 · ' + (X.IMGS[d.img] || '') }[d.variant] || '타이틀 배경';
     }
   }
@@ -106,114 +114,224 @@ X.admin = (function () {
         }
         X.save(X.K.lock, { n: 0, until: 0 });
       }
-      sessionStorage.setItem('jsr.auth', '1'); shell();
+      sessionStorage.setItem('jsr.auth', '1'); start();
     };
   }
 
-  /* ── A1 콘솔 뼈대 ── */
-  function shell() {
-    document.body.className = 'r-admin';
-    A.live = X.load(X.K.screen);
-    root.innerHTML = '<div class="adm"><aside class="sb"><div class="logo">' + ic('gift') + '<span><small>하늘 영광 땅에 평화</small>Christmas</span></div><nav id="nav"></nav>' +
-      '<div class="promo-wrap"><div class="promo">스크린 창을 열어<br>무대 화면으로 옮겨 주세요<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><div class="ver">' + X.VERSION + ' · 프로토타입</div></div></aside>' +
-      '<main class="mn"><div class="hd" id="hd"></div><div id="tool"></div></main>' +
-      '<aside class="rp"><section><h4>스크린 미리보기 <span id="liveName"></span></h4><div class="pv"><iframe title="스크린 미리보기" src="' + location.pathname + '#/screen"></iframe></div>' +
-      '<div class="live"><i class="d off" id="hbDot"></i><span id="hbTxt">스크린 창 확인 중</span><span class="sp"></span><button class="btn btn-sm" data-a="closeWin" id="btnCloseWin" hidden>발표 닫기</button><button class="btn btn-sm btn-primary" data-a="bgHome">배경으로</button></div></section>' +
-      '<section><h4 id="cueH"></h4><div class="clockbox"><div class="t"><b id="clk">00:00</b><span>/ 15:00</span><span class="sp"></span><span id="clkNote"></span></div><div class="row"><button class="btn btn-sm btn-sage" data-a="tStart">시작</button><button class="btn btn-sm" data-a="tPause">멈춤</button><button class="btn btn-sm" data-a="tReset">처음으로</button></div></div><div id="cues"></div></section>' +
-      '<section><h4>최근 당첨 <span id="winN"></span></h4><div class="wins-mini" id="winsMini"></div></section><div class="art" aria-hidden="true"></div></aside></div>';
-    fitPv(); window.addEventListener('resize', fitPv);
+  /* ── 화면 틀 — ① 대시보드(첫 화면 · 사연함 · 당첨 기록 · 명단) ② 프로그램 화면(24일 · 25일 › 프로그램) ── */
+  var DECO = '<svg class="lights" viewBox="0 0 380 170"><path d="M4 6C70 78 150 30 214 70s110 70 162 92" fill="none" stroke="#4A3A3E" stroke-width="2.2"/>' +
+    [[38, 42, '#C1121F'], [84, 62, '#EFB9C5'], [130, 62, '#7FA596'], [176, 58, '#8E6BB8'], [222, 76, '#C1121F'], [262, 102, '#F4A38A'], [300, 128, '#7FA596'], [338, 148, '#8E6BB8']].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="7.5" fill="' + c[2] + '"/>'; }).join('') + '</svg>' +
+    '<svg class="trees tl" viewBox="0 0 150 120"><path d="M34 16l22 34H44l18 28H48l16 26H4l16-26H6l18-28H12z" fill="#7FA596"/><path d="M104 36l18 28h-10l15 24h-11l13 20H79l13-20H81l15-24H86z" fill="#9DBBAF"/><rect x="30" y="104" width="8" height="14" fill="#6B5A4E"/><rect x="100" y="108" width="7" height="10" fill="#6B5A4E"/></svg>' +
+    '<svg class="trees tr" viewBox="0 0 150 120"><path d="M110 10l24 36h-13l19 30h-14l17 28H77l17-28H80l19-30H86z" fill="#7FA596"/><path d="M40 44l16 25h-9l13 21H50l11 16H19l11-16H20l13-21h-9z" fill="#9DBBAF"/><rect x="106" y="104" width="8" height="14" fill="#6B5A4E"/><rect x="36" y="106" width="7" height="12" fill="#6B5A4E"/></svg>';
+  var NAV = [['home', '홈', 'home'], ['d24', '24일 · 성탄 전야', 'moon'], ['d25', '25일 · 성탄절', 'tree'], ['story', '사연함', 'story'], ['wins', '당첨 기록', 'wins'], ['lists', '명단 · 설정', 'lists']];
+
+  function progs(day) { return X.PROGS[day || S.day]; }
+  function curProg() { if (A.view !== 'stage') return null; var l = progs(); return l.filter(function (p) { return p.id === A.prog; })[0] || l[0]; }
+  function pkey(pg, day) { return (day || S.day) + ':' + pg.id; }
+  function progBg(pg, day) { return S.progBg[pkey(pg, day)] || pg.bg; }
+  function imgUrl(k, portrait) { return 'assets/' + k + (portrait && k.indexOf('x_') === 0 ? '_p' : '') + '.jpg'; }
+  function todayDay() { var t = new Date(); return t.getMonth() === 11 && t.getDate() >= 25 ? '25' : '24'; }
+  function card(title, sub, cap) { send('card', { title: title, sub: sub || '', cap: cap || '' }); }
+  function applyProg(pg) { A.tool = pg.tool; A.editStory = null; if (pg.tool === 'wheel') S.ui.wheelKind = pg.arg; if (pg.tool === 'ladder') S.ui.ladderKind = pg.arg; }
+  /* 프로그램에 들어가면 그 프로그램의 첫 장면을 무대에 올린다 (이미 그 프로그램이 떠 있으면 그대로 둔다) */
+  function initScene(pg, force) {
+    if (!force && A.live && A.live.prog === pg.id && A.live.day === S.day) return;
+    A.busyUntil = 0;
+    switch (pg.tool) {
+      case 'bg': return send('bg', { variant: pg.arg, line: S.progLine[pkey(pg)] || '' });
+      case 'wheel': var w = wheelInfo(); return w.items.length ? send('wheel', { cap: w.cap, title: w.title, sub: w.sub, items: w.items, result: null }) : card(w.title, '명단 · 선물을 먼저 입력해 주세요', w.cap);
+      case 'draw': return send('draw', drawData(null, 0, 0));
+      case 'ladder': return S.ladder && S.ladder.kind === pg.arg ? sendLadder() : card(ladTitle(pg.arg), '누가 선물의 주인공이 될까요?', 'LADDER');
+      case 'word': return send('word', { word: '', hidden: true });
+      case 'qr': return send('qr', { url: joinUrl(), count: S.stories.length });
+      case 'show': return card('감동사연', '오늘 내가 꼭 선물을 받아야 하는 이유', 'STORY');
+      case 'quiz': return card('성탄 퀴즈', '정답을 아시는 분은 손을 번쩍!', 'QUIZ');
+      case 'box': return S.box ? send('box', boxData()) : card('선물상자 뽑기', '마음에 드는 번호를 골라 주세요', 'GIFT BOX');
+    }
+  }
+
+  function fit() {
+    var pv = X.$('.pv', root); if (pv) X.$('iframe', pv).style.transform = 'scale(' + (pv.clientWidth / 1920) + ')';
+    var v = X.$('#stgView', root); if (!v) return;
+    var f = X.$('#stgFrame', root); f.style.width = f.style.height = '0'; // 먼저 비워야 남는 자리를 바르게 잰다
+    var k = Math.min(v.clientWidth / 1920, v.clientHeight / 1080);
+    fitPills();
+    f.style.width = Math.floor(1920 * k) + 'px'; f.style.height = Math.floor(1080 * k) + 'px'; X.$('iframe', f).style.transform = 'scale(' + k + ')';
+  }
+  function fitPills() { // 메뉴가 넘치면 시간 표기를 접는다
+    var p = X.$('#pills', root); if (!p) return;
+    p.classList.remove('tight'); if (p.scrollWidth > p.clientWidth + 2) p.classList.add('tight');
+    var on = X.$('.pill.on', p); if (on && p.scrollWidth > p.clientWidth + 2) p.scrollLeft = on.offsetLeft - p.clientWidth / 2 + on.offsetWidth / 2;
+  }
+  function bind() { // 한 번만
+    window.addEventListener('resize', fit);
     root.addEventListener('click', function (ev) { var t = ev.target.closest('[data-a]'); if (t && ACT[t.dataset.a]) ACT[t.dataset.a](t, ev); });
     root.addEventListener('change', function (ev) { var t = ev.target.closest('[data-c]'); if (t && CH[t.dataset.c]) CH[t.dataset.c](t); });
-    paint();
-    setInterval(tick, 500); tick();
     window.addEventListener('storage', function (ev) { if (ev.key === X.K.inbox) mergeInbox(); });
+    document.addEventListener('keydown', function (ev) { // 프로그램 화면 단축키: 스페이스 = 지금 누를 것, ← → = 앞뒤 프로그램, H = 조작판
+      if (A.view !== 'stage' || X.$('#modal').innerHTML || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+      var tg = ev.target.tagName;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tg)) return;
+      if (ev.key === ' ' || ev.key === 'Enter') {
+        if (tg === 'BUTTON' || tg === 'SUMMARY' || tg === 'A') return;
+        var b = X.$('#tool .btn-primary.btn-lg:not([disabled])', root); if (b) { ev.preventDefault(); b.click(); }
+      } else if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+        var l = progs(), i = l.indexOf(curProg()) + (ev.key === 'ArrowRight' ? 1 : -1);
+        if (i >= 0 && i < l.length) ACT.prog({ dataset: { p: l[i].id } });
+      } else if (ev.key === 'h' || ev.key === 'H') ACT.panel();
+    });
+    setInterval(tick, 500);
   }
-  function fitPv() { var pv = X.$('.pv', root); if (pv) X.$('iframe', pv).style.transform = 'scale(' + (pv.clientWidth / 1920) + ')'; }
-  function paint() { paintNav(); paintHead(); paintTool(); paintCues(); paintWins(); paintLive(); }
+  function start() { A.live = X.load(X.K.screen); bind(); renderDash(); }
+
+  /* ① 대시보드 — 첨부 시안 구조: 왼쪽 메뉴 | 인사말 · 큰 배너 · 카드 3장 · 프로그램 카드 | 달력 · 미리보기 · 최근 당첨 */
+  function renderDash() {
+    A.view = 'dash'; if (!A.page) A.page = 'home'; A.tool = A.page; A.editStory = null;
+    document.body.className = 'r-admin';
+    root.innerHTML = '<div class="deco" aria-hidden="true">' + DECO + '</div><div class="adm"><aside class="sb"><div class="logo">' + ic('gift') + '<span><small>하늘 영광 땅에 평화</small>Christmas</span></div><nav id="nav"></nav>' +
+      '<div class="promo-wrap"><div class="promo">스크린 창을 열어<br>무대 화면으로 옮겨 주세요<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><div class="ver">' + X.VERSION + ' · 프로토타입</div></div></aside>' +
+      '<main class="mn"><div class="hd" id="hd"></div><div id="tool"></div></main>' +
+      '<aside class="rp"><section id="cal"></section><section><h4>지금 스크린 <span id="liveName"></span></h4><div class="pv"><iframe title="스크린 미리보기" src="' + location.pathname + '#/screen"></iframe></div>' +
+      '<div class="live"><i class="d off" id="hbDot"></i><span id="hbTxt">스크린 창 확인 중</span></div></section>' +
+      '<section><h4>최근 당첨 <span id="winN"></span></h4><div class="wins-av" id="winsMini"></div></section><div class="art" aria-hidden="true"></div></aside></div>';
+    X.$('#cal', root).innerHTML = calHtml();
+    fit(); paint(); tick();
+  }
+  function calHtml() {
+    var now = new Date(), y = 2026, m = 11, first = new Date(y, m, 1).getDay(), i, d;
+    var h = '<div class="cal-h"><b>December</b> 2026</div><div class="cal"><i>s</i><i>m</i><i>t</i><i>w</i><i>t</i><i>f</i><i>s</i>';
+    for (i = 0; i < first; i++) h += '<span class="o">' + (30 - first + 1 + i) + '</span>';
+    for (d = 1; d <= 31; d++) {
+      var isT = now.getFullYear() === y && now.getMonth() === m && now.getDate() === d;
+      h += d === 24 || d === 25 ? '<button class="ev' + (isT ? ' today' : '') + '" data-a="enter" data-d="' + d + '" title="' + d + '일 프로그램 열기">' + d + '</button>' : '<span class="' + (isT ? 'today' : '') + '">' + d + '</span>';
+    }
+    for (i = 1; (first + 31 + i - 1) % 7 !== 0; i++) h += '<span class="o">' + i + '</span>';
+    return h + '</div>';
+  }
+  function paint() { paintNav(); paintHead(); paintTool(); paintWins(); paintLive(); }
   function newStories() { return S.stories.filter(function (s) { return s.isNew; }).length; }
+  function cueKey() {
+    var sec = elapsed() / 1000, st = S.timer.running || S.timer.acc > 0;
+    return S.day + ':' + (st ? progs().filter(function (p) { return !p.extra && sec >= p.t; }).length : -1);
+  }
   function paintNav() {
-    var n = newStories();
-    X.$('#nav', root).innerHTML = NAV.map(function (v) {
-      if (typeof v === 'string') return '<div class="sep">' + v + '</div>';
-      return '<button class="nv' + (A.tool === v[0] ? ' on' : '') + '" data-a="go" data-t="' + v[0] + '">' + ic(v[0]) + v[1] + (v[0] === 'story' && n ? '<span class="dot">' + n + '</span>' : '') + '</button>';
+    var n = newStories(), el = X.$('#nav', root);
+    if (el) el.innerHTML = NAV.map(function (v) {
+      return '<button class="nv' + (A.page === v[0] ? ' on' : '') + '" data-a="go" data-t="' + v[0] + '">' + ic(v[2]) + v[1] + (v[0] === 'story' && n ? '<span class="dot">' + n + '</span>' : '') + '</button>';
     }).join('');
+    var pills = X.$('#pills', root); if (!pills) return;
+    var sec = elapsed() / 1000, st = S.timer.running || S.timer.acc > 0, main = progs().filter(function (p) { return !p.extra; }), cur = curProg();
+    pills.innerHTML = progs().map(function (p) {
+      var nx = main[main.indexOf(p) + 1], now = st && !p.extra && sec >= p.t && (!nx || sec < nx.t);
+      return '<button class="pill' + (p === cur ? ' on' : '') + (p.extra ? ' ex' : '') + (now ? ' now' : '') + '" data-a="prog" data-p="' + p.id + '" role="tab" aria-selected="' + (p === cur) + '">' + (p.extra ? '' : '<small>' + X.mmss(p.t) + '</small>') + e(p.label) +
+        ((p.tool === 'qr' || p.tool === 'show') && n ? '<span class="dot">' + n + '</span>' : '') + '</button>';
+    }).join('');
+    X.$('#stgDay', root).textContent = X.DAYS[S.day].badge;
+    X.$('#stg', root).style.backgroundImage = 'url(' + imgUrl(progBg(cur)) + ')';
+    A.cueKey = cueKey(); fitPills();
   }
   function paintHead() {
-    var n = newStories(), d = X.DAYS[S.day];
-    X.$('#hd', root).innerHTML = '<div class="hi"><small>메리 크리스마스!</small><b>진행자 콘솔 · ' + e(d.badge) + '</b></div><span class="sp"></span>' +
-      '<div class="seg" role="group" aria-label="날짜"><button class="' + (S.day === '24' ? 'on' : '') + '" data-a="day" data-d="24">24일</button><button class="' + (S.day === '25' ? 'on' : '') + '" data-a="day" data-d="25">25일</button></div>' +
+    var el = X.$('#hd', root); if (!el) return;
+    var n = newStories();
+    el.innerHTML = '<div class="hi"><small>Merry Christmas!</small><b>주성령교회 성탄 레크리에이션</b></div><span class="sp"></span>' +
       '<button class="ic" data-a="go" data-t="story" title="새 사연">' + ic('bell') + (n ? '<span class="dot">' + n + '</span>' : '') + '</button>' +
       '<button class="ic" data-a="go" data-t="lists" title="명단 · 설정">' + ic('gear') + '</button><button class="ic" data-a="logout" title="나가기">' + ic('out') + '</button>';
   }
   function paintLive() {
-    var el = X.$('#liveName', root); if (!el) return;
-    el.textContent = liveLabel();
-    var h = X.$('#heroT', root); if (h) h.textContent = liveLabel();
-    X.$('#btnCloseWin', root).hidden = !(A.live && A.live.data && A.live.data.win);
-    X.$$('.ph', root).forEach(function (b) { b.classList.toggle('on', !!A.live && A.live.scene === 'bg' && bgKey(A.live.data) === b.dataset.k); });
+    var el = X.$('#liveName', root); if (el) el.textContent = liveLabel();
+    var b = X.$('#btnCloseWin', root); if (b) b.hidden = !(A.live && A.live.data && A.live.data.win);
   }
-  function paintCues() {
-    var d = X.DAYS[S.day], cues = X.CUES[S.day], sec = elapsed() / 1000, started = S.timer.running || S.timer.acc > 0;
-    X.$('#cueH', root).innerHTML = '큐시트 <span>' + e(d.badge) + ' · 15분</span>';
-    X.$('#cues', root).innerHTML = cues.map(function (c, i) {
-      var now = started && sec >= c.s && sec < c.e, past = started && sec >= c.e && c.s >= 0;
-      return '<button class="cue' + (now ? ' now' : '') + (past ? ' past' : '') + '" data-a="cue" data-i="' + i + '"><span class="t">' + (c.s < 0 ? '입장 전' : X.mmss(c.s)) + '</span><span><span class="n">' + e(c.title) + '</span><span class="c">' + e(c.cue) + '</span></span></button>';
-    }).join('');
-    A.cueKey = cueKey();
-  }
-  function cueKey() { var sec = elapsed() / 1000, st = S.timer.running || S.timer.acc > 0; return S.day + ':' + (st ? X.CUES[S.day].filter(function (c) { return sec >= c.s; }).length : -1); }
   function paintWins() {
-    var list = S.wins.slice(0, 6);
-    X.$('#winN', root).textContent = S.wins.filter(function (w) { return !w.void; }).length + '건';
-    X.$('#winsMini', root).innerHTML = list.length ? list.map(function (w) {
-      var t = e(X.KIND[w.kind] || w.kind) + ' · ' + e(w.who) + (w.prize ? ' → ' + e(w.prize) : '');
-      return '<div><time>' + X.hhmm(w.at) + '</time><span>' + (w.void ? '<s>' + t + '</s>' : t) + '</span></div>';
-    }).join('') : '<div><span class="hint">아직 당첨 기록이 없습니다.</span></div>';
+    var el = X.$('#winsMini', root); if (!el) return;
+    var list = S.wins.filter(function (w) { return !w.void; });
+    X.$('#winN', root).textContent = list.length;
+    el.innerHTML = list.length ? list.slice(0, 14).map(function (w) {
+      var full = (X.KIND[w.kind] || w.kind) + ' · ' + w.who + (w.prize ? ' → ' + w.prize : ''), s = w.kind === 'ticket' ? String(w.no) : String(w.who).replace(/\s/g, '').slice(0, 3);
+      return '<button class="av k-' + w.kind + '" data-a="go" data-t="wins" title="' + e(X.hhmm(w.at) + ' ' + full) + '">' + e(s) + '</button>';
+    }).join('') : '<span class="hint">아직 당첨 기록이 없습니다.</span>';
   }
   function tick() {
-    var ms = elapsed(), clk = X.$('#clk', root); if (!clk) return;
-    clk.textContent = X.mmss(ms / 1000); clk.className = ms > 900000 ? 'over' : '';
-    X.$('#clkNote', root).textContent = ms > 900000 ? '15분 초과' : S.timer.running ? '진행 중' : '';
-    if (cueKey() !== A.cueKey) paintCues();
-    var hb = X.load(X.K.hb) || 0, on = Date.now() - hb < 4500;
-    X.$('#hbDot', root).className = 'd' + (on ? '' : ' off');
-    X.$('#hbTxt', root).textContent = on ? '스크린 창 연결됨' : '스크린 창이 열려 있지 않습니다';
+    var ms = elapsed(), clk = X.$('#clk', root);
+    if (clk) {
+      clk.textContent = X.mmss(ms / 1000);
+      clk.parentNode.className = 'tchip' + (ms > 900000 ? ' over' : S.timer.running ? ' run' : '');
+      if (cueKey() !== A.cueKey) paintNav();
+    }
+    var dot = X.$('#hbDot', root);
+    if (dot) {
+      var on = Date.now() - (X.load(X.K.hb) || 0) < 4500;
+      dot.className = 'd' + (on ? '' : ' off'); X.$('#hbTxt', root).textContent = on ? '스크린 창 연결됨' : '스크린 창이 열려 있지 않습니다';
+    }
     mergeInbox();
     if (S.sheetAuto && S.sheetUrl && Date.now() - (A.lastFetch || 0) > 20000) sheetFetch(false);
   }
 
-  /* ── 도구 그리기 ── */
+  /* ② 프로그램 화면 — 왼쪽 위 뒤로가기 · 가운데 위 프로그램 메뉴 · 성탄 사진 배경 위의 무대 · 오른쪽 조작판 */
+  function renderStage() {
+    A.view = 'stage'; A.page = S.day === '25' ? 'd25' : 'd24';
+    document.body.className = 'r-admin r-stage';
+    root.innerHTML = '<div class="stg' + (S.ui.panelOff ? ' nopanel' : '') + '" id="stg"><div class="stg-top"><button class="back" data-a="back" title="대시보드 첫 화면으로" aria-label="대시보드 첫 화면으로">' + ic('back') + '</button><div class="stg-day" id="stgDay"></div>' +
+      '<div class="pills" id="pills" role="tablist" aria-label="프로그램"></div>' +
+      '<button class="tbtn txt" data-a="closeWin" id="btnCloseWin" hidden>발표 닫기</button><button class="tchip" data-a="tToggle" title="진행 시계 — 눌러서 시작 · 멈춤"><b id="clk">00:00</b><span>/ 15:00</span></button>' +
+      '<button class="tbtn" data-a="tReset" title="시계 처음으로" aria-label="시계 처음으로">' + ic('reset') + '</button><button class="tbtn" data-a="openScreen" title="스크린 창 열기" aria-label="스크린 창 열기">' + ic('screen') + '</button>' +
+      '<button class="tbtn" data-a="panel" title="조작판 보이기 · 숨기기 (H)" aria-label="조작판 보이기 · 숨기기">' + ic('panel') + '</button></div>' +
+      '<div class="stg-body"><div class="stg-view" id="stgView"><div class="stg-frame" id="stgFrame"><iframe title="무대 화면" src="' + location.pathname + '?stage#/screen"></iframe></div></div><aside class="stg-panel" id="tool"></aside></div></div>';
+    fit(); paintNav(); paintTool(); tick();
+  }
+
+  /* ── 도구 그리기 — 대시보드에서는 가운데, 프로그램 화면에서는 오른쪽 조작판 ── */
   function paintTool() {
-    var el = X.$('#tool', root), fn = TOOL[A.tool] || TOOL.home, hd = TOOLH[A.tool];
-    el.innerHTML = (hd ? '<div class="tool-h"><h2>' + hd[0] + '</h2><p>' + hd[1] + '</p></div>' : '') + fn();
+    var el = X.$('#tool', root), pg = curProg(), key = pg ? pg.tool : A.page, hd = TOOLH[key];
+    el.innerHTML = (hd ? '<div class="tool-h"><h2>' + e(pg ? pg.label : hd[0]) + '</h2><p>' + hd[1] + '</p></div>' : '') + (TOOL[key] || TOOL.home)() + (pg ? bgPicker(pg) : '');
     paintLive(); sheetStat();
   }
   var TOOL = {};
-  function bgKey(d) { d = d || {}; return (d.variant || 'title') === 'photo' ? 'photo:' + d.img : (d.variant || 'title'); }
-  function bgGrid() {
-    var f = A.bgFilter, h = '<div class="phs">';
-    h += '<button class="ph txt r" data-a="bgVar" data-v="title" data-k="title">타이틀<small>' + e(X.DAYS[S.day].title) + '</small></button>';
-    if (f !== '25') h += '<button class="ph txt" data-a="bgVar" data-v="coming" data-k="coming">Coming Soon<small>24일 예고</small></button>';
-    if (f !== '24') h += '<button class="ph txt r" data-a="bgVar" data-v="merry" data-k="merry">Merry Christmas<small>25일 엔딩</small></button>';
-    Object.keys(X.IMGS).forEach(function (k) {
-      if (f !== 'all' && X.IMG_DAY[k] !== f) return;
-      h += '<button class="ph" data-a="bgPhoto" data-img="' + k + '" data-k="photo:' + k + '"><img src="assets/' + k + (k.indexOf('x_') === 0 ? '_p' : '') + '.jpg" alt="" loading="lazy"><b>' + e(X.IMGS[k]) + '</b><i>' + X.IMG_DAY[k] + '일</i></button>';
-    });
-    return h + '</div>';
-  }
-  function bgHead() {
-    return '<div class="sec-h"><h3>배경화면</h3>' + [['all', '전체'], ['24', '24일'], ['25', '25일']].map(function (c) { return '<button class="chip' + (A.bgFilter === c[0] ? ' on' : '') + '" data-a="bgFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+  function bgPicker(pg) {
+    var cur = progBg(pg);
+    return '<details class="box bgp"' + (A.bgOpen ? ' open' : '') + '><summary>배경 바꾸기 — ' + e(X.IMGS[cur]) + '</summary><div class="bgs">' + Object.keys(X.IMGS).map(function (k) {
+      return '<button class="' + (k === cur ? 'on' : '') + '" data-a="progBg" data-img="' + k + '" title="' + e(X.IMGS[k]) + '"><img src="' + imgUrl(k, true) + '" alt="' + e(X.IMGS[k]) + '" loading="lazy"></button>';
+    }).join('') + '</div></details>';
   }
   TOOL.home = function () {
-    return (S.sample ? '<div class="notice">지금 명단은 <b>예시</b>입니다. [명단 · 설정]에서 실제 기관 · 부서 · 단장 · 신입생 · 선물로 바꿔 주세요.</div>' : '') +
-      '<div class="hero"><div class="s">지금 스크린에</div><h2 id="heroT"></h2><div class="row"><button class="btn btn-primary" data-a="bgHome">배경으로</button><button class="btn" data-a="openScreen">스크린 창 열기</button></div></div>' +
-      '<div class="cats"><div class="cat c1"><h3>Lucky<small>추첨 · 선물 증정</small></h3><div class="row"><button data-a="go" data-t="wheel">룰렛</button><button data-a="go" data-t="draw">번호추첨</button><button data-a="go" data-t="ladder">사다리</button></div></div>' +
-      '<div class="cat sage c2"><h3>Story<small>사연 · 제시어</small></h3><div class="row"><button data-a="go" data-t="story">사연</button><button data-a="go" data-t="word">제시어</button></div></div>' +
-      '<div class="cat c3"><h3>Play<small>예비 프로그램</small></h3><div class="row"><button data-a="go" data-t="quiz">퀴즈</button><button data-a="go" data-t="box">선물상자</button></div></div></div>' +
-      bgHead() + bgGrid();
+    var td = todayDay(), dd = X.DAYS[td], f = A.pgFilter || 'all';
+    var h = (S.sample ? '<div class="notice">지금 명단은 <b>예시</b>입니다. [명단 · 설정]에서 실제 기관 · 부서 · 단장 · 신입생 · 선물로 바꿔 주세요.</div>' : '') +
+      '<div class="hero"><div class="s">오늘의 레크리에이션 · ' + e(dd.badge) + '</div><h2>' + e(dd.title) + '</h2><div class="row"><button class="btn btn-primary" data-a="enter" data-d="' + td + '">' + td + '일 시작하기</button></div></div>' +
+      '<div class="cats"><button class="cat c1" data-a="enter" data-d="24"><h3>Eve<small>12.24 성탄 전야</small></h3><span class="go">프로그램 5개</span></button>' +
+      '<button class="cat sage c2" data-a="enter" data-d="25"><h3>Christmas<small>12.25 성탄절</small></h3><span class="go">프로그램 8개</span></button>' +
+      '<button class="cat c3" data-a="go" data-t="story"><h3>Story<small>사연함 ' + S.stories.length + '건</small></h3><span class="go">사연 관리</span></button></div>' +
+      '<div class="sec-h"><h3>프로그램</h3>' + [['all', '전체'], ['24', '24일'], ['25', '25일']].map(function (c) { return '<button class="chip' + (f === c[0] ? ' on' : '') + '" data-a="pgFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><div class="phs">';
+    ['24', '25'].forEach(function (day) {
+      if (f !== 'all' && f !== day) return;
+      X.PROGS[day].forEach(function (p) {
+        if (p.extra && f === 'all' && day === '25') return; // 예비 프로그램은 한 번만 보인다
+        h += '<button class="ph" data-a="enter" data-d="' + day + '" data-p="' + p.id + '"><img src="' + imgUrl(progBg(p, day), true) + '" alt="" loading="lazy"><b>' + e(p.label) + '</b><i>' + (p.extra ? '예비' : day + '일 · ' + X.mmss(p.t)) + '</i></button>';
+      });
+    });
+    return h + '</div>';
   };
   TOOL.bg = function () {
-    return '<div class="box"><label class="lbl" for="bgLine">한 줄 문구 (비우면 기본 문구)</label><div class="row"><input class="inp" id="bgLine" style="flex:1" maxlength="40" value="' + e(S.ui.bgLine) + '" data-c="bgLine" placeholder="예: 잠시 후 선물 증정이 시작됩니다"></div></div><div style="height:14px"></div>' + bgHead() + bgGrid();
+    var pg = curProg();
+    return '<div class="box"><label class="lbl" for="bgLine">한 줄 문구 (비우면 기본 문구)</label><input class="inp" id="bgLine" maxlength="40" value="' + e(S.progLine[pkey(pg)] || '') + '" data-c="bgLine" placeholder="예: 잠시 후 선물 증정이 시작됩니다">' +
+      '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-lg" data-a="bgShow">스크린에 띄우기</button><button class="btn" data-a="bgPhotoOnly">사진만</button></div>' +
+      '<p class="hint" style="margin-top:10px">아래 「배경 바꾸기」에서 사진을 고르면 바로 바뀝니다.</p></div>';
+  };
+  TOOL.qr = function () {
+    var inApp = /#\/join$/.test(joinUrl());
+    return '<div class="box"><div class="big-stat"><div><b>' + S.stories.length + '</b><span>접수</span></div><div><b>' + newStories() + '</b><span>새 글</span></div></div>' +
+      '<div class="row"><button class="btn btn-primary btn-lg" data-a="stQr">QR 화면 띄우기</button></div>' +
+      (inApp ? '<div class="row" style="margin-top:10px"><span class="tag ' + (S.storyOpen ? 'ok' : 'no') + '">접수 ' + (S.storyOpen ? '열림' : '닫힘') + '</span><button class="btn ' + (S.storyOpen ? '' : 'btn-sage') + '" data-a="stOpen">' + (S.storyOpen ? '접수 닫기' : '접수 열기') + '</button></div>' : '') +
+      (S.sheetUrl ? '<div class="row" style="margin-top:10px"><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><span class="hint" id="gStat"></span></div>' : '') +
+      '<p class="hint" style="margin-top:10px">QR이 가리키는 곳: ' + e(joinUrl()) + '</p><div class="row" style="margin-top:8px"><button class="btn btn-sm" data-a="go" data-t="story">사연함 · 구글 설문 연결</button></div></div>';
+  };
+  TOOL.show = function () {
+    var list = S.stories.filter(function (s) { return !s.hid; }).sort(function (a, b) { return (b.pick ? 1 : 0) - (a.pick ? 1 : 0); });
+    var h = '<div class="box"><div class="row"><label class="row"><input type="checkbox" data-c="storyShowName"' + (S.ui.storyShowName ? ' checked' : '') + '> 스크린에 이름 표시</label><span class="sp"></span><button class="btn btn-sm" data-a="go" data-t="story">사연함</button></div></div>';
+    if (!list.length) return h + '<div class="empty">아직 접수된 사연이 없습니다.<br>「QR 사연」에서 QR을 띄우거나 사연함에서 대신 입력해 주세요.</div>';
+    list.forEach(function (s) {
+      h += '<div class="story"><div class="h"><b>' + e(s.name) + '</b>' + (s.isNew ? '<span class="tag new">새 글</span>' : '') + (s.pick ? '<span class="tag gold">선정 ★</span>' : '') + '<span class="tag ' + (s.pub ? 'ok">공개 동의' : 'no">공개 안 함') + '</span><span class="tag ' + (s.interview ? 'ok">인터뷰 동의' : 'no">인터뷰 안 함') + '</span>' + (s.shown ? '<span class="tag">송출함</span>' : '') + '</div>' +
+        '<div class="x clamp">' + e(s.text) + '</div><div class="row"><button class="btn btn-sm btn-primary" data-a="stSend" data-id="' + s.id + '"' + (s.pub ? '' : ' disabled title="공개에 동의하지 않은 사연입니다"') + '>스크린에 송출</button><button class="btn btn-sm" data-a="stPick" data-id="' + s.id + '">' + (s.pick ? '선정 취소' : '선정 ★') + '</button></div></div>';
+    });
+    return h;
   };
 
   /* 룰렛 */
@@ -238,9 +356,7 @@ X.admin = (function () {
     return { all: items, won: [], items: items, cap: 'ROULETTE', title: S.ui.freeTitle || '자유 룰렛', sub: '', resLabel: '결과' };
   }
   TOOL.wheel = function () {
-    var k = S.ui.wheelKind, w = wheelInfo(), h = '<div class="box"><div class="row" style="margin-bottom:12px">';
-    [['org', '기관'], ['dept', '부서'], ['gift', '신입생 선물'], ['free', '자유']].forEach(function (c) { h += '<button class="chip' + (k === c[0] ? ' on' : '') + '" data-a="wheelKind" data-k="' + c[0] + '">' + c[1] + '</button>'; });
-    h += '</div>';
+    var k = S.ui.wheelKind, w = wheelInfo(), h = '<div class="box">';
     if (k === 'gift') {
       var todo = giftTodo();
       h += '<div class="g2"><div><label class="lbl" for="giftWho">선물을 받을 신입생 (남은 ' + todo.length + '명)</label><select class="sel" id="giftWho" data-c="giftWho">' + (todo.length ? todo.map(function (n) { return '<option' + (n === w.who ? ' selected' : '') + '>' + e(n) + '</option>'; }).join('') : '<option value="">모두 받았습니다</option>') + '</select></div>' +
@@ -283,9 +399,7 @@ X.admin = (function () {
   }
   TOOL.ladder = function () {
     var k = S.ui.ladderKind, cands = ladCands(k), off = S.ui.ladderSel[k] || [], L = S.ladder && S.ladder.kind === k ? S.ladder : null, on = cands.filter(function (n) { return off.indexOf(n) < 0; });
-    var h = '<div class="box"><div class="row" style="margin-bottom:12px">';
-    [['leader', '부서단장'], ['special', '신입생 특별선물'], ['free', '자유']].forEach(function (c) { h += '<button class="chip' + (k === c[0] ? ' on' : '') + '" data-a="ladKind" data-k="' + c[0] + '">' + c[1] + '</button>'; });
-    h += '</div>';
+    var h = '<div class="box">';
     if (k === 'free') h += '<label class="lbl" for="ladFree">참가자 (한 줄에 하나)</label><textarea class="ta" id="ladFree" data-c="ladderFree">' + e(S.ui.ladderFree) + '</textarea>';
     h += '<span class="lbl">참석자만 체크 (' + on.length + '명 선택)</span><div class="ck-list">' + (cands.length ? cands.map(function (n) { return '<label><input type="checkbox" data-c="ladSel" data-n="' + e(n) + '"' + (off.indexOf(n) < 0 ? ' checked' : '') + '>' + e(n) + '</label>'; }).join('') : '<span class="hint">명단이 비어 있습니다.</span>') + '</div>' +
       '<div class="row" style="margin-bottom:12px"><label class="row">당첨 수 <select class="sel" style="width:70px" data-c="ladderWinners">' + [1, 2, 3].map(function (n) { return '<option' + (S.ui.ladderWinners === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
@@ -329,7 +443,7 @@ X.admin = (function () {
     toast('새 사연 ' + n + '건이 도착했습니다');
     paintNav(); paintHead();
     var ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.type !== 'checkbox' && X.$('#tool', root).contains(ae);
-    if (A.tool === 'story' && !A.editStory && !typing) paintTool();
+    if (/^(story|show|qr)$/.test(A.tool) && !A.editStory && !typing) paintTool();
     if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: S.stories.length });
   }
 
@@ -469,24 +583,40 @@ X.admin = (function () {
 
   /* ── 누르기 ── */
   var ACT = {
-    go: function (t) { if (A.tool === 'story' && t.dataset.t !== 'story') { S.stories.forEach(function (s) { s.isNew = false; }); commit(); } A.tool = t.dataset.t; A.editStory = null; paintNav(); paintHead(); paintTool(); X.$('.mn', root).scrollTop = 0; },
-    logout: function () { sessionStorage.removeItem('jsr.auth'); location.reload(); },
-    day: function (t) { S.day = t.dataset.d; commit(); republish(); paint(); },
-    openScreen: function () { window.open(location.pathname + '#/screen', 'jsr-screen', 'width=1280,height=720'); },
-    bgHome: function () { A.busyUntil = 0; send('bg', { variant: 'title', line: S.ui.bgLine }); },
-    closeWin: function () { var d = JSON.parse(JSON.stringify(A.live.data)); delete d.win; send(A.live.scene, d); },
-    cue: function (t) {
-      var c = X.CUES[S.day][+t.dataset.i];
-      if (c.tool === 'wheel') S.ui.wheelKind = c.arg; if (c.tool === 'ladder') S.ui.ladderKind = c.arg;
-      commit(); ACT.go({ dataset: { t: c.tool } });
+    go: function (t) { // 대시보드 쪽 이동 (24일 · 25일은 프로그램 화면으로)
+      var to = t.dataset.t;
+      if (to === 'd24' || to === 'd25') return ACT.enter({ dataset: { d: to.slice(1) } });
+      if (/^(story|show|qr)$/.test(A.tool) && to !== 'story') { S.stories.forEach(function (s) { s.isNew = false; }); commit(); }
+      A.page = to;
+      if (A.view !== 'dash') return renderDash();
+      A.tool = to; A.editStory = null; paintNav(); paintHead(); paintTool(); X.$('.mn', root).scrollTop = 0;
     },
-    tStart: function () { if (!S.timer.running) { S.timer.running = true; S.timer.startedAt = Date.now(); commit(); paintCues(); } },
-    tPause: function () { if (S.timer.running) { S.timer.acc = elapsed(); S.timer.running = false; commit(); } },
-    tReset: function () { confirmDlg('진행 시계를 처음으로 돌릴까요?', '경과 시간이 00:00이 됩니다.', '처음으로', function () { S.timer = { startedAt: 0, acc: 0, running: false }; commit(); paintCues(); }); },
-
-    bgFilter: function (t) { A.bgFilter = t.dataset.f; paintTool(); },
-    bgVar: function (t) { send('bg', { variant: t.dataset.v, line: S.ui.bgLine }); },
-    bgPhoto: function (t) { send('bg', { variant: 'photo', img: t.dataset.img, line: S.ui.bgLine }); },
+    enter: function (t) { // 날짜(와 프로그램)로 들어가기
+      S.day = String(t.dataset.d); A.prog = t.dataset.p || 'open';
+      A.view = 'stage'; applyProg(curProg()); commit(); renderStage(); initScene(curProg());
+    },
+    prog: function (t) {
+      if (/^(show|qr)$/.test(A.tool)) S.stories.forEach(function (s) { s.isNew = false; });
+      A.prog = t.dataset.p; applyProg(curProg()); commit(); paintNav(); paintTool(); initScene(curProg());
+    },
+    back: function () { A.page = 'home'; renderDash(); },
+    panel: function () { S.ui.panelOff = !S.ui.panelOff; commit(); X.$('#stg', root).classList.toggle('nopanel', S.ui.panelOff); fit(); },
+    pgFilter: function (t) { A.pgFilter = t.dataset.f; paintTool(); },
+    progBg: function (t) {
+      var pg = curProg(), img = t.dataset.img; S.progBg[pkey(pg)] = img; commit(); A.bgOpen = true;
+      if (A.live && A.live.prog === pg.id) { var d = JSON.parse(JSON.stringify(A.live.data)); if (A.live.scene === 'bg') d.img = img; else d.bg = img; send(A.live.scene, d); }
+      paintNav(); paintTool();
+    },
+    bgShow: function () { var pg = curProg(); send('bg', { variant: pg.arg, line: S.progLine[pkey(pg)] || '' }); },
+    bgPhotoOnly: function () { var pg = curProg(); send('bg', { variant: 'photo', line: S.progLine[pkey(pg)] || '' }); },
+    logout: function () { sessionStorage.removeItem('jsr.auth'); location.reload(); },
+    openScreen: function () { window.open(location.pathname + '#/screen', 'jsr-screen', 'width=1280,height=720'); },
+    closeWin: function () { var d = JSON.parse(JSON.stringify(A.live.data)); delete d.win; send(A.live.scene, d); },
+    tToggle: function () {
+      if (S.timer.running) { S.timer.acc = elapsed(); S.timer.running = false; } else { S.timer.running = true; S.timer.startedAt = Date.now(); }
+      commit(); tick(); paintNav();
+    },
+    tReset: function () { confirmDlg('진행 시계를 처음으로 돌릴까요?', '경과 시간이 00:00이 됩니다.', '처음으로', function () { S.timer = { startedAt: 0, acc: 0, running: false }; commit(); tick(); paintNav(); }); },
 
     wheelKind: function (t) { S.ui.wheelKind = t.dataset.k; commit(); paintTool(); },
     wheelShow: function () { var w = wheelInfo(); if (!w.items.length) return toast('원판에 올릴 항목이 없습니다.', true); send('wheel', { cap: w.cap, title: w.title, sub: w.sub, items: w.items, result: null }); },
@@ -563,7 +693,7 @@ X.admin = (function () {
     wordClear: function () { S.usedWords = []; commit(); paintTool(); },
 
     stOpen: function () { S.storyOpen = !S.storyOpen; commit(); republish(); paintTool(); toast(S.storyOpen ? '사연 접수를 열었습니다' : '사연 접수를 닫았습니다'); },
-    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: S.stories.length }); if (!S.storyOpen) toast('QR을 띄웠습니다. 접수는 아직 닫혀 있습니다 — [접수 열기]를 눌러 주세요.', true); },
+    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: S.stories.length }); if (!S.storyOpen && /#\/join$/.test(joinUrl())) toast('QR을 띄웠습니다. 접수는 아직 닫혀 있습니다 — [접수 열기]를 눌러 주세요.', true); },
     stFilter: function (t) { S.ui.storyFilter = t.dataset.f; commit(); paintTool(); },
     stSend: function (t) {
       var s = story(t.dataset.id); if (!s) return;
@@ -650,7 +780,7 @@ X.admin = (function () {
     },
     resetAll: function () {
       confirmDlg('전체 초기화', '명단 · 사연 · 당첨 기록 · 사다리 · 선물상자가 모두 지워지고 예시 값으로 돌아갑니다. 비밀번호는 그대로입니다.\n되돌릴 수 없으니 먼저 백업 파일을 내려받아 주세요.', '모두 지우기', function () {
-        var pw = S.pw; S = X.defaults(); S.pw = pw; commit(); X.save(X.K.inbox, []); A.live = null; send('bg', { variant: 'title' }); paint(); toast('초기화했습니다');
+        var pw = S.pw; S = X.defaults(); S.pw = pw; commit(); X.save(X.K.inbox, []); A.live = null; send('bg', { variant: 'title' }); renderDash(); toast('초기화했습니다');
       }, true);
     },
     pwSave: function () {
@@ -670,7 +800,7 @@ X.admin = (function () {
 
   /* ── 값 바꾸기 ── */
   var CH = {
-    bgLine: function (t) { S.ui.bgLine = t.value.trim(); commit(); },
+    bgLine: function (t) { S.progLine[pkey(curProg())] = t.value.trim(); commit(); },
     wheelExcl: function (t) { S.ui.wheelExcl = t.checked; commit(); paintTool(); },
     giftWho: function (t) { S.ui.giftWho = t.value; commit(); },
     freeTitle: function (t) { S.ui.freeTitle = t.value.trim(); commit(); },
@@ -704,7 +834,7 @@ X.admin = (function () {
 
   function mount(el) {
     root = el; S = X.loadState();
-    if (sessionStorage.getItem('jsr.auth') === '1' && S.pw) shell(); else login();
+    if (sessionStorage.getItem('jsr.auth') === '1' && S.pw) start(); else login();
   }
   return { mount: mount };
 })();
