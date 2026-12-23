@@ -188,11 +188,22 @@ X.screen = (function () {
     catch (err) { X.$('.qr-card', sceneEl).innerHTML = '<div class="er">QR을 만들 수 없습니다.<br>' + X.esc(err.message) + '</div>'; }
   };
 
+  /* 사연 — 글씨 크기는 글자 수가 아니라 실제로 재서 맞춘다: 카드가 화면 안에 들어가는 가장 큰 크기 */
   SC.story = function (dt, d) {
     gbg(dt, d, 0.5, 'x_lantern');
-    var t = String(dt.text || ''), e = X.esc;
-    sceneEl.innerHTML = '<div class="st"><div class="card"><div class="q">“</div><div class="x" style="font-size:' + fs(t.length, [[50, 84], [90, 70], [140, 58], [200, 50], [260, 44], [999, 38]]) + 'px">' + e(t) + '</div>' +
+    var t = String(dt.text || '').trim(), e = X.esc, shortTxt = t.length <= 44 && t.indexOf('\n') < 0;
+    sceneEl.innerHTML = '<div class="st"><div class="cap">감동사연</div><div class="card"><div class="q">“</div><div class="x' + (shortTxt ? ' c' : '') + '">' + e(t) + '</div>' +
       (dt.name ? '<div class="nm">— ' + e(dt.name) + ' 님</div>' : '') + '</div></div>';
+    var card = X.$('.st .card', sceneEl), x = X.$('.x', card), MAXH = 820;
+    function fitText() {
+      if (!card.offsetWidth) return; // 보이지 않는 창에서는 잴 수 없다
+      var lo = 30, hi = 170, m;
+      while (hi - lo > 1) { m = (lo + hi) >> 1; x.style.fontSize = m + 'px'; if (card.offsetHeight <= MAXH && x.scrollWidth <= x.clientWidth) lo = m; else hi = m; }
+      x.style.fontSize = lo + 'px';
+    }
+    x.style.fontSize = fs(t.length, [[50, 84], [90, 70], [140, 58], [200, 50], [260, 44], [999, 38]]) + 'px'; // 잴 수 없을 때의 크기
+    fitText();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (x.isConnected) fitText(); });
   };
 
   SC.quiz = function (dt, d) {

@@ -333,11 +333,12 @@ body.r-screen{background:#000;overflow:hidden;cursor:none}
 .qr-u{position:absolute;left:150px;width:700px;top:930px;text-align:center;font-size:26px;color:var(--s-sub);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* S09 사연 */
-.st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:110px 0 50px}
+.st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:104px 0 44px}
 .st .card{width:1600px;background:var(--s-panel);border:3px solid var(--s-line);border-radius:48px;padding:60px 80px 50px;position:relative;animation:sIn .8s ease-out}
 .st .q{position:absolute;left:44px;top:-10px;font-size:220px;line-height:1;color:var(--s-gold);font-family:Georgia,serif}
-.st .x{white-space:pre-wrap;line-height:1.5;font-weight:700;padding-top:54px}
-.st .nm{text-align:right;margin-top:34px;font-size:56px;color:var(--s-gold2)}
+.st .x{white-space:pre-wrap;line-height:1.42;font-weight:800;padding-top:54px;overflow-wrap:anywhere}
+.st .x.c{text-align:center}
+.st .nm{text-align:right;margin-top:30px;font-size:56px;color:var(--s-gold2)}
 
 /* S10 퀴즈 */
 .qz{position:absolute;left:110px;right:110px;top:130px;bottom:70px;display:flex;flex-direction:column}
@@ -577,6 +578,26 @@ body.r-stage{background:#1a0a0d}
 body.ui-on .fsbtn{opacity:1;pointer-events:auto}
 body.r-screen.ui-on{cursor:default}
 .fshint{animation:none}
+
+/* ───────── v0.10.0 — 「사연 보기」 칸 (사연함 · QR 사연 · 감동사연 공통) ───────── */
+.sv h3{margin:0}
+.sv-btn{margin:12px 0 8px;gap:10px}
+.sv-btn .btn{flex:1;min-width:0;padding:0 12px}
+.sv-f{margin:12px 0 10px}
+.sv .hint{margin-bottom:10px}
+.sv-it{padding:0;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.sv-it.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.sv-it.dis .sv-l{cursor:not-allowed}
+.sv-it.dis .sv-bd{opacity:.6}
+.sv-l{display:flex;gap:10px;align-items:flex-start;padding:12px 12px 4px;cursor:pointer}
+.sv-l input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--red)}
+.sv-bd{flex:1;min-width:0}
+.sv-it .x{margin-bottom:6px}
+.sv-it.on .x.clamp{display:block;overflow:visible}
+.sv-it>.row{padding:0 12px 10px 44px}
+.sv-it>.h,.sv-it>.ta{margin:12px 12px 6px}
+.sv-it>.ta{width:calc(100% - 24px)}
+.tag.live{background:var(--red);color:#fff;border-color:var(--red)}
 
 /* ───────── v0.8.0 — 사이드바 맨 아래 「방송팀 사용 설명서」 ───────── */
 .sb .man{margin:10px 0 0;justify-content:center;gap:8px;background:#fff;border:1px solid var(--red-b);color:var(--red);font-weight:700;font-size:13.5px;text-decoration:none}
