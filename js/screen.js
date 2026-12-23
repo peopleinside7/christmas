@@ -182,10 +182,33 @@ X.screen = (function () {
   SC.qr = function (dt, d) {
     gbg(dt, d, 0.58);
     sceneEl.innerHTML = '<div class="qr-card"><canvas></canvas></div><div class="qr-u">' + X.esc(dt.url || '') + '</div>' +
-      '<div class="qr-s"><div class="cap">QR 감동사연</div><h2>오늘 내가 꼭 선물을<br>받아야 하는 이유!</h2><ol><li>휴대전화 카메라로 QR을 비춰 주세요</li><li>이름과 사연을 적어 주세요</li><li>[보내기]를 누르면 끝!</li></ol><p class="ag">보내 주신 사연은 스크린에 함께 나눕니다</p>' +
-      '<div class="n">지금까지<b>' + (dt.count || 0) + '</b>건 접수</div></div>';
+      '<div class="qr-s"><div class="cap">QR 선물 추첨</div><h2>선물 받고 싶은 분은<br>이름을 적어 주세요!</h2><ol><li>휴대전화 카메라로 QR을 비춰 주세요</li><li>이름을 적어 주세요</li><li>[제출]을 누르면 신청 끝!</li></ol><p class="ag">당첨되면 스크린에 이름이 나옵니다</p>' +
+      '<div class="n">지금까지<b>' + (dt.count || 0) + '</b>명 신청</div></div>';
     try { X.qr.draw(X.$('.qr-card canvas', sceneEl), dt.url || '', 640); }
     catch (err) { X.$('.qr-card', sceneEl).innerHTML = '<div class="er">QR을 만들 수 없습니다.<br>' + X.esc(err.message) + '</div>'; }
+  };
+
+  /* 선물 추첨 — 신청한 이름이 빠르게 돌다가 점점 느려져 당첨자에서 멈춘다 (결과는 관리자가 이미 정해 보낸 값) */
+  SC.pick = function (dt, d) {
+    gbg(dt, d, 0.55);
+    var e = X.esc, names = (dt.names || []).slice(), res = String(dt.result || '');
+    sceneEl.innerHTML = '<div class="pk"><div class="cap">LUCKY NAME</div><h2>' + (dt.prize ? e(dt.prize) + '의 주인공은?' : '선물의 주인공은?') + '</h2><div class="slot"><b></b></div><div class="c"></div></div>';
+    var slot = X.$('.slot', sceneEl), b = X.$('b', slot), c = X.$('.c', sceneEl);
+    function show(t) { t = String(t); b.textContent = t; b.style.fontSize = fs(t.length, [[3, 300], [4, 250], [6, 190], [9, 140], [14, 100], [99, 72]]) + 'px'; }
+    function settle(fresh) { slot.className = 'slot set'; show(res); c.innerHTML = '<b>' + (dt.no || 1) + '번째</b> 선물의 주인공 · 축하합니다!'; if (fresh) burst(70); }
+    c.innerHTML = '신청 <b>' + (dt.total || 0) + '</b>명 가운데 한 분!';
+    if (!res) return show('?');
+    if (X.now() >= dt.at + dt.dur) return settle(false);
+    if (!names.length) names = [res];
+    var i = 0, next = 0;
+    show(names[0]);
+    frame(function (now) {
+      var t = (now - dt.at) / dt.dur;
+      if (t >= 1) { settle(true); return false; }
+      if (now < next) return;
+      show(names[i++ % names.length]);
+      next = now + 60 + 420 * t * t * t; // 점점 느려진다
+    });
   };
 
   /* 사연 — 글씨 크기는 글자 수가 아니라 실제로 재서 맞춘다: 카드가 화면 안에 들어가는 가장 큰 크기 */

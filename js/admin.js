@@ -31,8 +31,8 @@ X.admin = (function () {
   var TOOLH = {
     bg: ['배경', '문구를 적고 띄웁니다. 진행이 꼬이면 언제든 이 화면으로 돌아오면 됩니다.'], wheel: ['룰렛', '결과는 누르는 순간 정해지고 기록됩니다. 스페이스 = 돌리기.'],
     draw: ['행운번호', '실제 배부한 번호 안에서만, 한 번 나온 번호는 다시 나오지 않습니다. 스페이스 = 추첨.'], ladder: ['사다리', '참석한 사람만 체크 → 만들기 → 한 명씩 출발 또는 전체 공개.'],
-    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], qr: ['QR 사연', 'QR을 띄워 사연을 받고, 들어온 사연을 체크해 [사연 보기]로 스크린에 띄웁니다.'],
-    story: ['사연함', '구글 설문 연결 · 접수된 사연 관리 · 대신 입력.'],
+    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], qr: ['QR 선물 추첨', 'QR을 띄워 이름을 신청받고, [추첨하기]로 선물의 주인공을 뽑습니다.'],
+    story: ['선물 추첨', '구글 설문 연결 · 신청자 관리 · 추첨.'],
     quiz: ['퀴즈', '문제 띄우기 → 초읽기 → 정답 공개. 손들기 방식입니다.'], box: ['선물상자', '번호를 누르면 스크린에서 상자가 열립니다.'],
     lists: ['명단 · 설정', '한 줄에 하나씩 적고 [명단 저장]을 누릅니다.'], wins: ['당첨 기록', '모든 추첨 결과가 시각과 함께 남습니다. 선물요정 전달 확인용.']
   };
@@ -86,7 +86,8 @@ X.admin = (function () {
       case 'draw': return '행운번호 추첨';
       case 'ladder': return d.title || '사다리타기';
       case 'word': return d.hidden ? '제시어 (가림)' : '제시어 · ' + d.word;
-      case 'qr': return 'QR 사연 안내';
+      case 'qr': return 'QR 선물 추첨 안내';
+      case 'pick': return '선물 추첨' + (d.result ? ' · ' + d.result : '');
       case 'story': return '감동사연' + (d.name ? ' · ' + d.name : '');
       case 'quiz': return '퀴즈 ' + d.no + '번' + (d.reveal ? ' · 정답 공개' : '');
       case 'box': return '선물상자 뽑기';
@@ -103,7 +104,7 @@ X.admin = (function () {
     [[38, 42, '#C1121F'], [84, 62, '#EFB9C5'], [130, 62, '#7FA596'], [176, 58, '#8E6BB8'], [222, 76, '#C1121F'], [262, 102, '#F4A38A'], [300, 128, '#7FA596'], [338, 148, '#8E6BB8']].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="7.5" fill="' + c[2] + '"/>'; }).join('') + '</svg>' +
     '<svg class="trees tl" viewBox="0 0 150 120"><path d="M34 16l22 34H44l18 28H48l16 26H4l16-26H6l18-28H12z" fill="#7FA596"/><path d="M104 36l18 28h-10l15 24h-11l13 20H79l13-20H81l15-24H86z" fill="#9DBBAF"/><rect x="30" y="104" width="8" height="14" fill="#6B5A4E"/><rect x="100" y="108" width="7" height="10" fill="#6B5A4E"/></svg>' +
     '<svg class="trees tr" viewBox="0 0 150 120"><path d="M110 10l24 36h-13l19 30h-14l17 28H77l17-28H80l19-30H86z" fill="#7FA596"/><path d="M40 44l16 25h-9l13 21H50l11 16H19l11-16H20l13-21h-9z" fill="#9DBBAF"/><rect x="106" y="104" width="8" height="14" fill="#6B5A4E"/><rect x="36" y="106" width="7" height="12" fill="#6B5A4E"/></svg>';
-  var NAV = [['home', '홈', 'home', '홈'], ['d24', '24일 · 성탄 전야', 'moon', '24일'], ['d25', '25일 · 성탄절', 'tree', '25일'], ['story', '사연함', 'story', '사연함'], ['wins', '당첨 기록', 'wins', '기록'], ['lists', '명단 · 설정', 'lists', '설정']]; // 넷째 값 = 휴대전화 아래 메뉴의 짧은 이름
+  var NAV = [['home', '홈', 'home', '홈'], ['d24', '24일 · 성탄 전야', 'moon', '24일'], ['d25', '25일 · 성탄절', 'tree', '25일'], ['story', '선물 추첨', 'gift', '추첨'], ['wins', '당첨 기록', 'wins', '기록'], ['lists', '명단 · 설정', 'lists', '설정']]; // 넷째 값 = 휴대전화 아래 메뉴의 짧은 이름
 
   function progs(day) { return X.PROGS[day || S.day]; }
   function curProg() { if (A.view !== 'stage') return null; var l = progs(); return l.filter(function (p) { return p.id === A.prog; })[0] || l[0]; }
@@ -123,7 +124,7 @@ X.admin = (function () {
       case 'draw': return send('draw', drawData(null, 0, 0));
       case 'ladder': return S.ladder && S.ladder.kind === pg.arg ? sendLadder() : card(ladTitle(pg.arg), '누가 선물의 주인공이 될까요?', 'LADDER');
       case 'word': return send('word', { word: '', hidden: true });
-      case 'qr': return send('qr', { url: joinUrl(), count: S.stories.length });
+      case 'qr': return send('qr', { url: joinUrl(), count: applyNames() });
       case 'quiz': return card('성탄 퀴즈', '정답을 아시는 분은 손을 번쩍!', 'QUIZ');
       case 'box': return S.box ? send('box', boxData()) : card('선물상자 뽑기', '마음에 드는 번호를 골라 주세요', 'GIFT BOX');
     }
@@ -175,7 +176,7 @@ X.admin = (function () {
   }
   /* 스크린 창 — 열려 있으면 그 창을 쓰고, 없을 때만 새로 연다 (창을 두 개 만들지 않는다) */
   var SHOWS = { bgShow: 1, bgPhotoOnly: 1, wheelShow: 1, wheelSpin: 1, drawShow: 1, drawGo: 1, drawRedo: 1, ladMake: 1, ladShow: 1, ladGo: 1, ladAll: 1,
-    wordShow: 1, wordCustom: 1, wordRandom: 1, wordHide: 1, stQr: 1, stView: 1, qzShow: 1, qzNext: 1, qzTimer: 1, qzReveal: 1, boxNew: 1, boxShow: 1, boxOpen: 1 };
+    wordShow: 1, wordCustom: 1, wordRandom: 1, wordHide: 1, stQr: 1, apDraw: 1, qzShow: 1, qzNext: 1, qzTimer: 1, qzReveal: 1, boxNew: 1, boxShow: 1, boxOpen: 1 };
   function winAlive() { try { return !!A.win && !A.win.closed; } catch (err) { return false; } }
   function screenOpen() { return winAlive() || Date.now() - (X.load(X.K.hb) || 0) < 4500 || !!(A.info && A.info.screens); }
   function delegateFs() { // 지금 누른 것을 근거로 스크린 창이 전체 화면이 될 수 있게 권한을 넘긴다 (브라우저가 지원할 때)
@@ -240,7 +241,7 @@ X.admin = (function () {
     var el = X.$('#hd', root); if (!el) return;
     var n = newStories();
     el.innerHTML = '<div class="hi"><small>Merry Christmas!</small><b>주성령교회 성탄 레크리에이션</b></div><span class="sp"></span>' +
-      '<button class="ic" data-a="go" data-t="story" title="새 사연">' + ic('bell') + (n ? '<span class="dot">' + n + '</span>' : '') + '</button>' +
+      '<button class="ic" data-a="go" data-t="story" title="새 신청">' + ic('bell') + (n ? '<span class="dot">' + n + '</span>' : '') + '</button>' +
       '<button class="ic" data-a="go" data-t="lists" title="명단 · 설정">' + ic('gear') + '</button>' +
       '<button class="ic gohome" data-a="go" data-t="home" title="홈으로 바로가기" aria-label="홈으로 바로가기">' + ic('home') + '</button>';
   }
@@ -314,8 +315,8 @@ X.admin = (function () {
     return '<div class="box led"><label class="lbl" for="le_' + key + '">' + label + ' — 고치면 바로 반영</label><textarea class="ta" id="le_' + key + '" data-le="' + key + '" spellcheck="false" placeholder="한 줄에 하나씩">' + e(arr.join('\n')) + '</textarea>' +
       '<p class="hint">' + (hint || '한 줄에 하나씩 적습니다.') + ' [명단 · 설정]에도 똑같이 저장됩니다.</p></div>';
   }
-  EDS.wheel = function (pg) { return pg.arg === 'org' ? listEd('orgs', '기관 명단') : pg.arg === 'dept' ? listEd('depts', '부서 명단') : listEd('newcomers', '신입생 명단') + listEd('gifts', '선물', '선물명*수량 으로 적습니다. 예: 머그컵*2'); };
-  EDS.ladder = function (pg) { return pg.arg === 'leader' ? listEd('leaders', '부서단장 명단', '고친 뒤 [사다리 만들기]를 누르면 새 명단으로 만들어집니다.') : listEd('newcomers', '신입생 명단', '고친 뒤 [사다리 만들기]를 누르면 새 명단으로 만들어집니다.'); };
+  EDS.wheel = function (pg) { return pg.arg === 'org' ? listEd('orgs', '기관 명단') : pg.arg === 'dept' ? listEd('depts', '부서 명단') : listEd('newcomers', '초대손님 명단') + listEd('gifts', '선물', '선물명*수량 으로 적습니다. 예: 머그컵*2'); };
+  EDS.ladder = function (pg) { return pg.arg === 'leader' ? listEd('leaders', '부서단장 명단', '고친 뒤 [사다리 만들기]를 누르면 새 명단으로 만들어집니다.') : listEd('newcomers', '초대손님 명단', '고친 뒤 [사다리 만들기]를 누르면 새 명단으로 만들어집니다.'); };
   EDS.word = function () { return listEd('words', '제시어 후보'); };
   function applyList(key, text) {
     if (key === 'gifts') S.lists.gifts = X.lines(text).map(function (r) { var m = r.match(/^(.*?)\s*[*x×]\s*(\d+)$/i); return { name: (m ? m[1] : r).trim(), qty: m ? +m[2] : 1 }; }).filter(function (g) { return g.name; });
@@ -334,11 +335,11 @@ X.admin = (function () {
   }
   TOOL.home = function () {
     var td = todayDay(), dd = X.DAYS[td], f = A.pgFilter || 'all';
-    var h = (S.sample ? '<div class="notice">지금 명단은 <b>예시</b>입니다. [명단 · 설정]에서 실제 기관 · 부서 · 단장 · 신입생 · 선물로 바꿔 주세요.</div>' : '') +
+    var h = (S.sample ? '<div class="notice">지금 명단은 <b>예시</b>입니다. [명단 · 설정]에서 실제 기관 · 부서 · 단장 · 초대손님 · 선물로 바꿔 주세요.</div>' : '') +
       '<div class="hero"><div class="s">오늘의 레크리에이션 · ' + e(dd.badge) + '</div><h2>' + e(dd.title) + '</h2><div class="row"><button class="btn btn-primary" data-a="enter" data-d="' + td + '">' + td + '일 시작하기</button><button class="btn m-only" data-a="openScreen">스크린 창 열기</button><a class="btn m-only" href="manual.html" target="_blank" rel="noopener">사용 설명서</a></div></div>' +
       '<div class="cats"><button class="cat c1" data-a="enter" data-d="24"><h3>Eve<small>12.24 성탄 전야</small></h3><span class="go">프로그램 ' + X.PROGS['24'].filter(function (p) { return !p.extra; }).length + '개</span></button>' +
       '<button class="cat sage c2" data-a="enter" data-d="25"><h3>Christmas<small>12.25 성탄절</small></h3><span class="go">프로그램 ' + X.PROGS['25'].filter(function (p) { return !p.extra; }).length + '개</span></button>' +
-      '<button class="cat c3" data-a="go" data-t="story"><h3>Story<small>사연함 ' + S.stories.length + '건</small></h3><span class="go">사연 관리</span></button></div>' +
+      '<button class="cat c3" data-a="go" data-t="story"><h3>Gift<small>선물 추첨 신청 ' + applyNames() + '명</small></h3><span class="go">신청 · 추첨</span></button></div>' +
       '<div class="sec-h"><h3>프로그램</h3>' + [['all', '전체'], ['24', '24일'], ['25', '25일']].map(function (c) { return '<button class="chip' + (f === c[0] ? ' on' : '') + '" data-a="pgFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><div class="phs">';
     ['24', '25'].forEach(function (day) {
       if (f !== 'all' && f !== day) return;
@@ -355,42 +356,44 @@ X.admin = (function () {
       '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-lg" data-a="bgShow">스크린에 띄우기</button><button class="btn" data-a="bgPhotoOnly">사진만</button></div>' +
       '<p class="hint" style="margin-top:10px">아래 「배경 바꾸기」에서 사진을 고르면 바로 바뀝니다.</p></div>';
   };
-  /* 사연 보기 — 사연함 · 25일 「QR 사연」이 똑같이 쓰는 칸 (사용자 지시 2026-12-23. 「감동사연」 메뉴는 v0.13.0 에서 「QR 사연」으로 합침)
-     사연을 체크하고 [사연 보기]를 누르면 스크린에 뜬다. 공개 동의 문항은 없다 (v0.11.0 사용자 지시 — 설문 소개 글의
-     안내로 갈음한다). 예전 설문에서 뚜렷하게 거절한 사연(s.no)만 표시가 붙고, 띄우기 전에 한 번 묻는다.
-     빨간 큰 단추(스페이스로 눌리는 단추): 「QR 사연」에서는 체크 전 QR · 체크 뒤 사연, 나머지는 늘 [사연 보기] */
-  function stSel() { var s = A.stSel && story(A.stSel); if (!s || s.hid) A.stSel = null; return A.stSel; }
-  function stBtns() {
-    var sel = stSel(), qrFirst = A.tool === 'qr' && !sel;
-    return '<button class="btn btn-lg' + (qrFirst ? ' btn-primary' : '') + '" data-a="stQr">QR코드 보기</button><button class="btn btn-lg' + (qrFirst ? '' : ' btn-primary') + '" data-a="stView"' + (sel ? '' : ' disabled') + '>사연 보기</button>';
+  /* 선물 추첨 (v0.14.0, 사용자 지시 2026-12-23) — 사연 대신 이름만 신청받아 그 가운데서 뽑는다.
+     [선물 추첨] 메뉴와 25일 「QR 선물 추첨」이 똑같이 쓰는 칸. 신청은 S.stories 에 그대로 담는다(이름만 쓴다).
+     같은 이름은 한 번으로 친다 · 제외한 신청과 이미 당첨된 이름은 빼고 뽑는다 · 당첨을 무효로 하면 다시 뽑힐 수 있다. */
+  function nameKey(n) { return String(n || '').replace(/\s+/g, '').toLowerCase(); }
+  function applyWon() { var m = {}; S.wins.forEach(function (w) { if (w.kind === 'apply' && !w.void) m[nameKey(w.who)] = 1; }); return m; }
+  function applyUniq() { var seen = {}, out = []; S.stories.forEach(function (s) { var k = nameKey(s.name); if (s.hid || !k || seen[k]) return; seen[k] = 1; out.push(s.name); }); return out; }
+  function applyNames() { return applyUniq().length; }
+  function applyPool() { var won = applyWon(); return applyUniq().filter(function (n) { return !won[nameKey(n)]; }); } // 뽑을 수 있는 이름
+  function applyBtns() {
+    var pool = applyPool().length, qrFirst = A.tool === 'qr' && !S.stories.length;
+    return '<button class="btn btn-lg' + (qrFirst ? ' btn-primary' : '') + '" data-a="stQr">QR코드 보기</button><button class="btn btn-lg' + (qrFirst ? '' : ' btn-primary') + '" data-a="apDraw"' + (pool ? '' : ' disabled') + '>추첨하기</button>';
   }
   function storyBox(manage) {
-    var f = manage ? S.ui.storyFilter : 'all', sel = stSel(), liveId = A.live && A.live.scene === 'story' ? A.live.data.id : '';
-    var list = S.stories.filter(function (s) { return f === 'hid' ? s.hid : !s.hid && (f === 'pick' ? s.pick : true); });
-    if (!manage) list.sort(function (a, b) { return (b.pick ? 1 : 0) - (a.pick ? 1 : 0); });
-    var h = '<div class="box sv"><div class="row"><h3>사연 보기</h3><span class="hint">접수 ' + S.stories.length + '건' + (newStories() ? ' · 새 글 ' + newStories() + '건' : '') + '</span><span class="sp"></span>' +
-      '<label class="row"><input type="checkbox" data-c="storyShowName"' + (S.ui.storyShowName ? ' checked' : '') + '> 스크린에 이름 표시</label></div>' +
-      '<div class="row sv-btn">' + stBtns() + '</div>' +
-      '<p class="hint">사연을 <b>체크</b>하고 [사연 보기]를 누르면 스크린에 뜹니다. 글씨 크기는 사연 길이에 맞춰 자동으로 정해집니다.</p>' +
-      (manage ? '<div class="row sv-f">' + [['all', '전체'], ['pick', '선정 ★'], ['hid', '숨김']].map(function (c) { return '<button class="chip' + (f === c[0] ? ' on' : '') + '" data-a="stFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' : '');
-    if (!list.length) return h + '<div class="empty">' + (S.stories.length ? '이 조건에 맞는 사연이 없습니다.' : '아직 접수된 사연이 없습니다.<br>[QR코드 보기]로 QR을 띄우면 접수된 사연이 여기에 올라옵니다.') + '</div></div>';
+    var f = manage ? S.ui.storyFilter : 'all', won = applyWon(), uniq = applyUniq(), pool = applyPool().length, wonN = uniq.filter(function (n) { return won[nameKey(n)]; }).length, seen = {}, dup = {};
+    if (!/^(all|left|won|hid)$/.test(f)) f = 'all';
+    S.stories.forEach(function (s) { var k = nameKey(s.name); if (s.hid) return; if (seen[k]) dup[s.id] = 1; seen[k] = 1; });
+    var h = '<div class="box sv"><div class="row"><h3>선물 추첨</h3><span class="hint">신청 ' + uniq.length + '명 · 남은 사람 ' + pool + '명 · 당첨 ' + wonN + '명' + (newStories() ? ' · 새 신청 ' + newStories() + '건' : '') + '</span></div>' +
+      '<div class="row sv-btn">' + applyBtns() + '</div>' +
+      '<label class="lbl" for="apPrize">선물 이름 (비워도 됩니다 · 적으면 당첨 화면에 같이 나옵니다)</label><input class="inp" id="apPrize" maxlength="24" data-c="apPrize" value="' + e(S.ui.applyPrize || '') + '" placeholder="예: 커피 쿠폰">' +
+      '<p class="hint" style="margin-top:10px">[추첨하기]를 누르면 신청한 이름 가운데 한 명이 스크린에서 뽑힙니다. 한 번 당첨된 이름은 다시 뽑히지 않고, 같은 이름으로 여러 번 신청해도 한 번으로 칩니다. 잘못 뽑혔으면 [당첨 기록]에서 「무효」로 바꾸면 다시 뽑을 수 있습니다.</p>';
+    if (!manage) { // 프로그램 화면 — 이름만 작게
+      if (!uniq.length) return h + '<div class="empty">아직 신청한 사람이 없습니다.<br>[QR코드 보기]로 QR을 띄우면 신청한 이름이 여기에 올라옵니다.</div></div>';
+      return h + '<div class="items ap-chips">' + uniq.slice(0, 120).map(function (n) { return '<span class="' + (won[nameKey(n)] ? 'won' : '') + '">' + e(n) + '</span>'; }).join('') + (uniq.length > 120 ? '<span>외 ' + (uniq.length - 120) + '명</span>' : '') + '</div></div>';
+    }
+    h += '<div class="row sv-f">' + [['all', '전체'], ['left', '남은 사람'], ['won', '당첨'], ['hid', '제외']].map(function (c) { return '<button class="chip' + (f === c[0] ? ' on' : '') + '" data-a="stFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+    var list = S.stories.filter(function (s) { var w = won[nameKey(s.name)]; return f === 'hid' ? s.hid : !s.hid && (f === 'won' ? w : f === 'left' ? !w : true); });
+    if (!list.length) return h + '<div class="empty">' + (S.stories.length ? '이 조건에 맞는 신청이 없습니다.' : '아직 신청한 사람이 없습니다.<br>[QR코드 보기]로 QR을 띄우면 신청한 이름이 여기에 올라옵니다.') + '</div></div>';
     list.forEach(function (s) {
-      var can = !s.hid, on = sel === s.id;
-      var head = '<div class="h"><b>' + e(s.name) + '</b><time>' + X.hhmm(s.at) + '</time>' + (liveId === s.id ? '<span class="tag live">스크린에 나오는 중</span>' : '') + (s.isNew ? '<span class="tag new">새 글</span>' : '') + (s.pick ? '<span class="tag gold">선정 ★</span>' : '') +
-        (s.no ? '<span class="tag no">공개 거절</span>' : '') + (s.interview ? '<span class="tag ok">인터뷰 동의</span>' : '') + (s.shown ? '<span class="tag">송출함</span>' : '') + (s.src === 'manual' ? '<span class="tag">대신 입력</span>' : s.src === 'form' ? '<span class="tag">구글 설문</span>' : '') + '</div>';
-      h += '<div class="story sv-it' + (on ? ' on' : '') + (can ? '' : ' dis') + (s.hid ? ' hid' : '') + '">';
-      if (manage && A.editStory === s.id) h += head + '<textarea class="ta" id="stEditTa" maxlength="300">' + e(s.text) + '</textarea><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-a="stEditSave" data-id="' + s.id + '">저장</button><button class="btn btn-sm" data-a="stEditCancel">취소</button></div>';
-      else h += '<label class="sv-l"' + (can ? '' : ' title="숨긴 사연입니다"') + '><input type="checkbox" data-c="stSel" value="' + s.id + '"' + (on ? ' checked' : '') + (can ? '' : ' disabled') + '><div class="sv-bd">' + head + '<div class="x' + (manage ? '' : ' clamp') + '">' + e(s.text) + '</div></div></label>' +
-        '<div class="row"><button class="btn btn-sm" data-a="stPick" data-id="' + s.id + '">' + (s.pick ? '선정 취소' : '선정 ★') + '</button>' + (manage ? '<button class="btn btn-sm" data-a="stEdit" data-id="' + s.id + '">고치기</button><button class="btn btn-sm" data-a="stHide" data-id="' + s.id + '">' + (s.hid ? '되살리기' : '숨김') + '</button>' : '') + '</div>';
-      h += '</div>';
+      var w = won[nameKey(s.name)] && !dup[s.id];
+      h += '<div class="ap-it' + (w ? ' won' : '') + (s.hid ? ' hid' : '') + '"><b>' + e(s.name) + '</b><time>' + X.hhmm(s.at) + '</time>' + (w ? '<span class="tag gold">당첨 ★</span>' : '') + (dup[s.id] ? '<span class="tag">같은 이름 — 한 번으로 침</span>' : '') + (s.isNew ? '<span class="tag new">새 신청</span>' : '') + (s.src === 'manual' ? '<span class="tag">대신 입력</span>' : s.src === 'form' ? '<span class="tag">구글 설문</span>' : '') +
+        '<span class="sp"></span><button class="btn btn-sm" data-a="stHide" data-id="' + s.id + '">' + (s.hid ? '되살리기' : '제외') + '</button></div>';
     });
     return h + '</div>';
   }
   TOOL.qr = function () {
-    return '<div class="box"><div class="big-stat"><div><b>' + S.stories.length + '</b><span>접수</span></div><div><b>' + newStories() + '</b><span>새 글</span></div></div>' +
-      (!S.joinUrl ? '<div class="row">' + stTag() + '</div>' : '') +
-      (S.sheetUrl ? '<div class="row" style="margin-top:10px"><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><span class="hint" id="gStat"></span></div>' : '') +
-      '<p class="hint" style="margin-top:10px">QR이 가리키는 곳: ' + e(joinUrl()) + '</p><div class="row" style="margin-top:8px"><button class="btn btn-sm" data-a="go" data-t="story">사연함 · 구글 설문 연결</button></div></div>' + storyBox(false);
+    return storyBox(false) + '<div class="box">' + (!S.joinUrl ? '<div class="row" style="margin-bottom:10px">' + stTag() + '</div>' : '') +
+      (S.sheetUrl ? '<div class="row" style="margin-bottom:10px"><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><span class="hint" id="gStat"></span></div>' : '') +
+      '<p class="hint">QR이 가리키는 곳: ' + e(joinUrl()) + '</p><div class="row" style="margin-top:8px"><button class="btn btn-sm" data-a="go" data-t="story">선물 추첨 · 구글 설문 연결 · 신청자 관리</button></div></div>';
   };
 
   /* 룰렛 */
@@ -409,7 +412,7 @@ X.admin = (function () {
     }
     if (k === 'gift') {
       var who = S.ui.giftWho && giftTodo().indexOf(S.ui.giftWho) >= 0 ? S.ui.giftWho : giftTodo()[0] || '';
-      return { all: [], won: [], items: spread(giftLeft()), who: who, cap: 'WELCOME GIFT', title: '신입생 선물 룰렛', sub: who ? (S.showNewName ? who + ' 님의 선물은?' : '환영합니다! 오늘의 선물은?') : '', resLabel: '환영 선물' };
+      return { all: [], won: [], items: spread(giftLeft()), who: who, cap: 'WELCOME GIFT', title: '초대손님 선물 룰렛', sub: who ? (S.showNewName ? who + ' 님의 선물은?' : '환영합니다! 오늘의 선물은?') : '', resLabel: '환영 선물' };
     }
     var items = X.lines(S.ui.freeItems);
     return { all: items, won: [], items: items, cap: 'ROULETTE', title: S.ui.freeTitle || '자유 룰렛', sub: '', resLabel: '결과' };
@@ -418,7 +421,7 @@ X.admin = (function () {
     var k = S.ui.wheelKind, w = wheelInfo(), h = '<div class="box">';
     if (k === 'gift') {
       var todo = giftTodo();
-      h += '<div class="g2"><div><label class="lbl" for="giftWho">선물을 받을 신입생 (남은 ' + todo.length + '명)</label><select class="sel" id="giftWho" data-c="giftWho">' + (todo.length ? todo.map(function (n) { return '<option' + (n === w.who ? ' selected' : '') + '>' + e(n) + '</option>'; }).join('') : '<option value="">모두 받았습니다</option>') + '</select></div>' +
+      h += '<div class="g2"><div><label class="lbl" for="giftWho">선물을 받을 초대손님 (남은 ' + todo.length + '명)</label><select class="sel" id="giftWho" data-c="giftWho">' + (todo.length ? todo.map(function (n) { return '<option' + (n === w.who ? ' selected' : '') + '>' + e(n) + '</option>'; }).join('') : '<option value="">모두 받았습니다</option>') + '</select></div>' +
         '<div><span class="lbl">남은 선물</span><div class="items" style="margin:0">' + giftLeft().map(function (g) { return '<span class="' + (g.left <= 0 ? 'out' : '') + '">' + e(g.name) + ' ' + Math.max(0, g.left) + '/' + g.qty + '</span>'; }).join('') + '</div></div></div><div style="height:10px"></div>';
     } else if (k === 'free') {
       h += '<div class="g2"><div><label class="lbl" for="freeTitle">제목</label><input class="inp" id="freeTitle" data-c="freeTitle" maxlength="20" value="' + e(S.ui.freeTitle) + '"></div><div><label class="lbl" for="freeItems">항목 (한 줄에 하나)</label><textarea class="ta" id="freeItems" data-c="freeItems">' + e(S.ui.freeItems) + '</textarea></div></div>';
@@ -452,7 +455,7 @@ X.admin = (function () {
 
   /* 사다리 */
   function ladCands(k) { return k === 'leader' ? S.lists.leaders : k === 'special' ? S.lists.newcomers : X.lines(S.ui.ladderFree); }
-  function ladTitle(k) { return k === 'leader' ? '부서단장 사다리타기' : k === 'special' ? '신입생 특별선물' : '사다리타기'; }
+  function ladTitle(k) { return k === 'leader' ? '부서단장 사다리타기' : k === 'special' ? '초대손님 특별선물' : '사다리타기'; }
   function ladName(L, i) { return L.kind === 'special' && !S.showNewName ? (i + 1) + '번' : L.names[i]; }
   function sendLadder(anim, win) {
     var L = S.ladder, d = { title: L.title, prize: L.prize, names: L.names.map(function (_, i) { return ladName(L, i); }), bottoms: L.bottoms, rungs: L.rungs, shown: L.shown.slice(), anim: anim || null };
@@ -486,7 +489,7 @@ X.admin = (function () {
       '<p class="hint" style="margin-top:10px">외모나 인격을 깎아내리는 단어는 넣지 않습니다. 후보는 아래 칸에서 바로 고칩니다.</p></div>';
   };
 
-  /* 사연 */
+  /* 신청 (같은 브라우저의 참여 화면에서 온 것) */
   function mergeInbox() {
     var inbox = X.load(X.K.inbox) || []; if (!inbox.length) return;
     var added = 0;
@@ -500,43 +503,38 @@ X.admin = (function () {
     if (!added) return;
     arrived(added);
   }
-  function arrived(n) { // 새 사연이 들어온 뒤 화면 맞추기 — 글을 쓰는 중이면 도구는 다시 그리지 않는다
-    toast('새 사연 ' + n + '건이 도착했습니다');
+  function arrived(n) { // 새 신청이 들어온 뒤 화면 맞추기 — 글을 쓰는 중이면 도구는 다시 그리지 않는다
+    toast('새 신청 ' + n + '건이 도착했습니다');
     paintNav(); paintHead();
     var ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.type !== 'checkbox' && X.$('#tool', root).contains(ae);
     if (/^(story|show|qr)$/.test(A.tool) && !A.editStory && !typing) paintTool();
-    if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: S.stories.length });
+    if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: applyNames() });
   }
 
-  /* 구글 설문 — 응답 시트(CSV) 또는 붙여넣은 표를 사연으로 옮긴다 */
+  /* 구글 설문 — 응답 시트(CSV) 또는 붙여넣은 이름을 신청으로 옮긴다 */
   function yes(v) {
     v = String(v || '').trim(); if (!v) return false;
     if (deny(v)) return false;
     return /^(o|ㅇ|y|yes|예|네|true|1|응)/i.test(v) || /동의|공개|가능|좋/.test(v);
   }
   function deny(v) { return /않|아니|안\s?함|미동의|비동의|거부|^x$|^n$|^no|false|^0$/i.test(String(v || '').trim()); } // 「동의하지 않습니다」처럼 뚜렷하게 거절한 답
-  function importRows(rows, src) {
+  function importRows(rows, src) { // 이름만 있으면 신청 한 건. 머리글이 있으면 「이름」 칸을, 없으면 (시각 다음) 첫 칸을 이름으로 읽는다
     if (!rows.length) return 0;
-    var col = { ts: -1, name: -1, text: -1, pub: -1, itv: -1 }, hasHead = false;
+    var col = { ts: -1, name: -1, text: -1 }, hasHead = false;
     rows[0].forEach(function (h, i) {
       h = String(h).trim();
       if (/타임스탬프|timestamp/i.test(h)) { col.ts = i; hasHead = true; }
-      else if (/공개/.test(h)) col.pub = i;
-      else if (/인터뷰/.test(h)) col.itv = i;
-      else if (/이름|성함|name/i.test(h) && col.name < 0) { col.name = i; hasHead = true; }
-      else if (/사연|이유|내용/.test(h) && col.text < 0) col.text = i;
+      else if (/이름|성함|name/i.test(h) && col.name < 0 && h.length <= 60) { col.name = i; hasHead = true; }
+      else if (/사연|이유|내용/.test(h) && col.text < 0) col.text = i; // 예전 사연 설문의 칸 — 같은 응답을 두 번 넣지 않으려고 읽기만 한다
     });
-    if (!hasHead || col.name < 0 || col.text < 0) { // 머리글이 없으면 순서로: (시각) · 이름 · 사연 · 인터뷰 — 예전 설문처럼 칸이 하나 더 있으면 (시각) · 이름 · 사연 · 공개 · 인터뷰
-      var o = hasHead ? col.ts + 1 : (/^\d{4}\s?[.\-\/]/.test(String(rows[0][0]).trim()) ? 1 : 0);
-      var wide = rows.some(function (r) { return r.length > o + 3; });
-      col = { ts: o - 1, name: o, text: o + 1, pub: wide ? o + 2 : -1, itv: wide ? o + 3 : o + 2 };
-    }
+    if (hasHead && col.name < 0) col.name = col.ts + 1;
+    if (!hasHead) { var o = /^\d{4}\s?[.\-\/]/.test(String(rows[0][0]).trim()) ? 1 : 0; col = { ts: o - 1, name: o, text: -1 }; }
     var n = 0;
     rows.slice(hasHead ? 1 : 0).forEach(function (r) {
-      var name = String(r[col.name] || '').trim(), text = String(r[col.text] || '').trim(); if (!name || !text) return;
+      var name = String(r[col.name] || '').trim(), text = col.text >= 0 ? String(r[col.text] || '').trim() : ''; if (!name) return;
       var id = 'f' + X.sha256((col.ts >= 0 ? r[col.ts] : '') + '|' + name + '|' + text).slice(0, 16);
       if (S.stories.some(function (x) { return x.id === id; })) return;
-      S.stories.unshift({ id: id, name: name.slice(0, 20), text: text.slice(0, 300), pub: !deny(r[col.pub]), no: deny(r[col.pub]), interview: yes(r[col.itv]), at: Date.now(), src: src, isNew: src === 'form', pick: false, shown: false, hid: false }); n++;
+      S.stories.unshift({ id: id, name: name.slice(0, 20), text: '', pub: true, interview: false, at: Date.now(), src: src, isNew: src === 'form', pick: false, shown: false, hid: false }); n++;
     });
     if (n) commit();
     return n;
@@ -572,17 +570,16 @@ X.admin = (function () {
     });
   }
   TOOL.story = function () {
-    var h = (S.joinUrl ? '' : '<div class="notice">아직 <b>구글 설문 주소</b>가 없습니다. 지금 QR은 이 PC 안에서만 접수되고 회중 휴대전화에서는 접수되지 않습니다. 아래 「설문 주소」에 설문 링크를 넣고 [주소 저장]을 누르면 QR이 설문으로 바로 연결됩니다.</div>') +
+    return (S.joinUrl ? '' : '<div class="notice">아직 <b>구글 설문 주소</b>가 없습니다. 지금 QR은 이 PC 안에서만 신청되고 회중 휴대전화에서는 신청되지 않습니다. 아래 「설문 주소」에 설문 링크를 넣고 [주소 저장]을 누르면 QR이 설문으로 바로 연결됩니다.</div>') +
       '<div class="box"><div class="row">' + stTag() + '</div>' +
       '<p class="hint" style="margin-top:8px">QR이 가리키는 곳: ' + e(joinUrl()) + (!S.joinUrl ? '' : ' — QR을 찍으면 설문이 바로 열립니다. 설문을 닫는 날짜는 구글 설문의 [게시] 설정에서 정합니다 (위 접수 열기/닫기는 앱 안 참여 화면에만 적용).') + '</p></div>' + storyBox(true) +
       '<div class="box"><h3>구글 설문 연결</h3><div class="g2"><div><label class="lbl" for="gForm">설문 주소 (QR이 가리킬 곳)</label><input class="inp" id="gForm" value="' + e(S.joinUrl) + '" placeholder="https://forms.gle/…"></div>' +
       '<div><label class="lbl" for="gSheet">응답 시트 주소 (자동으로 가져올 때만)</label><input class="inp" id="gSheet" value="' + e(S.sheetUrl) + '" placeholder="https://docs.google.com/spreadsheets/d/…"></div></div>' +
       '<div class="row" style="margin-top:10px"><button class="btn" data-a="gSave">주소 저장</button><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><label class="row"><input type="checkbox" data-c="sheetAuto"' + (S.sheetAuto ? ' checked' : '') + '> ' + SHEET_MS / 1000 + '초마다 자동으로 가져오기</label><span class="sp"></span><span class="hint" id="gStat"></span></div>' +
-      '<p class="hint" style="margin-top:8px">자동 가져오기는 <b>' + SHEET_MS / 1000 + '초 간격</b>이 가장 짧은 값입니다 (설문을 보낸 뒤 여기 뜨기까지 몇 초). 응답 시트를 「링크가 있는 모든 사용자 · 뷰어」로 공유해야 동작하고, 시트 주소창의 주소를 그대로 넣어야 합니다 — 「웹에 게시」 주소는 구글이 5분쯤마다만 갱신합니다. 이 관리자 창이 화면에 보이는 동안 가져옵니다. 시트를 공유하고 싶지 않으면 응답 줄을 복사해 아래 「여러 건 붙여넣기」에 넣으면 됩니다 (머리글 줄 · 타임스탬프 칸은 그대로 붙여도 됩니다).</p></div>' +
-      '<div class="box"><h3>대신 입력 (종이 · 구두 접수)</h3><div class="g2"><div><label class="lbl" for="stName">이름</label><input class="inp" id="stName" maxlength="20"></div><div class="row" style="align-items:flex-end"><label class="row"><input type="checkbox" id="stInt"> 인터뷰 동의</label></div></div>' +
-      '<label class="lbl" for="stText" style="margin-top:8px">사연</label><textarea class="ta" id="stText" maxlength="200" placeholder="200자 이내"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="stAdd">사연 추가</button></div>' +
-      '<details style="margin-top:14px"><summary class="hint" style="cursor:pointer">여러 건 붙여넣기 (구글 설문 · 엑셀에서 복사)</summary><p class="hint" style="margin:8px 0">구글 응답 시트에서 줄을 골라 복사해 그대로 붙여넣습니다 (타임스탬프 · 이름 · 사연 · 인터뷰 — 머리글 줄까지 같이 복사하면 칸을 정확히 읽습니다). 직접 적을 때는 한 줄에 한 건, 칸은 탭으로: 이름 · 사연 · 인터뷰(O/X). 이미 들어온 사연은 다시 들어가지 않습니다.</p><textarea class="ta" id="stBulk"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="stBulk">붙여넣은 사연 추가</button></div></details></div>';
-    return h;
+      '<p class="hint" style="margin-top:8px">설문 문항은 <b>이름</b> 하나면 됩니다. 자동 가져오기는 <b>' + SHEET_MS / 1000 + '초 간격</b>이 가장 짧은 값입니다 (설문을 보낸 뒤 여기 뜨기까지 몇 초). 응답 시트를 「링크가 있는 모든 사용자 · 뷰어」로 공유해야 동작하고, 시트 주소창의 주소를 그대로 넣어야 합니다 — 「웹에 게시」 주소는 구글이 5분쯤마다만 갱신합니다. 이 관리자 창이 화면에 보이는 동안 가져옵니다.</p></div>' +
+      '<div class="box"><h3>대신 입력 (현장 · 구두 신청)</h3><div class="row"><input class="inp" id="stName" maxlength="20" placeholder="이름" style="flex:1;min-width:160px"><button class="btn" data-a="stAdd">신청 추가</button></div>' +
+      '<details style="margin-top:14px"><summary class="hint" style="cursor:pointer">이름 여러 개 붙여넣기</summary><p class="hint" style="margin:8px 0">한 줄에 한 명씩 적거나, 구글 응답 시트에서 줄을 골라 복사해 그대로 붙여넣습니다 (머리글 줄까지 같이 복사하면 「이름」 칸을 정확히 읽습니다). 이미 들어온 신청은 다시 들어가지 않습니다.</p><textarea class="ta" id="stBulk"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="stBulk">붙여넣은 이름 추가</button></div></details>' +
+      '<div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)"><span class="hint">리허설 뒤에 신청 명단을 비울 때</span><span class="sp"></span><button class="btn btn-sm btn-danger" data-a="apClear">신청 모두 지우기</button></div></div>';
   };
 
   /* 퀴즈 */
@@ -625,8 +622,8 @@ X.admin = (function () {
     return (S.sample ? '<div class="notice">지금은 <b>예시 명단</b>입니다. 실제 명단으로 바꾼 뒤 [명단 저장]을 눌러 주세요.</div>' : '') +
       '<div class="box"><h3>24일 — 기관 · 부서 · 행운권</h3><div class="g2">' + ta('lsOrgs', '기관', L.orgs) + ta('lsDepts', '부서', L.depts) + '</div>' +
       '<div class="g3" style="margin-top:10px"><div><label class="lbl" for="lsFrom">행운권 시작 번호</label><input class="inp" id="lsFrom" type="number" value="' + t.from + '"></div><div><label class="lbl" for="lsTo">끝 번호</label><input class="inp" id="lsTo" type="number" value="' + t.to + '"></div><div><label class="lbl" for="lsEx">미배부 번호 (쉼표로)</label><input class="inp" id="lsEx" value="' + e(t.excluded.join(', ')) + '" placeholder="예: 98, 99, 100"></div></div></div>' +
-      '<div class="box"><h3>25일 — 부서단장 · 신입생 · 선물 · 제시어</h3><div class="g2">' + ta('lsLeaders', '부서단장', L.leaders) + ta('lsNew', '신입생', L.newcomers) + ta('lsGifts', '신입생 선물', L.gifts.map(function (g) { return g.name + '*' + g.qty; }), '선물명*수량') + ta('lsWords', '제시어 후보', L.words) + '</div>' +
-      '<label class="row" style="margin-top:10px"><input type="checkbox" id="lsShowNew"' + (S.showNewName ? ' checked' : '') + '> 신입생 이름을 스크린에 표시</label></div>' +
+      '<div class="box"><h3>25일 — 부서단장 · 초대손님 · 선물 · 제시어</h3><div class="g2">' + ta('lsLeaders', '부서단장', L.leaders) + ta('lsNew', '초대손님', L.newcomers) + ta('lsGifts', '초대손님 선물', L.gifts.map(function (g) { return g.name + '*' + g.qty; }), '선물명*수량') + ta('lsWords', '제시어 후보', L.words) + '</div>' +
+      '<label class="row" style="margin-top:10px"><input type="checkbox" id="lsShowNew"' + (S.showNewName ? ' checked' : '') + '> 초대손님 이름을 스크린에 표시</label></div>' +
       '<div class="box"><h3>참여 주소 (QR이 가리키는 곳)</h3><input class="inp" id="lsJoin" value="' + e(S.joinUrl) + '" placeholder="' + e(appUrl('join.html')) + '"><p class="hint">비워 두면 지금 주소를 씁니다. 공개 주소에 올린 뒤에는 그 주소를 적어 주세요.</p>' +
       '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-lg" data-a="lsSave">명단 저장</button></div></div>' +
       '<div class="box"><h3>백업 · 초기화</h3><div class="row"><button class="btn" data-a="bkExport">백업 파일 내려받기</button><label class="btn">백업 불러오기<input type="file" accept=".json,application/json" data-c="bkImport" hidden></label><span class="sp"></span><button class="btn btn-danger" data-a="resetAll">전체 초기화</button></div></div>';
@@ -659,15 +656,14 @@ X.admin = (function () {
     },
     back: function () { A.page = 'home'; renderDash(); },
     progReset: function () { // 이 프로그램만 처음 상태로 — 기록이 있을 때만 한 번 묻는다
-      var pg = curProg(), day = S.day, kinds = { org: ['org'], dept: ['dept'], draw: ['ticket'], leader: ['leader'], special: ['special'], gift: ['gift'], box: ['box'] }[pg.id] || [];
-      function mine(w) { return kinds.indexOf(w.kind) >= 0 && (pg.id === 'gift' || w.day === day); }
+      var pg = curProg(), day = S.day, kinds = { org: ['org'], dept: ['dept'], draw: ['ticket'], leader: ['leader'], special: ['special'], gift: ['gift'], box: ['box'], qr: ['apply'] }[pg.id] || [];
+      function mine(w) { return kinds.indexOf(w.kind) >= 0 && (pg.id === 'gift' || pg.id === 'qr' || w.day === day); }
       var n = S.wins.filter(mine).length;
       function go() {
         S.wins = S.wins.filter(function (w) { return !mine(w); });
         if (pg.tool === 'ladder' && S.ladder && S.ladder.kind === pg.arg) S.ladder = null;
         if (pg.tool === 'word') S.usedWords = [];
         if (pg.tool === 'box') S.box = null;
-        if (pg.tool === 'qr') { S.stories.forEach(function (x) { x.shown = false; }); A.stSel = null; }
         if (pg.tool === 'bg') delete S.progLine[pkey(pg)];
         if (pg.id === 'gift') S.ui.giftWho = '';
         A.busyUntil = 0; A.editStory = null; commit();
@@ -702,7 +698,7 @@ X.admin = (function () {
     wheelSpin: function () {
       if (busy()) return;
       var k = S.ui.wheelKind, w = wheelInfo(), items = w.items;
-      if (k === 'gift') { if (!items.length) return toast('남은 선물이 없습니다.', true); if (!w.who) return toast('선물을 받을 신입생이 없습니다. [명단 · 설정]에서 확인해 주세요.', true); }
+      if (k === 'gift') { if (!items.length) return toast('남은 선물이 없습니다.', true); if (!w.who) return toast('선물을 받을 초대손님이 없습니다. [명단 · 설정]에서 확인해 주세요.', true); }
       else if (items.length < 2) return toast('명단이 2개 이상 있어야 돌릴 수 있습니다. [명단 · 설정]에서 입력해 주세요.', true);
       var idx = X.rnd(items.length), now = Date.now(), dur = 6000, win;
       if (k === 'gift') { addWin('gift', w.who, items[idx]); win = { title: '축하합니다!', name: items[idx], sub: S.showNewName ? w.who + ' 님의 환영 선물' : '주성령교회에 오신 것을 환영합니다' }; S.ui.giftWho = ''; }
@@ -771,35 +767,38 @@ X.admin = (function () {
     wordHide: function () { send('word', { word: '', hidden: true }); paintTool(); },
     wordClear: function () { S.usedWords = []; commit(); paintTool(); },
 
-    stOpen: function () { S.storyOpen = !S.storyOpen; commit(); republish(); paintTool(); toast(S.storyOpen ? '사연 접수를 열었습니다 (' + X.STORY_UNTIL_TXT + '까지)' : '사연 접수를 닫았습니다'); },
-    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: S.stories.length }); if (!S.joinUrl) toast(stOn() ? 'QR을 띄웠습니다. 구글 설문 주소가 없어 이 QR은 이 PC에서만 접수됩니다 — 사연함에 설문 주소를 넣어 주세요.' : 'QR을 띄웠습니다. 접수는 닫혀 있습니다.', true); },
+    stOpen: function () { S.storyOpen = !S.storyOpen; commit(); republish(); paintTool(); toast(S.storyOpen ? '신청 접수를 열었습니다 (' + X.STORY_UNTIL_TXT + '까지)' : '신청 접수를 닫았습니다'); },
+    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: applyNames() }); if (!S.joinUrl) toast(stOn() ? 'QR을 띄웠습니다. 구글 설문 주소가 없어 이 QR은 이 PC에서만 신청됩니다 — [선물 추첨]에 설문 주소를 넣어 주세요.' : 'QR을 띄웠습니다. 접수는 닫혀 있습니다.', true); },
     stFilter: function (t) { S.ui.storyFilter = t.dataset.f; commit(); paintTool(); },
-    stView: function () { // 체크한 사연을 스크린에 — 배경은 지금 메뉴의 사진, 사연함에서는 25일 「QR 사연」의 사진
-      var s = stSel() && story(A.stSel); if (!s) return toast('보여 줄 사연을 먼저 체크해 주세요.', true);
-      function go() {
-        s.shown = true; s.isNew = false; commit();
-        var d = { id: s.id, name: S.ui.storyShowName ? s.name : '', text: s.text };
-        if (!curProg()) d.bg = S.progBg['25:qr'] || 'x_cream';
-        send('story', d); paintTool(); paintNav(); paintHead();
-      }
-      if (s.no) confirmDlg('공개를 거절한 사연입니다', s.name + ' 님은 설문에서 스크린 공개에 동의하지 않는다고 답했습니다. 그래도 띄울까요?', '띄우기', go, true); else go();
+    apDraw: function () { // 결과를 먼저 정해 기록하고, 스크린은 그 결과로 가는 연출만 한다
+      if (busy()) return;
+      var pool = applyPool(); if (!pool.length) return toast(S.stories.length ? '뽑을 사람이 남아 있지 않습니다.' : '아직 신청한 사람이 없습니다.', true);
+      var pz = X.$('#apPrize', root); if (pz) S.ui.applyPrize = pz.value.trim().slice(0, 24);
+      var idx = X.rnd(pool.length), who = pool[idx], total = applyNames(), prize = S.ui.applyPrize || '', now = Date.now(), dur = pool.length > 1 ? 5000 : 1500;
+      var roll = X.shuffle(pool.filter(function (n, i) { return i !== idx; })).slice(0, 30);
+      S.stories.forEach(function (x) { x.isNew = false; });
+      addWin('apply', who, prize);
+      A.busyUntil = now + dur;
+      var d = { names: roll, result: who, total: total, no: Object.keys(applyWon()).length, prize: prize, at: now, dur: dur, win: { title: '축하합니다!', name: who, sub: prize ? prize + '의 주인공입니다' : '선물의 주인공입니다', at: now + dur + 900 } };
+      if (!curProg()) d.bg = S.progBg['25:qr'] || 'x_cream';
+      send('pick', d); paintWins(); paintTool(); paintNav(); paintHead();
     },
-    stPick: function (t) { var s = story(t.dataset.id); s.pick = !s.pick; s.isNew = false; commit(); paintTool(); paintNav(); paintHead(); },
+    apClear: function () {
+      if (!S.stories.length) return toast('지울 신청이 없습니다.');
+      confirmDlg('신청 모두 지우기', '신청 ' + S.stories.length + '건이 모두 지워집니다. 당첨 기록은 그대로 남습니다. 응답 시트 자동 가져오기가 켜져 있으면 시트에 남은 응답은 다시 들어옵니다.\n되돌릴 수 없습니다.', '모두 지우기', function () { S.stories = []; commit(); paintTool(); paintNav(); paintHead(); toast('신청을 모두 지웠습니다'); }, true);
+    },
     stHide: function (t) { var s = story(t.dataset.id); s.hid = !s.hid; s.isNew = false; commit(); paintTool(); paintNav(); paintHead(); },
-    stEdit: function (t) { A.editStory = t.dataset.id; paintTool(); var ta = X.$('#stEditTa', root); if (ta) ta.focus(); },
-    stEditCancel: function () { A.editStory = null; paintTool(); },
-    stEditSave: function (t) { var s = story(t.dataset.id), v = X.$('#stEditTa', root).value.trim(); if (!v) return toast('사연이 비어 있습니다.', true); s.text = v.slice(0, 300); A.editStory = null; commit(); paintTool(); toast('사연을 고쳤습니다'); },
     stAdd: function () {
-      var name = X.$('#stName', root).value.trim(), text = X.$('#stText', root).value.trim();
-      if (!name || !text) return toast('이름과 사연을 모두 적어 주세요.', true);
-      S.stories.unshift({ id: X.uid(), name: name, text: text.slice(0, 300), pub: true, interview: X.$('#stInt', root).checked, at: Date.now(), src: 'manual', isNew: false, pick: false, shown: false, hid: false });
-      commit(); paintTool(); toast('사연을 추가했습니다');
+      var name = X.$('#stName', root).value.trim();
+      if (!name) return toast('이름을 적어 주세요.', true);
+      S.stories.unshift({ id: X.uid(), name: name.slice(0, 20), text: '', pub: true, interview: false, at: Date.now(), src: 'manual', isNew: false, pick: false, shown: false, hid: false });
+      commit(); paintTool(); toast(name + ' 님을 추가했습니다'); var el = X.$('#stName', root); if (el) el.focus();
     },
     stBulk: function () {
-      var raw = X.$('#stBulk', root).value, rows = raw.indexOf('\t') >= 0 ? X.parseTable(raw, '\t') : X.lines(raw).map(function (r) { return r.split(/\s\|\s/); });
+      var raw = X.$('#stBulk', root).value, rows = raw.indexOf('\t') >= 0 ? X.parseTable(raw, '\t') : X.lines(raw).map(function (r) { return [r]; });
       var n = importRows(rows, 'manual');
-      if (!n) return toast('새로 추가할 사연이 없습니다. (이미 들어왔거나, 이름 · 사연 칸을 찾지 못했습니다)', true);
-      paintTool(); toast(n + '건을 추가했습니다');
+      if (!n) return toast('새로 추가할 이름이 없습니다. (이미 들어왔거나 비어 있습니다)', true);
+      paintTool(); toast(n + '명을 추가했습니다');
     },
     gSave: function () {
       var f = X.$('#gForm', root).value.trim(), sh = X.$('#gSheet', root).value.trim();
@@ -809,7 +808,7 @@ X.admin = (function () {
       if (sh && sh !== S.sheetUrl) S.sheetAuto = true; // 시트 주소를 새로 넣으면 자동 가져오기를 바로 켠다
       if (!sh) S.sheetAuto = false;
       S.joinUrl = f; S.sheetUrl = sh; A.sheetErr = ''; A.sheetOk = 0; A.lastFetch = 0; commit(); paintTool(); toast(sh && S.sheetAuto ? '주소를 저장했습니다 · ' + SHEET_MS / 1000 + '초마다 자동으로 가져옵니다' : '주소를 저장했습니다');
-      if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: S.stories.length });
+      if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: applyNames() });
     },
     gFetch: function () { sheetFetch(true); },
 
@@ -864,7 +863,7 @@ X.admin = (function () {
       a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); toast('백업 파일을 내려받았습니다');
     },
     resetAll: function () {
-      confirmDlg('전체 초기화', '명단 · 사연 · 당첨 기록 · 사다리 · 선물상자가 모두 지워지고 예시 값으로 돌아갑니다.\n되돌릴 수 없으니 먼저 백업 파일을 내려받아 주세요.', '모두 지우기', function () {
+      confirmDlg('전체 초기화', '명단 · 추첨 신청 · 당첨 기록 · 사다리 · 선물상자가 모두 지워지고 예시 값으로 돌아갑니다.\n되돌릴 수 없으니 먼저 백업 파일을 내려받아 주세요.', '모두 지우기', function () {
         S = X.defaults(); commit(); X.save(X.K.inbox, []); A.live = null; send('bg', { variant: 'title' }); renderDash(); toast('초기화했습니다');
       }, true);
     },
@@ -905,11 +904,7 @@ X.admin = (function () {
     ladderWinners: function (t) { S.ui.ladderWinners = +t.value; commit(); },
     ladderPrize: function (t) { S.ui.ladderPrize = t.value; commit(); },
     storyShowName: function (t) { S.ui.storyShowName = t.checked; commit(); },
-    stSel: function (t) { // 한 번에 한 건 — 다시 그리지 않고 표시만 바꾼다 (목록 위치를 지킨다)
-      A.stSel = t.checked ? t.value : null;
-      X.$$('#tool [data-c=stSel]', root).forEach(function (c) { c.checked = c.value === A.stSel; c.closest('.sv-it').classList.toggle('on', c.checked); });
-      var b = X.$('#tool .sv-btn', root); if (b) b.innerHTML = stBtns();
-    },
+    apPrize: function (t) { S.ui.applyPrize = t.value.trim().slice(0, 24); commit(); },
     sheetAuto: function (t) { if (t.checked && !S.sheetUrl) { t.checked = false; return toast('응답 시트 주소를 적고 [주소 저장]을 먼저 눌러 주세요.', true); } S.sheetAuto = t.checked; commit(); if (t.checked) sheetFetch(true); },
     boxCount: function (t) { S.ui.boxCount = Math.min(20, Math.max(6, parseInt(t.value, 10) || 12)); commit(); },
     boxBlank: function (t) { S.ui.boxBlank = t.value; commit(); },
@@ -920,7 +915,7 @@ X.admin = (function () {
       rd.onload = function () {
         var d; try { d = JSON.parse(rd.result); } catch (err) { d = null; }
         if (!d || d.v !== 1 || !d.lists || !Array.isArray(d.wins)) return toast('이 앱의 백업 파일이 아닙니다.', true);
-        confirmDlg('백업을 불러올까요?', '지금의 명단 · 사연 · 기록이 백업 파일 내용으로 바뀝니다.', '불러오기', function () { X.save(X.K.state, d); S = X.loadState(); commit(); paint(); toast('백업을 불러왔습니다'); });
+        confirmDlg('백업을 불러올까요?', '지금의 명단 · 추첨 신청 · 기록이 백업 파일 내용으로 바뀝니다.', '불러오기', function () { X.save(X.K.state, d); S = X.loadState(); commit(); paint(); toast('백업을 불러왔습니다'); });
       };
       rd.readAsText(f); t.value = '';
     }

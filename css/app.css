@@ -579,6 +579,25 @@ body.ui-on .fsbtn{opacity:1;pointer-events:auto}
 body.r-screen.ui-on{cursor:default}
 .fshint{animation:none}
 
+/* ───────── v0.14.0 — 선물 추첨 (이름만 신청) ───────── */
+.ap-it{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:12px;padding:7px 8px 7px 14px;margin-bottom:6px;background:#fff}
+.ap-it b{font-size:15.5px}
+.ap-it time{font-size:12px;color:var(--tx3)}
+.ap-it.won{background:var(--gold-s);border-color:var(--gold-b)}
+.ap-it.hid{opacity:.5}
+.ap-chips{max-height:210px;overflow:auto;margin:10px 0 0}
+.ap-chips span{font-weight:700;font-size:13.5px;background:#fff}
+.ap-chips span.won{background:var(--gold-s);border-color:var(--gold-b);color:#7A5210}
+.ap-chips span.won:after{content:' ★'}
+.sv #apPrize{margin-bottom:0}
+.pk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding-top:70px}
+.pk h2{font-size:84px;font-weight:900;line-height:1.2;text-align:center;max-width:1700px}
+.pk .slot{min-width:900px;max-width:1720px;min-height:400px;padding:30px 90px;border-radius:56px;display:grid;place-items:center;background:linear-gradient(180deg,#fff,#EEF2FA);color:#0E2145;border:10px solid var(--s-gold);box-shadow:0 30px 90px rgba(0,0,0,.55);text-shadow:none}
+.pk .slot b{font-weight:900;line-height:1.15;white-space:nowrap}
+.pk .slot.set{background:linear-gradient(180deg,var(--s-gold2),var(--s-gold));color:#3A2A12;border-color:#fff;box-shadow:0 0 90px var(--s-gold);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.pk .c{font-size:50px;color:var(--s-sub)}
+.pk .c b{color:var(--s-gold)}
+
 /* ───────── v0.12.0 — 로고를 누르면 홈 · 모든 메뉴 오른쪽 위 홈 단추 ───────── */
 .sb button.logo{width:100%;border:0;background:transparent;text-align:left;cursor:pointer;border-radius:14px}
 .sb button.logo:hover{opacity:.82}

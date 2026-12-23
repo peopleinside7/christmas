@@ -2,7 +2,7 @@
    기획서: docs/성탄레크앱_웹앱기획서_v1.0.html 14장 데이터 모델 */
 'use strict';
 var X = window.X = {};
-X.VERSION = 'v0.13.0';
+X.VERSION = 'v0.14.0';
 X.K = { state: 'jsr.state', screen: 'jsr.screen', inbox: 'jsr.inbox', hb: 'jsr.hb', lock: 'jsr.lock' };
 
 X.$ = function (s, r) { return (r || document).querySelector(s); };
@@ -96,7 +96,7 @@ X.defaults = function () {
       orgs: ['1기관', '2기관', '3기관', '4기관', '5기관', '6기관', '7기관', '8기관'],
       depts: ['예시부서 A', '예시부서 B', '예시부서 C', '예시부서 D', '예시부서 E', '예시부서 F', '예시부서 G', '예시부서 H', '예시부서 I', '예시부서 J'],
       leaders: ['단장 A', '단장 B', '단장 C', '단장 D', '단장 E', '단장 F', '단장 G', '단장 H'],
-      newcomers: ['새가족 1', '새가족 2', '새가족 3', '새가족 4', '새가족 5', '새가족 6'],
+      newcomers: ['초대손님 1', '초대손님 2', '초대손님 3', '초대손님 4', '초대손님 5', '초대손님 6'],
       words: ['아파트', '삼겹살', 'AI', '발냄새', '마라탕', '주식', '감기', '공부', '인생네컷', '쌍꺼풀', '양', '퇴사', '응가', '음메', '인스타'],
       gifts: [{ name: '예시 선물 가', qty: 2 }, { name: '예시 선물 나', qty: 2 }, { name: '예시 선물 다', qty: 1 }, { name: '예시 선물 라', qty: 1 }],
       tickets: { from: 1, to: 100, excluded: [] }
@@ -114,12 +114,13 @@ X.defaults = function () {
     ladder: null, box: null,
     timer: { startedAt: 0, acc: 0, running: false },
     ui: { wheelKind: 'org', wheelExcl: true, freeTitle: '자유 룰렛', freeItems: '', ladderKind: 'leader', ladderSel: {}, ladderWinners: 1, ladderPrize: '선물 당첨',
-      ladderFree: '', panelOff: false, drawTotal: 10, drawFast: false, storyShowName: true, storyFilter: 'all', boxCount: 12, boxItems: '예시 선물 가*1\n예시 선물 나*2\n사탕 한 봉지*3', boxBlank: '다음 기회에', bgLine: '' }
+      ladderFree: '', panelOff: false, drawTotal: 10, drawFast: false, storyShowName: true, storyFilter: 'all', applyPrize: '', boxCount: 12, boxItems: '예시 선물 가*1\n예시 선물 나*2\n사탕 한 봉지*3', boxBlank: '다음 기회에', bgLine: '' }
   };
 };
 X.loadState = function () {
   var d = X.defaults(), s = X.load(X.K.state);
   if (!s || s.v !== 1) return d;
+  if (s.lists && s.lists.newcomers) s.lists.newcomers = s.lists.newcomers.map(function (n) { return String(n).replace(/^\uC0C8\uAC00\uC871 (\d+)$/, '초대손님 $1'); }); // v0.14.0 — 예전 예시 이름(「…가족 1」)만 새 이름으로
   if (!s.storyAuto) { s.storyOpen = true; s.storyAuto = 1; } // v0.9.0 — 접수는 기간 동안 열림이 기본 (예전 저장값은 한 번만 열림으로 맞춘다)
   // 새 버전에서 생긴 칸은 기본값으로 채운다 (기존 값은 건드리지 않음)
   Object.keys(d).forEach(function (k) { if (s[k] === undefined) s[k] = d[k]; });
@@ -135,7 +136,7 @@ X.DAYS = {
 };
 X.IMGS = { bg24: '사막의 동방박사', bg25: '왕실 예복 단체', x_red: '빨간 성탄 트리', x_cream: '크림빛 트리와 눈사람', x_teal: '청록 금빛 장식', x_lantern: '랜턴과 눈사람', earth: '지구와 별', desert: '별빛 사막', hall: '황금빛 예배당', heaven: '빛의 교회' };
 X.IMG_DAY = { bg24: '24', bg25: '25', x_teal: '24', earth: '24', desert: '24', x_red: '25', x_cream: '25', x_lantern: '25', hall: '25', heaven: '25' };
-X.KIND = { org: '기관 룰렛', dept: '부서 룰렛', ticket: '행운번호', leader: '단장 사다리', gift: '신입생 선물', special: '신입생 특별선물', free: '자유 룰렛', ladder: '자유 사다리', box: '선물상자' };
+X.KIND = { org: '기관 룰렛', dept: '부서 룰렛', ticket: '행운번호', leader: '단장 사다리', gift: '초대손님 선물', special: '초대손님 특별선물', free: '자유 룰렛', ladder: '자유 사다리', box: '선물상자', apply: '선물 추첨' };
 
 /* 날짜별 프로그램 — 관리자 「24일 · 25일」 메뉴에 들어가면 가운데 위에 뜨는 메뉴 (행사기획서 V13 큐시트 순서).
    t = 시작(초), tool = 조작판 종류, arg = 종류 안 선택값, bg = 기본 배경 사진, extra = 큐시트에 없는 예비 프로그램 */
@@ -151,10 +152,10 @@ X.PROGS = {
   ],
   '25': [
     { id: 'open', label: '오프닝', t: 0, tool: 'bg', arg: 'title', bg: 'bg25' },
-    { id: 'qr', label: 'QR 사연', t: 150, tool: 'qr', bg: 'x_cream', again: [390, 570] }, // again = 사연을 소개하러 다시 돌아오는 시간 (예전 「감동사연」 자리 — v0.13.0 사용자 지시로 메뉴를 합침)
+    { id: 'qr', label: 'QR 선물 추첨', t: 150, tool: 'qr', bg: 'x_cream', again: [390, 570] }, // again = 추첨하러 다시 돌아오는 시간 (예전 「감동사연」 자리 — v0.13.0 사용자 지시로 메뉴를 합침)
     { id: 'word', label: '제시어', t: 180, tool: 'word', bg: 'x_teal' },
     { id: 'leader', label: '단장 사다리', t: 330, tool: 'ladder', arg: 'leader', bg: 'x_red' },
-    { id: 'gift', label: '신입생 선물', t: 570, tool: 'wheel', arg: 'gift', bg: 'x_cream' },
+    { id: 'gift', label: '초대손님 선물', t: 570, tool: 'wheel', arg: 'gift', bg: 'x_cream' },
     { id: 'special', label: '특별선물 사다리', t: 780, tool: 'ladder', arg: 'special', bg: 'x_teal' },
     { id: 'merry', label: '엔딩', t: 840, tool: 'bg', arg: 'merry', bg: 'x_red' },
     { id: 'quiz', label: '퀴즈', extra: true, tool: 'quiz', bg: 'x_cream' },
@@ -181,9 +182,9 @@ X.CUES = {
     { s: 180, e: 330, title: '부서단장 제시어 자기소개', cue: '제시어 화면 / 마이크 전달', tool: 'word' },
     { s: 330, e: 390, title: '부서단장 사다리타기', cue: '사다리 화면 · 당첨자 발표', tool: 'ladder', arg: 'leader' },
     { s: 390, e: 570, title: '감동사연 소개 · 목동 인터뷰', cue: '선정 사연 화면 / 잔잔한 음악', tool: 'story' },
-    { s: 570, e: 720, title: '신입생 선물 룰렛', cue: '룰렛 화면 / 자리로 선물 전달', tool: 'wheel', arg: 'gift' },
-    { s: 720, e: 780, title: '신입생 인도자 인터뷰 1명 이내', cue: '지미집 객석 연결 / 음악 낮춤', tool: 'bg', arg: 'title' },
-    { s: 780, e: 840, title: '신입생 특별선물 사다리타기', cue: '사다리 결과 / 축하음악', tool: 'ladder', arg: 'special' },
+    { s: 570, e: 720, title: '초대손님 선물 룰렛', cue: '룰렛 화면 / 자리로 선물 전달', tool: 'wheel', arg: 'gift' },
+    { s: 720, e: 780, title: '초대손님 인도자 인터뷰 1명 이내', cue: '지미집 객석 연결 / 음악 낮춤', tool: 'bg', arg: 'title' },
+    { s: 780, e: 840, title: '초대손님 특별선물 사다리타기', cue: '사다리 결과 / 축하음악', tool: 'ladder', arg: 'special' },
     { s: 840, e: 900, title: '성탄 축하 · 감사 인사', cue: '무대 전체 · 박수 / 종료', tool: 'bg', arg: 'merry' }
   ]
 };
