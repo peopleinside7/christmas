@@ -1,0 +1,9 @@
+# 배포(공개 주소)에 올리지 않는 것 — 앱 화면에 필요 없는 파일
+server.py
+*.bat
+CLAUDE.md
+CHANGELOG.md
+README.md
+docs
+ui참조
+.gitattributes
