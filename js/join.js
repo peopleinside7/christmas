@@ -27,7 +27,7 @@ X.join = (function () {
     }
     view = 'form';
     root.innerHTML = shellHtml('<form novalidate><div class="fld"><label class="lbl" for="jn">이름</label><input class="inp" id="jn" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></div>' +
-      '<div class="fld"><label class="lbl" for="jt">사연 (재미있는 사연 · 감사한 사연 모두 좋아요)</label><textarea class="ta" id="jt" maxlength="300" placeholder="오늘 내가 선물을 받아야 하는 이유를 적어 주세요"></textarea><div class="cnt"><span id="jc">0</span> / 300</div></div>' +
+      '<div class="fld"><label class="lbl" for="jt">사연 (재미있는 사연 · 감사한 사연 모두 좋아요)</label><textarea class="ta" id="jt" maxlength="200" placeholder="오늘 내가 선물을 받아야 하는 이유를 적어 주세요"></textarea><div class="cnt"><span id="jc">0</span> / 200</div></div>' +
       '<label class="ck"><input type="checkbox" id="jp"><span>내 사연을 <b>스크린에 공개</b>해도 좋습니다</span></label>' +
       '<label class="ck"><input type="checkbox" id="ji"><span>선정되면 <b>현장 인터뷰</b>에 응하겠습니다</span></label>' +
       '<div class="err" role="alert"></div><button class="btn btn-primary btn-lg" type="submit">보내기</button></form>');

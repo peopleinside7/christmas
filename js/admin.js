@@ -354,9 +354,10 @@ X.admin = (function () {
       '<p class="hint" style="margin-top:10px">아래 「배경 바꾸기」에서 사진을 고르면 바로 바뀝니다.</p></div>';
   };
   /* 사연 보기 — 사연함 · 25일 「QR 사연」 · 「감동사연」이 똑같이 쓰는 칸 (사용자 지시 2026-12-23)
-     사연을 체크하고 [사연 보기]를 누르면 스크린에 뜬다. 공개에 동의하지 않은 사연은 체크할 수 없다.
+     사연을 체크하고 [사연 보기]를 누르면 스크린에 뜬다. 공개 동의가 없는 사연도 체크할 수 있다 (v0.10.1 사용자 지시 —
+     진행자가 골라 띄운다). 설문에서 뚜렷하게 거절한 사연(s.no)만 띄우기 전에 한 번 묻는다.
      빨간 큰 단추(스페이스로 눌리는 단추): 「QR 사연」에서는 체크 전 QR · 체크 뒤 사연, 나머지는 늘 [사연 보기] */
-  function stSel() { var s = A.stSel && story(A.stSel); if (!s || s.hid || !s.pub) A.stSel = null; return A.stSel; }
+  function stSel() { var s = A.stSel && story(A.stSel); if (!s || s.hid) A.stSel = null; return A.stSel; }
   function stBtns() {
     var sel = stSel(), qrFirst = A.tool === 'qr' && !sel;
     return '<button class="btn btn-lg' + (qrFirst ? ' btn-primary' : '') + '" data-a="stQr">QR코드 보기</button><button class="btn btn-lg' + (qrFirst ? '' : ' btn-primary') + '" data-a="stView"' + (sel ? '' : ' disabled') + '>사연 보기</button>';
@@ -372,12 +373,12 @@ X.admin = (function () {
       (manage ? '<div class="row sv-f">' + [['all', '전체'], ['pick', '선정 ★'], ['pub', '공개 동의'], ['hid', '숨김']].map(function (c) { return '<button class="chip' + (f === c[0] ? ' on' : '') + '" data-a="stFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' : '');
     if (!list.length) return h + '<div class="empty">' + (S.stories.length ? '이 조건에 맞는 사연이 없습니다.' : '아직 접수된 사연이 없습니다.<br>[QR코드 보기]로 QR을 띄우면 접수된 사연이 여기에 올라옵니다.') + '</div></div>';
     list.forEach(function (s) {
-      var can = s.pub && !s.hid, on = sel === s.id;
+      var can = !s.hid, on = sel === s.id;
       var head = '<div class="h"><b>' + e(s.name) + '</b><time>' + X.hhmm(s.at) + '</time>' + (liveId === s.id ? '<span class="tag live">스크린에 나오는 중</span>' : '') + (s.isNew ? '<span class="tag new">새 글</span>' : '') + (s.pick ? '<span class="tag gold">선정 ★</span>' : '') +
-        '<span class="tag ' + (s.pub ? 'ok">공개 동의' : 'no">공개 안 함') + '</span><span class="tag ' + (s.interview ? 'ok">인터뷰 동의' : 'no">인터뷰 안 함') + '</span>' + (s.shown ? '<span class="tag">송출함</span>' : '') + (s.src === 'manual' ? '<span class="tag">대신 입력</span>' : s.src === 'form' ? '<span class="tag">구글 설문</span>' : '') + '</div>';
+        '<span class="tag ' + (s.pub ? 'ok">공개 동의' : s.no ? 'no">공개 거절' : '">공개 미확인') + '</span><span class="tag ' + (s.interview ? 'ok">인터뷰 동의' : '">인터뷰 미확인') + '</span>' + (s.shown ? '<span class="tag">송출함</span>' : '') + (s.src === 'manual' ? '<span class="tag">대신 입력</span>' : s.src === 'form' ? '<span class="tag">구글 설문</span>' : '') + '</div>';
       h += '<div class="story sv-it' + (on ? ' on' : '') + (can ? '' : ' dis') + (s.hid ? ' hid' : '') + '">';
       if (manage && A.editStory === s.id) h += head + '<textarea class="ta" id="stEditTa" maxlength="300">' + e(s.text) + '</textarea><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-a="stEditSave" data-id="' + s.id + '">저장</button><button class="btn btn-sm" data-a="stEditCancel">취소</button></div>';
-      else h += '<label class="sv-l"' + (can ? '' : ' title="' + (s.hid ? '숨긴 사연입니다' : '공개에 동의하지 않은 사연은 스크린에 띄울 수 없습니다') + '"') + '><input type="checkbox" data-c="stSel" value="' + s.id + '"' + (on ? ' checked' : '') + (can ? '' : ' disabled') + '><div class="sv-bd">' + head + '<div class="x' + (manage ? '' : ' clamp') + '">' + e(s.text) + '</div></div></label>' +
+      else h += '<label class="sv-l"' + (can ? '' : ' title="숨긴 사연입니다"') + '><input type="checkbox" data-c="stSel" value="' + s.id + '"' + (on ? ' checked' : '') + (can ? '' : ' disabled') + '><div class="sv-bd">' + head + '<div class="x' + (manage ? '' : ' clamp') + '">' + e(s.text) + '</div></div></label>' +
         '<div class="row"><button class="btn btn-sm" data-a="stPick" data-id="' + s.id + '">' + (s.pick ? '선정 취소' : '선정 ★') + '</button>' + (manage ? '<button class="btn btn-sm" data-a="stEdit" data-id="' + s.id + '">고치기</button><button class="btn btn-sm" data-a="stHide" data-id="' + s.id + '">' + (s.hid ? '되살리기' : '숨김') + '</button>' : '') + '</div>';
       h += '</div>';
     });
@@ -511,9 +512,10 @@ X.admin = (function () {
   /* 구글 설문 — 응답 시트(CSV) 또는 붙여넣은 표를 사연으로 옮긴다 */
   function yes(v) {
     v = String(v || '').trim(); if (!v) return false;
-    if (/않|아니|안\s?함|미동의|비동의|거부|^x$|^n$|^no|false|^0$/i.test(v)) return false;
-    return /^(o|ㅇ|y|yes|예|네|동의|true|1|공개|가능|좋|응)/i.test(v);
+    if (deny(v)) return false;
+    return /^(o|ㅇ|y|yes|예|네|true|1|응)/i.test(v) || /동의|공개|가능|좋/.test(v);
   }
+  function deny(v) { return /않|아니|안\s?함|미동의|비동의|거부|^x$|^n$|^no|false|^0$/i.test(String(v || '').trim()); } // 「동의하지 않습니다」처럼 뚜렷하게 거절한 답
   function importRows(rows, src) {
     if (!rows.length) return 0;
     var col = { ts: -1, name: -1, text: -1, pub: -1, itv: -1 }, hasHead = false;
@@ -534,7 +536,7 @@ X.admin = (function () {
       var name = String(r[col.name] || '').trim(), text = String(r[col.text] || '').trim(); if (!name || !text) return;
       var id = 'f' + X.sha256((col.ts >= 0 ? r[col.ts] : '') + '|' + name + '|' + text).slice(0, 16);
       if (S.stories.some(function (x) { return x.id === id; })) return;
-      S.stories.unshift({ id: id, name: name.slice(0, 20), text: text.slice(0, 300), pub: yes(r[col.pub]), interview: yes(r[col.itv]), at: Date.now(), src: src, isNew: src === 'form', pick: false, shown: false, hid: false }); n++;
+      S.stories.unshift({ id: id, name: name.slice(0, 20), text: text.slice(0, 300), pub: yes(r[col.pub]), no: deny(r[col.pub]), interview: yes(r[col.itv]), at: Date.now(), src: src, isNew: src === 'form', pick: false, shown: false, hid: false }); n++;
     });
     if (n) commit();
     return n;
@@ -578,7 +580,7 @@ X.admin = (function () {
       '<div class="row" style="margin-top:10px"><button class="btn" data-a="gSave">주소 저장</button><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><label class="row"><input type="checkbox" data-c="sheetAuto"' + (S.sheetAuto ? ' checked' : '') + '> ' + SHEET_MS / 1000 + '초마다 자동으로 가져오기</label><span class="sp"></span><span class="hint" id="gStat"></span></div>' +
       '<p class="hint" style="margin-top:8px">자동 가져오기는 <b>' + SHEET_MS / 1000 + '초 간격</b>이 가장 짧은 값입니다 (설문을 보낸 뒤 여기 뜨기까지 몇 초). 응답 시트를 「링크가 있는 모든 사용자 · 뷰어」로 공유해야 동작하고, 시트 주소창의 주소를 그대로 넣어야 합니다 — 「웹에 게시」 주소는 구글이 5분쯤마다만 갱신합니다. 이 관리자 창이 화면에 보이는 동안 가져옵니다. 시트를 공유하고 싶지 않으면 응답 줄을 복사해 아래 「여러 건 붙여넣기」에 넣으면 됩니다 (머리글 줄 · 타임스탬프 칸은 그대로 붙여도 됩니다).</p></div>' +
       '<div class="box"><h3>대신 입력 (종이 · 구두 접수)</h3><div class="g2"><div><label class="lbl" for="stName">이름</label><input class="inp" id="stName" maxlength="20"></div><div class="row" style="align-items:flex-end"><label class="row"><input type="checkbox" id="stPub"> 공개 동의</label><label class="row"><input type="checkbox" id="stInt"> 인터뷰 동의</label></div></div>' +
-      '<label class="lbl" for="stText" style="margin-top:8px">사연</label><textarea class="ta" id="stText" maxlength="300"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="stAdd">사연 추가</button></div>' +
+      '<label class="lbl" for="stText" style="margin-top:8px">사연</label><textarea class="ta" id="stText" maxlength="200" placeholder="200자 이내"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="stAdd">사연 추가</button></div>' +
       '<details style="margin-top:14px"><summary class="hint" style="cursor:pointer">여러 건 붙여넣기 (구글 설문 · 엑셀에서 복사)</summary><p class="hint" style="margin:8px 0">구글 응답 시트에서 줄을 골라 복사해 그대로 붙여넣습니다 (타임스탬프 · 이름 · 사연 · 공개 · 인터뷰). 직접 적을 때는 한 줄에 한 건, 칸은 탭으로: 이름 · 사연 · 공개(O/X) · 인터뷰(O/X). 이미 들어온 사연은 다시 들어가지 않습니다.</p><textarea class="ta" id="stBulk"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="stBulk">붙여넣은 사연 추가</button></div></details></div>';
     return h;
   };
@@ -774,10 +776,13 @@ X.admin = (function () {
     stFilter: function (t) { S.ui.storyFilter = t.dataset.f; commit(); paintTool(); },
     stView: function () { // 체크한 사연을 스크린에 — 배경은 지금 메뉴의 사진, 사연함에서는 25일 「감동사연」의 사진
       var s = stSel() && story(A.stSel); if (!s) return toast('보여 줄 사연을 먼저 체크해 주세요.', true);
-      s.shown = true; s.isNew = false; commit();
-      var d = { id: s.id, name: S.ui.storyShowName ? s.name : '', text: s.text };
-      if (!curProg()) d.bg = S.progBg['25:show'] || 'x_lantern';
-      send('story', d); paintTool(); paintNav(); paintHead();
+      function go() {
+        s.shown = true; s.isNew = false; commit();
+        var d = { id: s.id, name: S.ui.storyShowName ? s.name : '', text: s.text };
+        if (!curProg()) d.bg = S.progBg['25:show'] || 'x_lantern';
+        send('story', d); paintTool(); paintNav(); paintHead();
+      }
+      if (s.no) confirmDlg('공개를 거절한 사연입니다', s.name + ' 님은 설문에서 스크린 공개에 동의하지 않는다고 답했습니다. 그래도 띄울까요?', '띄우기', go, true); else go();
     },
     stPick: function (t) { var s = story(t.dataset.id); s.pick = !s.pick; s.isNew = false; commit(); paintTool(); paintNav(); paintHead(); },
     stHide: function (t) { var s = story(t.dataset.id); s.hid = !s.hid; s.isNew = false; commit(); paintTool(); paintNav(); paintHead(); },
