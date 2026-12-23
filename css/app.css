@@ -579,6 +579,14 @@ body.ui-on .fsbtn{opacity:1;pointer-events:auto}
 body.r-screen.ui-on{cursor:default}
 .fshint{animation:none}
 
+/* ───────── v0.12.0 — 로고를 누르면 홈 · 모든 메뉴 오른쪽 위 홈 단추 ───────── */
+.sb button.logo{width:100%;border:0;background:transparent;text-align:left;cursor:pointer;border-radius:14px}
+.sb button.logo:hover{opacity:.82}
+.ic.gohome{background:var(--red);color:#fff}
+.ic.gohome:hover{filter:brightness(1.08)}
+.tbtn.gohome{background:#fff;color:var(--red);border-color:#fff}
+.tbtn.gohome:hover{background:var(--red);color:#fff;border-color:var(--red)}
+
 /* ───────── v0.11.0 — 공개 동의 문항을 빼고 안내 글로 갈음 ───────── */
 .join .agree{background:var(--sage-soft);border:1px solid var(--sage-b);border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.55;color:var(--tx);margin:0 0 14px;font-weight:600}
 .qr-s .ag{font-size:32px;color:var(--s-sub);margin:26px 0 0;font-weight:600}

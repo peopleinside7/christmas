@@ -194,7 +194,7 @@ X.admin = (function () {
   function renderDash() {
     A.view = 'dash'; if (!A.page) A.page = 'home'; A.tool = A.page; A.editStory = null;
     document.body.className = 'r-admin';
-    root.innerHTML = '<div class="deco" aria-hidden="true">' + DECO + '</div><div class="adm"><aside class="sb"><div class="logo">' + ic('gift') + '<span><small>하늘 영광 땅에 평화</small>Christmas</span></div><nav id="nav"></nav>' +
+    root.innerHTML = '<div class="deco" aria-hidden="true">' + DECO + '</div><div class="adm"><aside class="sb"><button class="logo" data-a="go" data-t="home" title="홈으로 바로가기" aria-label="홈으로 바로가기">' + ic('gift') + '<span><small>하늘 영광 땅에 평화</small>Christmas</span></button><nav id="nav"></nav>' +
       '<div class="promo-wrap"><div class="promo">① 스크린 창 열기<br>② 다른 모니터로 옮기기<br>③ F11 (전체 화면)<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><a class="nv man" href="manual.html" target="_blank" rel="noopener">' + ic('book') + '방송팀 사용 설명서</a><div class="ver">' + X.VERSION + ' · 프로토타입</div></div></aside>' +
       '<main class="mn"><div class="hd" id="hd"></div><div id="tool"></div></main>' +
       '<aside class="rp"><section id="cal"></section><section><h4>지금 스크린 <span id="liveName"></span></h4><div class="pv"><iframe title="스크린 미리보기" src="screen.html"></iframe></div>' +
@@ -241,7 +241,8 @@ X.admin = (function () {
     var n = newStories();
     el.innerHTML = '<div class="hi"><small>Merry Christmas!</small><b>주성령교회 성탄 레크리에이션</b></div><span class="sp"></span>' +
       '<button class="ic" data-a="go" data-t="story" title="새 사연">' + ic('bell') + (n ? '<span class="dot">' + n + '</span>' : '') + '</button>' +
-      '<button class="ic" data-a="go" data-t="lists" title="명단 · 설정">' + ic('gear') + '</button>';
+      '<button class="ic" data-a="go" data-t="lists" title="명단 · 설정">' + ic('gear') + '</button>' +
+      '<button class="ic gohome" data-a="go" data-t="home" title="홈으로 바로가기" aria-label="홈으로 바로가기">' + ic('home') + '</button>';
   }
   function paintLive() {
     var el = X.$('#liveName', root); if (el) el.textContent = liveLabel();
@@ -286,7 +287,8 @@ X.admin = (function () {
       '<div class="pills" id="pills" role="tablist" aria-label="프로그램"></div>' +
       '<button class="tbtn txt" data-a="closeWin" id="btnCloseWin" hidden>발표 닫기</button><button class="tchip" data-a="tToggle" title="진행 시계 — 눌러서 시작 · 멈춤"><b id="clk">00:00</b><span>/ 15:00</span></button>' +
       '<button class="tbtn" data-a="tReset" title="시계 처음으로" aria-label="시계 처음으로">' + ic('reset') + '</button><button class="tbtn" data-a="openScreen" title="스크린 창 열기" aria-label="스크린 창 열기">' + ic('screen') + '</button>' +
-      '<button class="tbtn" data-a="panel" title="조작판 보이기 · 숨기기 (H)" aria-label="조작판 보이기 · 숨기기">' + ic('panel') + '</button></div>' +
+      '<button class="tbtn" data-a="panel" title="조작판 보이기 · 숨기기 (H)" aria-label="조작판 보이기 · 숨기기">' + ic('panel') + '</button>' +
+      '<button class="tbtn gohome" data-a="back" title="홈으로 바로가기" aria-label="홈으로 바로가기">' + ic('home') + '</button></div>' +
       '<div class="stg-body"><div class="stg-view" id="stgView"><div class="stg-frame" id="stgFrame"><iframe title="무대 화면" src="screen.html?stage"></iframe></div></div><aside class="stg-panel" id="tool"></aside></div></div>';
     fit(); paintNav(); paintTool(); tick();
   }
