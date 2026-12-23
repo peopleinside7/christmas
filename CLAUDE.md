@@ -51,7 +51,7 @@ Claude는 이 저장소에서 작업을 시작할 때 **매번 이 파일을 먼
 ② 6장 점검 (문법 검사 + 브라우저 확인)
 ③ CHANGELOG.md 맨 위에 항목 추가
 ④ git add -A && git commit -m "vX.Y.Z: <무엇을> — <왜>" && git tag vX.Y.Z
-⑤ git push origin main --tags        # 원격: https://github.com/peopleinside7/christmas (공개)
+⑤ git push origin main --tags        # 원격: https://github.com/peopleinside7/christmas (공개) — **main 에 올리면 Vercel 이 바로 공개 주소에 배포한다**
 ```
 
 CHANGELOG 항목 형식:
@@ -81,6 +81,7 @@ git checkout vX.Y.Z -- index.html css js assets       # ② 그 버전의 앱 �
 ### 2.4 커밋 규칙
 
 - 메시지: `vX.Y.Z: <무엇을> — <왜>` 또는 `docs: …`. 한 커밋에 한 요청.
+- **main 에 푸시하면 곧 공개 배포다.** 무대에 영향을 주는 변경은 올리기 전에 브라우저에서 확인을 끝낸다. 행사 당일에는 푸시 전에 사용자에게 알린다.
 - **이 저장소는 공개(PUBLIC)다.** 다음은 절대 커밋하지 않는다 (`.gitignore` 로 막는다):
   - 실명이 들어간 것: 명단, 사연, 백업 파일(`*백업*.json`), 응답 시트 주소 · 설문 주소
   - 비밀값: 비밀번호, 키, 토큰
@@ -235,6 +236,6 @@ python server.py --port 8765                       # 실행 → http://localhost
 | 사연 접수 | 구글 설문으로 결정 (2026-12-22). 실제 설문 · 시트 연결은 미확인 | 설문을 만든 뒤 휴대전화로 확인 |
 | 실제 명단 · 선물 | 전부 예시 값 | 사용자가 관리자 화면에서 입력 |
 | 퀴즈 · 선물상자 | 예비 프로그램 (큐시트에 없음) | 사용자가 순서에 넣겠다고 하면 큐시트 반영 |
-| 공개 주소 배포 | 하지 않음 (진행 노트북에서 실행) | 사용자가 요청하면 방법을 제안하고 승인받는다 |
+| 공개 주소 배포 | **배포함 (사용자 지시 2026-12-23).** Vercel 프로젝트 `christmas316aa117aa` 가 이 저장소의 main 에 연결됨 → https://christmas316aa117aa.vercel.app (누구나 열림, 검색 수집은 막음). `vercel.json` · `.vercelignore` 로 설정 | 공개 주소에는 진행용 서버가 없어 **같은 브라우저 안에서만** 스크린이 연동된다. 기기를 나눠 쓰려면 실행_스크린공유.bat, 또는 Vercel 쪽 장면 전달 기능을 새로 만든다(먼저 묻는다) |
 
 이 기준이 잘 지켜지고 있다면: 요청과 무관한 변경이 없고, 질문이 실수 뒤가 아니라 작업 앞에 나오며, 완료 보고에 항상 확인 결과가 붙는다.
