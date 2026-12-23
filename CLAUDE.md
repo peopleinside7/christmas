@@ -128,6 +128,7 @@ git checkout vX.Y.Z -- index.html css js assets       # ② 그 버전의 앱 �
 ├─ server.py            ← 진행용 서버: 파일 내주기 + /api/screen(지금 장면 하나) + /api/info. 파이썬 기본 기능만
 ├─ index.html           ← 첫 화면 (세 갈래 안내)
 ├─ admin.html · screen.html · join.html  ← 화면마다 주소가 따로다. 내용은 같고 window.X_ROUTE 만 다르다. 스크립트 주소 끝의 ?v= 는 X.VERSION 과 같이 올린다
+├─ manual.html          ← 방송팀 사용 설명서. 관리자 사이드바 맨 아래 메뉴에서 새 창으로 열린다. 화면 · 단추 이름을 바꾸면 여기도 같이 고친다
 ├─ css/app.css          ← 디자인의 전부 (색은 :root 토큰만)
 ├─ js/                  ← 불러오는 순서 고정: core → qr → screen → join → admin → main
 │  ├─ core.js           저장 · 무작위 · 기본값(예시 명단) · 날짜별 프로그램(X.PROGS) · 사다리 계산 · 표 읽기 · X.VERSION

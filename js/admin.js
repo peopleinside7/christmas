@@ -24,7 +24,8 @@ X.admin = (function () {
     back: '<path d="M15 5l-7 7 7 7"/>',
     panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
     screen: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
-    reset: '<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/>'
+    reset: '<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/>',
+    book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>'; }
   var TOOLH = {
@@ -189,7 +190,7 @@ X.admin = (function () {
     A.view = 'dash'; if (!A.page) A.page = 'home'; A.tool = A.page; A.editStory = null;
     document.body.className = 'r-admin';
     root.innerHTML = '<div class="deco" aria-hidden="true">' + DECO + '</div><div class="adm"><aside class="sb"><div class="logo">' + ic('gift') + '<span><small>하늘 영광 땅에 평화</small>Christmas</span></div><nav id="nav"></nav>' +
-      '<div class="promo-wrap"><div class="promo">① 스크린 창 열기<br>② 다른 모니터로 옮기기<br>③ F11 (전체 화면)<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><div class="ver">' + X.VERSION + ' · 프로토타입</div></div></aside>' +
+      '<div class="promo-wrap"><div class="promo">① 스크린 창 열기<br>② 다른 모니터로 옮기기<br>③ F11 (전체 화면)<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><a class="nv man" href="manual.html" target="_blank" rel="noopener">' + ic('book') + '방송팀 사용 설명서</a><div class="ver">' + X.VERSION + ' · 프로토타입</div></div></aside>' +
       '<main class="mn"><div class="hd" id="hd"></div><div id="tool"></div></main>' +
       '<aside class="rp"><section id="cal"></section><section><h4>지금 스크린 <span id="liveName"></span></h4><div class="pv"><iframe title="스크린 미리보기" src="screen.html"></iframe></div>' +
       '<div class="live"><i class="d off" id="hbDot"></i><span id="hbTxt">스크린 창 확인 중</span></div><p class="hint" id="netTxt" style="margin-top:6px"></p></section>' +
@@ -327,7 +328,7 @@ X.admin = (function () {
   TOOL.home = function () {
     var td = todayDay(), dd = X.DAYS[td], f = A.pgFilter || 'all';
     var h = (S.sample ? '<div class="notice">지금 명단은 <b>예시</b>입니다. [명단 · 설정]에서 실제 기관 · 부서 · 단장 · 신입생 · 선물로 바꿔 주세요.</div>' : '') +
-      '<div class="hero"><div class="s">오늘의 레크리에이션 · ' + e(dd.badge) + '</div><h2>' + e(dd.title) + '</h2><div class="row"><button class="btn btn-primary" data-a="enter" data-d="' + td + '">' + td + '일 시작하기</button><button class="btn m-only" data-a="openScreen">스크린 창 열기</button></div></div>' +
+      '<div class="hero"><div class="s">오늘의 레크리에이션 · ' + e(dd.badge) + '</div><h2>' + e(dd.title) + '</h2><div class="row"><button class="btn btn-primary" data-a="enter" data-d="' + td + '">' + td + '일 시작하기</button><button class="btn m-only" data-a="openScreen">스크린 창 열기</button><a class="btn m-only" href="manual.html" target="_blank" rel="noopener">사용 설명서</a></div></div>' +
       '<div class="cats"><button class="cat c1" data-a="enter" data-d="24"><h3>Eve<small>12.24 성탄 전야</small></h3><span class="go">프로그램 5개</span></button>' +
       '<button class="cat sage c2" data-a="enter" data-d="25"><h3>Christmas<small>12.25 성탄절</small></h3><span class="go">프로그램 8개</span></button>' +
       '<button class="cat c3" data-a="go" data-t="story"><h3>Story<small>사연함 ' + S.stories.length + '건</small></h3><span class="go">사연 관리</span></button></div>' +
