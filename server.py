@@ -87,9 +87,13 @@ class Handler(SimpleHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path == '/api/screen':
             q = parse_qs(url.query)
-            if q.get('hb'):
+            key = self.client_address[0] + '|' + (q.get('c') or [''])[0][:24]
+            if q.get('bye'):          # 스크린 창이 닫히면서 알려 온다
                 with LOCK:
-                    SEEN[self.client_address[0] + '|' + (q.get('c') or [''])[0][:24]] = time.time()
+                    SEEN.pop(key, None)
+            elif q.get('hb'):
+                with LOCK:
+                    SEEN[key] = time.time()
             return self.send_json(200, {'now': now_ms(), 'payload': STATE['payload']})
         if url.path == '/api/info':
             with LOCK:

@@ -139,7 +139,15 @@ X.admin = (function () {
   }
   function bind() { // 한 번만
     window.addEventListener('resize', fit);
-    root.addEventListener('click', function (ev) { var t = ev.target.closest('[data-a]'); if (t && ACT[t.dataset.a]) ACT[t.dataset.a](t, ev); });
+    root.addEventListener('click', function (ev) {
+      var t = ev.target.closest('[data-a]'); if (!t || !ACT[t.dataset.a]) return;
+      if (SHOWS[t.dataset.a] && !t.disabled) ensureScreen(); // 스크린에 무언가를 띄우는 단추 — 스크린 창이 없으면 먼저 연다
+      ACT[t.dataset.a](t, ev);
+    });
+    window.addEventListener('message', function (ev) { // 방금 연 스크린 창이 준비됐다고 알려 오면 전체 화면 권한을 넘긴다
+      if (ev.origin !== location.origin || !ev.data || ev.data.jsr !== 'screen-ready') return;
+      A.win = ev.source; delegateFs();
+    });
     root.addEventListener('change', function (ev) { var t = ev.target.closest('[data-c]'); if (t && CH[t.dataset.c]) CH[t.dataset.c](t); });
     root.addEventListener('input', function (ev) { // 바로 고치기 — 0.35초 쉬면 저장하고 스크린에 반영
       var t = ev.target.closest('[data-le]'); if (!t) return;
@@ -160,6 +168,20 @@ X.admin = (function () {
     });
     setInterval(tick, 500);
   }
+  /* 스크린 창 — 열려 있으면 그 창을 쓰고, 없을 때만 새로 연다 (창을 두 개 만들지 않는다) */
+  var SHOWS = { bgShow: 1, bgPhotoOnly: 1, wheelShow: 1, wheelSpin: 1, drawShow: 1, drawGo: 1, drawRedo: 1, ladMake: 1, ladShow: 1, ladGo: 1, ladAll: 1,
+    wordShow: 1, wordCustom: 1, wordRandom: 1, wordHide: 1, stQr: 1, stSend: 1, qzShow: 1, qzNext: 1, qzTimer: 1, qzReveal: 1, boxNew: 1, boxShow: 1, boxOpen: 1 };
+  function winAlive() { try { return !!A.win && !A.win.closed; } catch (err) { return false; } }
+  function screenOpen() { return winAlive() || Date.now() - (X.load(X.K.hb) || 0) < 4500 || !!(A.info && A.info.screens); }
+  function delegateFs() { // 지금 누른 것을 근거로 스크린 창이 전체 화면이 될 수 있게 권한을 넘긴다 (브라우저가 지원할 때)
+    if (!winAlive()) return;
+    try { A.win.postMessage({ jsr: 'fullscreen' }, { targetOrigin: location.origin, delegate: 'fullscreen' }); } catch (err) {}
+  }
+  function openScreenWin() {
+    A.win = window.open('screen.html', 'jsr-screen', 'popup,width=1280,height=760');
+    if (!A.win) toast('스크린 창을 열지 못했습니다. 주소창 오른쪽의 팝업 차단을 풀어 주세요.', true);
+  }
+  function ensureScreen() { if (screenOpen()) delegateFs(); else openScreenWin(); }
   function start() { A.live = X.load(X.K.screen); bind(); renderDash(); }
 
   /* ① 대시보드 — 첨부 시안 구조: 왼쪽 메뉴 | 인사말 · 큰 배너 · 카드 3장 · 프로그램 카드 | 달력 · 미리보기 · 최근 당첨 */
@@ -238,7 +260,7 @@ X.admin = (function () {
     var dot = X.$('#hbDot', root);
     if (dot) {
       var n = A.info ? A.info.screens : (Date.now() - (X.load(X.K.hb) || 0) < 4500 ? 1 : 0);
-      dot.className = 'd' + (n ? '' : ' off'); X.$('#hbTxt', root).textContent = n ? '스크린 ' + (n > 1 ? n + '곳 ' : '') + '연결됨 — 누르는 대로 자동 반영' : '스크린 창이 없습니다 — 왼쪽 아래 [스크린 창 열기]';
+      dot.className = 'd' + (n ? '' : ' off'); X.$('#hbTxt', root).textContent = n ? '스크린 ' + (n > 1 ? n + '곳 ' : '') + '연결됨 — 누르는 대로 자동 반영' : '스크린 창이 없습니다 — 띄우기 단추를 누르면 열립니다';
       var nt = X.$('#netTxt', root);
       if (nt) nt.textContent = !A.info ? '[스크린 창 열기]로 연 창을 다른 모니터로 옮기면, 여기서 누르는 대로 그 창이 바뀝니다.' : A.info.shared && A.info.lan.length ? '다른 PC 스크린 주소: http://' + A.info.lan[0] + ':' + A.info.port + '/screen.html' : '';
     }
@@ -638,7 +660,11 @@ X.admin = (function () {
     },
     bgShow: function () { var pg = curProg(); send('bg', { variant: pg.arg, line: S.progLine[pkey(pg)] || '' }); },
     bgPhotoOnly: function () { var pg = curProg(); send('bg', { variant: 'photo', line: S.progLine[pkey(pg)] || '' }); },
-    openScreen: function () { window.open('screen.html', 'jsr-screen', 'width=1280,height=720'); },
+    openScreen: function () {
+      if (winAlive()) { delegateFs(); try { A.win.focus(); } catch (err) {} return toast('스크린 창이 이미 열려 있습니다'); }
+      if (screenOpen()) return toast('스크린 창이 이미 열려 있습니다 — 누르는 대로 그 창이 바뀝니다');
+      openScreenWin();
+    },
     closeWin: function () { var d = JSON.parse(JSON.stringify(A.live.data)); delete d.win; send(A.live.scene, d); },
     tToggle: function () {
       if (S.timer.running) { S.timer.acc = elapsed(); S.timer.running = false; } else { S.timer.running = true; S.timer.startedAt = Date.now(); }

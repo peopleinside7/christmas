@@ -289,7 +289,8 @@ X.screen = (function () {
     document.body.className = 'r-screen';
     root.innerHTML = '<div id="stageWrap"><div id="stage" class="day24"><div class="bgimg"></div><div class="dim"></div><canvas class="fx" width="1920" height="1080"></canvas>' +
       '<div class="hud"><span><span class="star">★</span>주성령교회 · 2026 성탄절</span><span class="badge"></span></div><div id="scene"></div><div id="overlay"></div><canvas class="conf" width="1920" height="1080"></canvas>' +
-      (embedded ? '' : '<div class="fshint">F11 또는 화면을 두 번 누르면 전체 화면</div>') + '</div></div>';
+      (embedded ? '' : '<div class="fshint" id="fsHint">화면을 한 번 누르면 전체 화면이 됩니다</div>') + '</div></div>' +
+      (embedded ? '' : '<button class="fsbtn" id="fsBtn" type="button"></button>');
     stage = X.$('#stage'); sceneEl = X.$('#scene'); overlayEl = X.$('#overlay'); bgEl = X.$('.bgimg', stage); dimEl = X.$('.dim', stage); hudBadge = X.$('.hud .badge', stage); confCv = X.$('canvas.conf', stage);
     fit(); window.addEventListener('resize', fit);
     apply(X.load(X.K.screen));
@@ -299,14 +300,49 @@ X.screen = (function () {
     if (X.bc) X.bc.onmessage = function (ev) { if (ev.data && ev.data.scene) apply(ev.data); };
     setInterval(function () { apply(X.load(X.K.screen)); }, 500);
     if (!embedded) { // 진행용 서버가 있으면 서버에서도 받는다 — 관리자와 다른 브라우저 · 다른 PC여도 따라온다
-      var cid = X.uid(), ask = function () { X.api('api/screen?hb=1&c=' + cid).then(function (j) { if (j && j.payload) apply(j.payload); }); };
+      var cid = X.screenId = X.uid(), ask = function () { X.api('api/screen?hb=1&c=' + cid).then(function (j) { if (j && j.payload) apply(j.payload); }); };
       ask(); setInterval(ask, 400);
     }
     if (!embedded) {
-      var beat = function () { X.save(X.K.hb, X.now()); }; beat(); setInterval(beat, 1500);
-      var full = function () { var el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
-      document.addEventListener('dblclick', full);
-      document.addEventListener('keydown', function (ev) { if (ev.key === 'f' || ev.key === 'F') full(); });
+      // 살아 있음 알림 — 관리자가 「스크린 창이 열려 있는지」 아는 근거. 닫히면 바로 지운다
+      var beat = function () { X.save(X.K.hb, Date.now()); }; beat(); setInterval(beat, 1500);
+      window.addEventListener('pagehide', function () { // 닫힐 때 「없어졌다」고 바로 알린다
+        X.save(X.K.hb, 0);
+        if (X.net.on && X.screenId) try { fetch('api/screen?bye=1&c=' + X.screenId, { keepalive: true }); } catch (err) {}
+      });
+
+      /* 전체 화면 — 열리면 바로 시도한다. 브라우저가 막으면(창 안에서 누른 적이 없을 때) ① 관리자 화면에서 누를 때 넘겨받은 권한 ② 이 창을 한 번 누르기 로 들어간다.
+         오른쪽 위 단추로 축소하면 그 뒤로는 자동으로 다시 키우지 않는다. */
+      var el = document.documentElement, btn = X.$('#fsBtn'), hint = X.$('#fsHint'), uiTimer = 0;
+      var isFull = function () { return !!document.fullscreenElement; };
+      var wantFull = function () { return sessionStorage.getItem('jsr.nofs') !== '1'; };
+      var goFull = function () { if (isFull() || !el.requestFullscreen) return; var p = el.requestFullscreen(); if (p && p.catch) p.catch(function () {}); };
+      var paintFs = function () {
+        btn.textContent = isFull() ? '축소' : '전체 화면';
+        btn.title = isFull() ? '전체 화면 끝내기 (Esc)' : '전체 화면으로 보기';
+        if (hint) hint.hidden = isFull() || !wantFull();
+      };
+      var showUi = function () { // 마우스를 움직이면 단추와 커서가 잠깐 보인다
+        document.body.classList.add('ui-on'); clearTimeout(uiTimer);
+        uiTimer = setTimeout(function () { document.body.classList.remove('ui-on'); }, 2600);
+      };
+      if (!el.requestFullscreen) btn.hidden = true;
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (isFull()) { sessionStorage.setItem('jsr.nofs', '1'); document.exitFullscreen(); }
+        else { sessionStorage.removeItem('jsr.nofs'); goFull(); }
+      });
+      document.addEventListener('fullscreenchange', paintFs);
+      document.addEventListener('mousemove', showUi);
+      document.addEventListener('pointerdown', function (ev) { showUi(); if (ev.target !== btn && wantFull()) goFull(); });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'f' || ev.key === 'F' || ev.key === 'Enter') { sessionStorage.removeItem('jsr.nofs'); goFull(); } });
+      window.addEventListener('message', function (ev) { // 관리자 화면이 넘겨준 전체 화면 권한
+        if (ev.origin !== location.origin || !ev.data || ev.data.jsr !== 'fullscreen') return;
+        if (wantFull()) goFull();
+      });
+      paintFs(); showUi();
+      if (wantFull()) goFull();
+      try { if (window.opener) window.opener.postMessage({ jsr: 'screen-ready' }, location.origin); } catch (err) {}
     }
   }
   return { mount: mount };

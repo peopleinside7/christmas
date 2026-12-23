@@ -569,3 +569,10 @@ body.r-stage{background:#1a0a0d}
   .stg-panel .bx-grid{grid-template-columns:repeat(5,1fr)}
   .stg-panel .tool-h h2{font-size:19px}
 }
+
+/* ───────── v0.7.0 — 스크린: 오른쪽 위 전체 화면 · 축소 단추 (마우스를 움직일 때만 보인다) ───────── */
+.fsbtn{position:fixed;top:14px;right:14px;z-index:60;height:46px;padding:0 18px;border-radius:13px;border:1.5px solid rgba(255,255,255,.55);background:rgba(0,0,0,.62);color:#fff;font:800 15px/1 var(--sans);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+.fsbtn:hover{background:#C1121F;border-color:#C1121F}
+body.ui-on .fsbtn{opacity:1;pointer-events:auto}
+body.r-screen.ui-on{cursor:default}
+.fshint{animation:none}
