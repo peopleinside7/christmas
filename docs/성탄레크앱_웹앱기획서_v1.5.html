@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>주성령교회 하늘 영광 땅에 평화 Christmas · 웹앱 기획서 v1.4</title>
+<title>주성령교회 하늘 영광 땅에 평화 Christmas · 웹앱 기획서 v1.5</title>
 <style>
 :root{
   --brand:#C1121F;--brand-strong:#9B0E19;--brand-soft:#FDECEF;--brand-line:#F3C4CC;
@@ -73,7 +73,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
 <body>
 <div class="shell">
 <nav class="toc">
-  <div class="lg"><b>★</b><span>하늘 영광 땅에 평화<small>Christmas · 웹앱 기획서 v1.4</small></span></div>
+  <div class="lg"><b>★</b><span>하늘 영광 땅에 평화<small>Christmas · 웹앱 기획서 v1.5</small></span></div>
   <div class="sec">개요</div>
   <a href="#s01"><i>01</i>이 문서 읽는 법</a>
   <a href="#s02"><i>02</i>제품 정의 · 목표</a>
@@ -109,7 +109,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
   <div class="eyebrow">주성령교회 · 2026 성탄절 2부 레크리에이션</div>
   <h1>하늘 영광 땅에 평화 Christmas — 웹앱 기획서</h1>
   <p>12월 24일 · 25일 각 15분. 무대 중앙 대형 스크린에 띄워 놓고 룰렛 · 행운번호 추첨 · 사다리타기 · 제시어 · 감동사연 · 퀴즈 · 선물상자를 진행하는 진행용 웹앱의 제품 요구사항 문서입니다.</p>
-  <div class="tags"><span>문서 v1.4 · 2026-12-23</span><span>기준: 행사기획서 V13 (12/19 최종회의 반영)</span><span>상태: 프로토타입 v0.4.0 반영</span><span>앱 관리자: 유향 박사(레크 · 앱 담당)</span></div>
+  <div class="tags"><span>문서 v1.5 · 2026-12-23</span><span>기준: 행사기획서 V13 (12/19 최종회의 반영)</span><span>상태: 프로토타입 v0.5.0 반영</span><span>앱 관리자: 유향 박사(레크 · 앱 담당)</span></div>
 </div>
 
 <div class="part">개요 — 무엇을, 왜, 누구를 위해</div>
@@ -233,7 +233,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
     <tr><td>C03</td><td>결과 먼저, 연출 나중</td><td>추첨 결과는 관리자가 누르는 순간 정해져 저장되고, 스크린은 그 결과로 가는 애니메이션만 보여 준다. 스크린이 멈춰도 결과는 남는다.</td></tr>
     <tr><td>C04</td><td>자동 저장 · 백업</td><td>모든 변경은 즉시 저장. 명단 · 기록 전체를 파일 하나(JSON)로 내보내고 다시 불러올 수 있다.</td></tr>
     <tr><td>C05</td><td>16:9 고정 무대</td><td>스크린은 1920×1080 기준으로 그리고 창 크기에 맞춰 통째로 늘이거나 줄인다. 어느 프로젝터에서도 배치가 같다.</td></tr>
-    <tr><td>C06</td><td>버전 표기</td><td>관리자 화면 왼쪽 아래에 <code>v0.4.0</code>. 「안 바뀌었다」 싶으면 이 숫자부터 확인.</td></tr>
+    <tr><td>C06</td><td>버전 표기</td><td>관리자 화면 왼쪽 아래에 <code>v0.5.0</code>. 「안 바뀌었다」 싶으면 이 숫자부터 확인.</td></tr>
     <tr><td>C07</td><td>긴급 배경</td><td>관리자 어느 화면에서든 「배경으로」 한 번이면 스크린이 타이틀 배경으로 돌아간다.</td></tr>
   </table>
 </section>
@@ -300,6 +300,8 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
     <tr><td>양일</td><td>퀴즈 · 선물상자 (예비)</td><td>제목</td><td>문제 띄우기 · 정답 / 판 만들기 · 상자 열기</td><td>크림빛 트리 · 빨간 트리</td></tr>
   </table>
   <ul>
+    <li><b>바로 고치기</b>: 조작판 안에서 그 프로그램이 쓰는 명단을 바로 고친다 — 기관 · 부서 · 부서단장 · 신입생 · 선물(이름*수량) · 제시어 · 행운권 번호 범위와 미배부 번호. 고치면 0.35초 뒤 저장되고 스크린의 원판 · 번호판이 새 값으로 다시 그려진다. [명단 · 설정]과 같은 값이라 어느 쪽에서 고쳐도 똑같다.</li>
+    <li><b>리셋</b>: 조작판 오른쪽 위 단추. 그 프로그램만 처음 상태로 돌린다 — 그 프로그램의 당첨 기록 · 사다리 · 쓴 제시어 표시 · 선물상자 판 · 사연의 송출 표시. 지울 당첨 기록이 있을 때만 한 번 묻고, 없으면 바로 돌린다. 리셋하면 첫 장면이 다시 뜨므로 스페이스로 곧바로 다시 시작할 수 있다.</li>
     <li>모든 프로그램의 조작판 아래 「배경 바꾸기」에서 사진 10장 중 하나로 바꿀 수 있고, 프로그램별로 기억됩니다.</li>
     <li>단축키: 스페이스 = 지금 누를 것(돌리기 · 추첨 · 전체 공개) / ← → = 앞뒤 프로그램 / H = 조작판 숨기기.</li>
     <li>송출은 두 가지 중 고릅니다. ① 스크린 창(<code>screen.html</code>)을 둘째 화면에 띄우기 — 회중에게 조작판이 보이지 않음. ② 프로그램 화면을 그대로 띄우고 조작판을 숨기기(H) — 창 하나로 진행.</li>
@@ -637,10 +639,11 @@ screen = { seq, day, scene: "bg|wheel|draw|ladder|word|qr|story|quiz|box", data{
     <tr><td>v1.2</td><td>2026-12-22</td><td>사연 접수를 구글 설문으로 결정 — 8 · 9 · 10 · 15 · 18 · 19 · 22장. 프로토타입 v0.2.0과 맞춤. 앱 제목을 「하늘 영광 땅에 평화 Christmas」로 정함(v0.2.1).</td></tr>
     <tr><td>v1.3</td><td>2026-12-22</td><td>관리자 화면 전면 개편 — 대시보드(main 시안 구조) + 날짜별 프로그램 화면(뒤로가기 · 상단 프로그램 메뉴 · 성탄 사진 배경). 5 · 9 · 17장. 프로토타입 v0.3.0과 맞춤.</td></tr>
     <tr><td>v1.4</td><td>2026-12-23</td><td>24일 제목을 「하늘 영광 땅에 평화 Christmas」로, 관리자 비밀번호 삭제, 화면별 주소 분리(admin · screen · join), 진행용 서버로 스크린 자동 반영. 4 · 5 · 9 · 15 · 18장. 프로토타입 v0.4.0과 맞춤.</td></tr>
+    <tr><td>v1.5</td><td>2026-12-23</td><td>프로그램 조작판에 「바로 고치기」와 「리셋」 추가. 9장. 프로토타입 v0.5.0과 맞춤.</td></tr>
   </table>
 </section>
 
-<div class="foot">주성령교회 2026 성탄절 2부 레크리에이션 · 하늘 영광 땅에 평화 Christmas 웹앱 기획서 v1.4 · 본 문서는 제작용 기획서이며 행사 내용의 기준은 행사기획서 V13입니다.</div>
+<div class="foot">주성령교회 2026 성탄절 2부 레크리에이션 · 하늘 영광 땅에 평화 Christmas 웹앱 기획서 v1.5 · 본 문서는 제작용 기획서이며 행사 내용의 기준은 행사기획서 V13입니다.</div>
 </main>
 </div>
 </body>

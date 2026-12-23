@@ -485,3 +485,13 @@ body.r-stage{background:#1a0a0d}
 #scene{text-shadow:0 3px 16px rgba(0,0,0,.6)}
 .dr .num i,.wd .card,.ld .lb.top,.ld .lb.bot.hit,.qz .ch div,.bx .no,.qr-card,.wh .hub{text-shadow:none}
 .bgc h1.sm{font-size:112px}
+
+/* ───────── v0.5.0 — 조작판: 리셋 단추 · 바로 고치기 칸 ───────── */
+.tool-h .row{flex-wrap:nowrap;margin-bottom:2px}
+.btn svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn-reset{color:var(--red);border-color:var(--red-b);background:var(--red-soft)}
+.btn-reset:hover{background:var(--red);color:#fff;border-color:var(--red)}
+#peds .box{margin-top:12px;background:var(--cream);border-color:var(--gold-b)}
+.led .lbl{color:#7A5210}
+.led .ta{min-height:128px;background:#fff}
+.led .hint{margin-top:6px}

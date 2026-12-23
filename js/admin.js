@@ -141,6 +141,10 @@ X.admin = (function () {
     window.addEventListener('resize', fit);
     root.addEventListener('click', function (ev) { var t = ev.target.closest('[data-a]'); if (t && ACT[t.dataset.a]) ACT[t.dataset.a](t, ev); });
     root.addEventListener('change', function (ev) { var t = ev.target.closest('[data-c]'); if (t && CH[t.dataset.c]) CH[t.dataset.c](t); });
+    root.addEventListener('input', function (ev) { // 바로 고치기 — 0.35초 쉬면 저장하고 스크린에 반영
+      var t = ev.target.closest('[data-le]'); if (!t) return;
+      clearTimeout(A.leTimer); A.leTimer = setTimeout(function () { applyList(t.dataset.le, t.value); }, 350);
+    });
     window.addEventListener('storage', function (ev) { if (ev.key === X.K.inbox) mergeInbox(); });
     document.addEventListener('keydown', function (ev) { // 프로그램 화면 단축키: 스페이스 = 지금 누를 것, ← → = 앞뒤 프로그램, H = 조작판
       if (A.view !== 'stage' || X.$('#modal').innerHTML || ev.ctrlKey || ev.altKey || ev.metaKey) return;
@@ -262,10 +266,36 @@ X.admin = (function () {
   /* ── 도구 그리기 — 대시보드에서는 가운데, 프로그램 화면에서는 오른쪽 조작판 ── */
   function paintTool() {
     var el = X.$('#tool', root), pg = curProg(), key = pg ? pg.tool : A.page, hd = TOOLH[key];
-    el.innerHTML = (hd ? '<div class="tool-h"><h2>' + e(pg ? pg.label : hd[0]) + '</h2><p>' + hd[1] + '</p></div>' : '') + (TOOL[key] || TOOL.home)() + (pg ? bgPicker(pg) : '');
+    el.innerHTML = (hd ? '<div class="tool-h"><div class="row"><h2>' + e(pg ? pg.label : hd[0]) + '</h2><span class="sp"></span>' +
+      (pg ? '<button class="btn btn-sm btn-reset" data-a="progReset" title="이 프로그램을 처음 상태로 되돌리고 바로 다시 시작">' + ic('reset') + '리셋</button>' : '') + '</div><p>' + hd[1] + '</p></div>' : '') +
+      '<div id="pmain">' + (TOOL[key] || TOOL.home)() + '</div>' + (pg ? '<div id="peds">' + (EDS[key] ? EDS[key](pg) : '') + '</div>' + bgPicker(pg) : '');
     paintLive(); sheetStat();
   }
+  function paintMain() { // 본문만 다시 그린다 — 「바로 고치기」 칸에 글을 쓰는 중에도 한글 입력이 끊기지 않게
+    var el = X.$('#pmain', root), pg = curProg(); if (!el || !pg) return paintTool();
+    el.innerHTML = TOOL[pg.tool](); paintLive(); sheetStat();
+  }
   var TOOL = {};
+
+  /* 바로 고치기 — 프로그램 화면에서 명단을 고치면 [명단 · 설정]과 같은 값이 바뀌고, 스크린에도 바로 반영된다 */
+  var EDS = {};
+  function listEd(key, label, hint) {
+    var arr = key === 'gifts' ? S.lists.gifts.map(function (g) { return g.name + '*' + g.qty; }) : S.lists[key];
+    return '<div class="box led"><label class="lbl" for="le_' + key + '">' + label + ' — 고치면 바로 반영</label><textarea class="ta" id="le_' + key + '" data-le="' + key + '" spellcheck="false" placeholder="한 줄에 하나씩">' + e(arr.join('\n')) + '</textarea>' +
+      '<p class="hint">' + (hint || '한 줄에 하나씩 적습니다.') + ' [명단 · 설정]에도 똑같이 저장됩니다.</p></div>';
+  }
+  EDS.wheel = function (pg) { return pg.arg === 'org' ? listEd('orgs', '기관 명단') : pg.arg === 'dept' ? listEd('depts', '부서 명단') : listEd('newcomers', '신입생 명단') + listEd('gifts', '선물', '선물명*수량 으로 적습니다. 예: 머그컵*2'); };
+  EDS.ladder = function (pg) { return pg.arg === 'leader' ? listEd('leaders', '부서단장 명단', '고친 뒤 [사다리 만들기]를 누르면 새 명단으로 만들어집니다.') : listEd('newcomers', '신입생 명단', '고친 뒤 [사다리 만들기]를 누르면 새 명단으로 만들어집니다.'); };
+  EDS.word = function () { return listEd('words', '제시어 후보'); };
+  function applyList(key, text) {
+    if (key === 'gifts') S.lists.gifts = X.lines(text).map(function (r) { var m = r.match(/^(.*?)\s*[*x×]\s*(\d+)$/i); return { name: (m ? m[1] : r).trim(), qty: m ? +m[2] : 1 }; }).filter(function (g) { return g.name; });
+    else S.lists[key] = X.lines(text);
+    S.sample = false; commit();
+    var pg = curProg(); if (!pg) return;
+    if (pg.tool === 'wheel' && Date.now() >= A.busyUntil) initScene(pg, true); // 원판을 새 명단으로 다시 그린다
+    paintMain();
+  }
+
   function bgPicker(pg) {
     var cur = progBg(pg);
     return '<details class="box bgp"' + (A.bgOpen ? ' open' : '') + '><summary>배경 바꾸기 — ' + e(X.IMGS[cur]) + '</summary><div class="bgs">' + Object.keys(X.IMGS).map(function (k) {
@@ -366,7 +396,9 @@ X.admin = (function () {
       '<div class="items">' + (win.length ? win.map(function (n) { return '<span>' + n + '번</span>'; }).join('') : '<span>아직 당첨 번호가 없습니다</span>') + '</div>' +
       '<div class="row" style="margin-bottom:12px"><label class="row">목표 인원 <input class="inp" style="width:74px" type="number" min="1" max="30" data-c="drawTotal" value="' + S.ui.drawTotal + '"></label><label class="row"><input type="checkbox" data-c="drawFast"' + (S.ui.drawFast ? ' checked' : '') + '> 빠르게 (1.5초)</label></div>' +
       '<div class="row"><button class="btn" data-a="drawShow">스크린에 띄우기</button><button class="btn btn-primary btn-lg" data-a="drawGo">추첨</button><button class="btn" data-a="drawRedo"' + (win.length ? '' : ' disabled') + '>부재 — 다시 뽑기</button><span class="sp"></span><button class="btn btn-danger btn-sm" data-a="drawReset">오늘 번호 기록 지우기</button></div>' +
-      '<p class="hint" style="margin-top:10px">범위 · 미배부 번호는 [명단 · 설정]에서 바꿉니다. 「다시 뽑기」를 해도 앞 번호는 돌아오지 않습니다.</p></div>';
+      '<p class="hint" style="margin-top:10px">「다시 뽑기」를 해도 앞 번호는 돌아오지 않습니다.</p></div>' +
+      '<div class="box led"><span class="lbl">행운권 번호 — 고치면 바로 반영</span><div class="row"><label class="row">시작 <input class="inp" style="width:84px" type="number" data-c="tkFrom" value="' + t.from + '"></label><label class="row">끝 <input class="inp" style="width:84px" type="number" data-c="tkTo" value="' + t.to + '"></label></div>' +
+      '<label class="lbl" for="tkEx" style="margin-top:10px">미배부 번호 (쉼표로)</label><input class="inp" id="tkEx" data-c="tkEx" value="' + e(t.excluded.join(', ')) + '" placeholder="예: 98, 99, 100"><p class="hint">[명단 · 설정]에도 똑같이 저장됩니다.</p></div>';
   };
 
   /* 사다리 */
@@ -402,7 +434,7 @@ X.admin = (function () {
     return '<div class="box"><div class="row" style="margin-bottom:12px">' + S.lists.words.map(function (w) { return '<button class="chip' + (w === cur ? ' on' : '') + (S.usedWords.indexOf(w) >= 0 && w !== cur ? ' used' : '') + '" data-a="wordShow" data-w="' + e(w) + '">' + e(w) + '</button>'; }).join('') + '</div>' +
       '<div class="row" style="margin-bottom:12px"><input class="inp" id="wordIn" style="flex:1" maxlength="12" placeholder="직접 입력"><button class="btn" data-a="wordCustom">띄우기</button></div>' +
       '<div class="row"><button class="btn btn-primary btn-lg" data-a="wordRandom">랜덤 제시어</button><button class="btn" data-a="wordHide">가리기</button><span class="sp"></span><button class="btn btn-sm" data-a="wordClear">쓴 표시 지우기</button></div>' +
-      '<p class="hint" style="margin-top:10px">외모나 인격을 깎아내리는 단어는 넣지 않습니다. 후보는 [명단 · 설정]에서 바꿉니다.</p></div>';
+      '<p class="hint" style="margin-top:10px">외모나 인격을 깎아내리는 단어는 넣지 않습니다. 후보는 아래 칸에서 바로 고칩니다.</p></div>';
   };
 
   /* 사연 */
@@ -579,6 +611,24 @@ X.admin = (function () {
       A.prog = t.dataset.p; applyProg(curProg()); commit(); paintNav(); paintTool(); initScene(curProg());
     },
     back: function () { A.page = 'home'; renderDash(); },
+    progReset: function () { // 이 프로그램만 처음 상태로 — 기록이 있을 때만 한 번 묻는다
+      var pg = curProg(), day = S.day, kinds = { org: ['org'], dept: ['dept'], draw: ['ticket'], leader: ['leader'], special: ['special'], gift: ['gift'], box: ['box'] }[pg.id] || [];
+      function mine(w) { return kinds.indexOf(w.kind) >= 0 && (pg.id === 'gift' || w.day === day); }
+      var n = S.wins.filter(mine).length;
+      function go() {
+        S.wins = S.wins.filter(function (w) { return !mine(w); });
+        if (pg.tool === 'ladder' && S.ladder && S.ladder.kind === pg.arg) S.ladder = null;
+        if (pg.tool === 'word') S.usedWords = [];
+        if (pg.tool === 'box') S.box = null;
+        if (pg.tool === 'show') S.stories.forEach(function (x) { x.shown = false; });
+        if (pg.tool === 'bg') delete S.progLine[pkey(pg)];
+        if (pg.id === 'gift') S.ui.giftWho = '';
+        A.busyUntil = 0; A.editStory = null; commit();
+        initScene(pg, true); paintNav(); paintTool(); paintWins();
+        toast(pg.label + ' — 처음 상태로 되돌렸습니다');
+      }
+      if (n) confirmDlg(pg.label + ' 리셋', '이 프로그램의 당첨 기록 ' + n + '건이 지워지고 처음 상태로 돌아갑니다. 되돌릴 수 없습니다.', '리셋', go, true); else go();
+    },
     panel: function () { S.ui.panelOff = !S.ui.panelOff; commit(); X.$('#stg', root).classList.toggle('nopanel', S.ui.panelOff); fit(); },
     pgFilter: function (t) { A.pgFilter = t.dataset.f; paintTool(); },
     progBg: function (t) {
@@ -767,6 +817,13 @@ X.admin = (function () {
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('복사했습니다. 엑셀에 붙여넣어 주세요.'); }, function () { toast('복사하지 못했습니다. 브라우저 권한을 확인해 주세요.', true); });
     }
   };
+  function setTickets(from, to, ex) {
+    if (!(from >= 0) || !(to >= from) || to - from > 999) { toast('번호 범위를 확인해 주세요. (시작 ≤ 끝, 최대 1000개)', true); return paintTool(); }
+    S.lists.tickets = { from: from, to: to, excluded: ex.filter(function (x, i, a) { return x >= from && x <= to && a.indexOf(x) === i; }) };
+    S.sample = false; commit();
+    if (Date.now() >= A.busyUntil) send('draw', drawData(null, 0, 0));
+    paintTool();
+  }
   function story(id) { return S.stories.filter(function (s) { return s.id === id; })[0]; }
   function showWord(w) { if (S.usedWords.indexOf(w) < 0) S.usedWords.push(w); commit(); send('word', { word: w, hidden: false }); paintTool(); }
 
@@ -777,6 +834,9 @@ X.admin = (function () {
     giftWho: function (t) { S.ui.giftWho = t.value; commit(); },
     freeTitle: function (t) { S.ui.freeTitle = t.value.trim(); commit(); },
     freeItems: function (t) { S.ui.freeItems = t.value; commit(); paintTool(); },
+    tkFrom: function (t) { setTickets(parseInt(t.value, 10), S.lists.tickets.to, S.lists.tickets.excluded); },
+    tkTo: function (t) { setTickets(S.lists.tickets.from, parseInt(t.value, 10), S.lists.tickets.excluded); },
+    tkEx: function (t) { setTickets(S.lists.tickets.from, S.lists.tickets.to, t.value.split(/[,\s]+/).map(function (x) { return parseInt(x, 10); })); },
     drawTotal: function (t) { S.ui.drawTotal = Math.min(30, Math.max(1, parseInt(t.value, 10) || 10)); commit(); paintTool(); },
     drawFast: function (t) { S.ui.drawFast = t.checked; commit(); },
     ladderFree: function (t) { S.ui.ladderFree = t.value; commit(); paintTool(); },
