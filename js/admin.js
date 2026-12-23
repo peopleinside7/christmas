@@ -167,7 +167,7 @@ X.admin = (function () {
     A.view = 'dash'; if (!A.page) A.page = 'home'; A.tool = A.page; A.editStory = null;
     document.body.className = 'r-admin';
     root.innerHTML = '<div class="deco" aria-hidden="true">' + DECO + '</div><div class="adm"><aside class="sb"><div class="logo">' + ic('gift') + '<span><small>하늘 영광 땅에 평화</small>Christmas</span></div><nav id="nav"></nav>' +
-      '<div class="promo-wrap"><div class="promo">스크린 창을 열어<br>무대 화면으로 옮겨 주세요<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><div class="ver">' + X.VERSION + ' · 프로토타입</div></div></aside>' +
+      '<div class="promo-wrap"><div class="promo">① 스크린 창 열기<br>② 다른 모니터로 옮기기<br>③ F11 (전체 화면)<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><div class="ver">' + X.VERSION + ' · 프로토타입</div></div></aside>' +
       '<main class="mn"><div class="hd" id="hd"></div><div id="tool"></div></main>' +
       '<aside class="rp"><section id="cal"></section><section><h4>지금 스크린 <span id="liveName"></span></h4><div class="pv"><iframe title="스크린 미리보기" src="screen.html"></iframe></div>' +
       '<div class="live"><i class="d off" id="hbDot"></i><span id="hbTxt">스크린 창 확인 중</span></div><p class="hint" id="netTxt" style="margin-top:6px"></p></section>' +
@@ -238,9 +238,9 @@ X.admin = (function () {
     var dot = X.$('#hbDot', root);
     if (dot) {
       var n = A.info ? A.info.screens : (Date.now() - (X.load(X.K.hb) || 0) < 4500 ? 1 : 0);
-      dot.className = 'd' + (n ? '' : ' off'); X.$('#hbTxt', root).textContent = n ? '스크린 ' + (n > 1 ? n + '곳 ' : '') + '연결됨 — 누르는 대로 자동 반영' : '열려 있는 스크린 창이 없습니다';
+      dot.className = 'd' + (n ? '' : ' off'); X.$('#hbTxt', root).textContent = n ? '스크린 ' + (n > 1 ? n + '곳 ' : '') + '연결됨 — 누르는 대로 자동 반영' : '스크린 창이 없습니다 — 왼쪽 아래 [스크린 창 열기]';
       var nt = X.$('#netTxt', root);
-      if (nt) nt.textContent = !A.info ? '같은 브라우저의 스크린 창만 연동됩니다 (진행용 서버 없음).' : A.info.shared && A.info.lan.length ? '다른 PC 스크린 주소: http://' + A.info.lan[0] + ':' + A.info.port + '/screen.html' : '';
+      if (nt) nt.textContent = !A.info ? '[스크린 창 열기]로 연 창을 다른 모니터로 옮기면, 여기서 누르는 대로 그 창이 바뀝니다.' : A.info.shared && A.info.lan.length ? '다른 PC 스크린 주소: http://' + A.info.lan[0] + ':' + A.info.port + '/screen.html' : '';
     }
     if (Date.now() - (A.infoAt || 0) > 2000) { // 서버 상태 확인 — 서버가 다시 켜졌으면 지금 장면을 다시 보내 준다
       A.infoAt = Date.now();
