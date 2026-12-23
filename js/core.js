@@ -2,7 +2,7 @@
    기획서: docs/성탄레크앱_웹앱기획서_v1.0.html 14장 데이터 모델 */
 'use strict';
 var X = window.X = {};
-X.VERSION = 'v0.6.0';
+X.VERSION = 'v0.6.1';
 X.K = { state: 'jsr.state', screen: 'jsr.screen', inbox: 'jsr.inbox', hb: 'jsr.hb', lock: 'jsr.lock' };
 
 X.$ = function (s, r) { return (r || document).querySelector(s); };
@@ -124,8 +124,8 @@ X.loadState = function () {
 };
 
 X.DAYS = {
-  '24': { badge: '12.24 성탄 전야', title: '하늘 영광 땅에 평화 Christmas', sub: '별을 따라 주성령교회에 도착 · 성탄 선물 대축제', img: 'bg24', game: 'x_teal' },
-  '25': { badge: '12.25 성탄절', title: '화려하게 변신한 동방박사', sub: '예수님의 탄생을 축하합니다 · 성탄 선물 대축제', img: 'bg25', game: 'x_red' }
+  '24': { badge: '12.24 성탄 전야', kicker: '주성령교회 · 2026 크리스마스이브 레크리에이션', title: '하늘 영광 땅에 평화 Christmas', sub: '별을 따라 주성령교회에 도착 · 성탄 선물 대축제', img: 'bg24', game: 'x_teal' },
+  '25': { badge: '12.25 성탄절', kicker: '주성령교회 · 2026 크리스마스 레크리에이션', title: '하늘 영광 땅에 평화 Christmas', sub: '예수님의 탄생을 축하합니다 · 성탄 선물 대축제', img: 'bg25', game: 'x_red' }
 };
 X.IMGS = { bg24: '사막의 동방박사', bg25: '왕실 예복 단체', x_red: '빨간 성탄 트리', x_cream: '크림빛 트리와 눈사람', x_teal: '청록 금빛 장식', x_lantern: '랜턴과 눈사람', earth: '지구와 별', desert: '별빛 사막', hall: '황금빛 예배당', heaven: '빛의 교회' };
 X.IMG_DAY = { bg24: '24', bg25: '25', x_teal: '24', earth: '24', desert: '24', x_red: '25', x_cream: '25', x_lantern: '25', hall: '25', heaven: '25' };

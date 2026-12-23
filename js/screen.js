@@ -35,7 +35,7 @@ X.screen = (function () {
       sceneEl.innerHTML = dt.line ? '<div class="bgl"><span>' + e(dt.line) + '</span></div>' : '';
     } else {
       setBg(dt.img || d.img, 0);
-      sceneEl.innerHTML = '<div class="bgt"><div class="k">주성령교회 · 2026 성탄절 2부</div><h1>' + (cur.day === '24' ? '하늘 영광 땅에 평화<br><em class="en">Christmas</em>' : '<em>화려하게 변신한</em> 동방박사') + '</h1><p>' + e(dt.line || d.sub) + '</p></div>';
+      sceneEl.innerHTML = '<div class="bgt"><div class="k">' + e(d.kicker) + '</div><h1>하늘 영광 땅에 평화<br><em class="en">Christmas</em></h1><p>' + e(dt.line || d.sub) + '</p></div>';
     }
   };
 
