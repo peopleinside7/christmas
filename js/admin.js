@@ -31,8 +31,8 @@ X.admin = (function () {
   var TOOLH = {
     bg: ['배경', '문구를 적고 띄웁니다. 진행이 꼬이면 언제든 이 화면으로 돌아오면 됩니다.'], wheel: ['룰렛', '결과는 누르는 순간 정해지고 기록됩니다. 스페이스 = 돌리기.'],
     draw: ['행운번호', '실제 배부한 번호 안에서만, 한 번 나온 번호는 다시 나오지 않습니다. 스페이스 = 추첨.'], ladder: ['사다리', '참석한 사람만 체크 → 만들기 → 한 명씩 출발 또는 전체 공개.'],
-    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], qr: ['QR 선물 추첨', 'QR을 띄워 이름을 신청받고, [추첨하기]로 선물의 주인공을 뽑습니다.'],
-    story: ['선물 추첨', '구글 설문 연결 · 신청자 관리 · 추첨.'],
+    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], qr: ['QR선물신청', 'QR을 띄워 이름을 신청받고, [추첨하기]로 선물의 주인공을 뽑습니다.'],
+    story: ['QR선물신청', '구글 설문 연결 · 신청자 관리 · 추첨.'],
     quiz: ['퀴즈', '문제 띄우기 → 초읽기 → 정답 공개. 손들기 방식입니다.'], box: ['선물상자', '번호를 누르면 스크린에서 상자가 열립니다.'],
     lists: ['명단 · 설정', '한 줄에 하나씩 적고 [명단 저장]을 누릅니다.'], wins: ['당첨 기록', '모든 추첨 결과가 시각과 함께 남습니다. 선물요정 전달 확인용.']
   };
@@ -86,7 +86,7 @@ X.admin = (function () {
       case 'draw': return '행운번호 추첨';
       case 'ladder': return d.title || '사다리타기';
       case 'word': return d.hidden ? '제시어 (가림)' : '제시어 · ' + d.word;
-      case 'qr': return 'QR 선물 추첨 안내';
+      case 'qr': return 'QR선물신청 안내';
       case 'pick': return '선물 추첨' + (d.result ? ' · ' + d.result : '');
       case 'story': return '감동사연' + (d.name ? ' · ' + d.name : '');
       case 'quiz': return '퀴즈 ' + d.no + '번' + (d.reveal ? ' · 정답 공개' : '');
@@ -104,7 +104,7 @@ X.admin = (function () {
     [[38, 42, '#C1121F'], [84, 62, '#EFB9C5'], [130, 62, '#7FA596'], [176, 58, '#8E6BB8'], [222, 76, '#C1121F'], [262, 102, '#F4A38A'], [300, 128, '#7FA596'], [338, 148, '#8E6BB8']].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="7.5" fill="' + c[2] + '"/>'; }).join('') + '</svg>' +
     '<svg class="trees tl" viewBox="0 0 150 120"><path d="M34 16l22 34H44l18 28H48l16 26H4l16-26H6l18-28H12z" fill="#7FA596"/><path d="M104 36l18 28h-10l15 24h-11l13 20H79l13-20H81l15-24H86z" fill="#9DBBAF"/><rect x="30" y="104" width="8" height="14" fill="#6B5A4E"/><rect x="100" y="108" width="7" height="10" fill="#6B5A4E"/></svg>' +
     '<svg class="trees tr" viewBox="0 0 150 120"><path d="M110 10l24 36h-13l19 30h-14l17 28H77l17-28H80l19-30H86z" fill="#7FA596"/><path d="M40 44l16 25h-9l13 21H50l11 16H19l11-16H20l13-21h-9z" fill="#9DBBAF"/><rect x="106" y="104" width="8" height="14" fill="#6B5A4E"/><rect x="36" y="106" width="7" height="12" fill="#6B5A4E"/></svg>';
-  var NAV = [['home', '홈', 'home', '홈'], ['d24', '24일 · 성탄 전야', 'moon', '24일'], ['d25', '25일 · 성탄절', 'tree', '25일'], ['story', '선물 추첨', 'gift', '추첨'], ['wins', '당첨 기록', 'wins', '기록'], ['lists', '명단 · 설정', 'lists', '설정']]; // 넷째 값 = 휴대전화 아래 메뉴의 짧은 이름
+  var NAV = [['home', '홈', 'home', '홈'], ['d24', '24일 · 성탄 전야', 'moon', '24일'], ['d25', '25일 · 성탄절', 'tree', '25일'], ['story', 'QR선물신청', 'gift', '선물신청'], ['wins', '당첨 기록', 'wins', '기록'], ['lists', '명단 · 설정', 'lists', '설정']]; // 넷째 값 = 휴대전화 아래 메뉴의 짧은 이름
 
   function progs(day) { return X.PROGS[day || S.day]; }
   function curProg() { if (A.view !== 'stage') return null; var l = progs(); return l.filter(function (p) { return p.id === A.prog; })[0] || l[0]; }
@@ -339,7 +339,7 @@ X.admin = (function () {
       '<div class="hero"><div class="s">오늘의 레크리에이션 · ' + e(dd.badge) + '</div><h2>' + e(dd.title) + '</h2><div class="row"><button class="btn btn-primary" data-a="enter" data-d="' + td + '">' + td + '일 시작하기</button><button class="btn m-only" data-a="openScreen">스크린 창 열기</button><a class="btn m-only" href="manual.html" target="_blank" rel="noopener">사용 설명서</a></div></div>' +
       '<div class="cats"><button class="cat c1" data-a="enter" data-d="24"><h3>Eve<small>12.24 성탄 전야</small></h3><span class="go">프로그램 ' + X.PROGS['24'].filter(function (p) { return !p.extra; }).length + '개</span></button>' +
       '<button class="cat sage c2" data-a="enter" data-d="25"><h3>Christmas<small>12.25 성탄절</small></h3><span class="go">프로그램 ' + X.PROGS['25'].filter(function (p) { return !p.extra; }).length + '개</span></button>' +
-      '<button class="cat c3" data-a="go" data-t="story"><h3>Gift<small>선물 추첨 신청 ' + applyNames() + '명</small></h3><span class="go">신청 · 추첨</span></button></div>' +
+      '<button class="cat c3" data-a="go" data-t="story"><h3>Gift<small>QR선물신청 ' + applyNames() + '명</small></h3><span class="go">신청 · 추첨</span></button></div>' +
       '<div class="sec-h"><h3>프로그램</h3>' + [['all', '전체'], ['24', '24일'], ['25', '25일']].map(function (c) { return '<button class="chip' + (f === c[0] ? ' on' : '') + '" data-a="pgFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><div class="phs">';
     ['24', '25'].forEach(function (day) {
       if (f !== 'all' && f !== day) return;
@@ -357,7 +357,7 @@ X.admin = (function () {
       '<p class="hint" style="margin-top:10px">아래 「배경 바꾸기」에서 사진을 고르면 바로 바뀝니다.</p></div>';
   };
   /* 선물 추첨 (v0.14.0, 사용자 지시 2026-12-23) — 사연 대신 이름만 신청받아 그 가운데서 뽑는다.
-     [선물 추첨] 메뉴와 25일 「QR 선물 추첨」이 똑같이 쓰는 칸. 신청은 S.stories 에 그대로 담는다(이름만 쓴다).
+     [QR선물신청] 메뉴와 25일 「QR선물신청」이 똑같이 쓰는 칸. 신청은 S.stories 에 그대로 담는다(이름만 쓴다).
      같은 이름은 한 번으로 친다 · 제외한 신청과 이미 당첨된 이름은 빼고 뽑는다 · 당첨을 무효로 하면 다시 뽑힐 수 있다. */
   function nameKey(n) { return String(n || '').replace(/\s+/g, '').toLowerCase(); }
   function applyWon() { var m = {}; S.wins.forEach(function (w) { if (w.kind === 'apply' && !w.void) m[nameKey(w.who)] = 1; }); return m; }
@@ -393,7 +393,7 @@ X.admin = (function () {
   TOOL.qr = function () {
     return storyBox(false) + '<div class="box">' + (!S.joinUrl ? '<div class="row" style="margin-bottom:10px">' + stTag() + '</div>' : '') +
       (S.sheetUrl ? '<div class="row" style="margin-bottom:10px"><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><span class="hint" id="gStat"></span></div>' : '') +
-      '<p class="hint">QR이 가리키는 곳: ' + e(joinUrl()) + '</p><div class="row" style="margin-top:8px"><button class="btn btn-sm" data-a="go" data-t="story">선물 추첨 · 구글 설문 연결 · 신청자 관리</button></div></div>';
+      '<p class="hint">QR이 가리키는 곳: ' + e(joinUrl()) + '</p><div class="row" style="margin-top:8px"><button class="btn btn-sm" data-a="go" data-t="story">QR선물신청 · 구글 설문 연결 · 신청자 관리</button></div></div>';
   };
 
   /* 룰렛 */
@@ -524,7 +524,7 @@ X.admin = (function () {
     rows[0].forEach(function (h, i) {
       h = String(h).trim();
       if (/타임스탬프|timestamp/i.test(h)) { col.ts = i; hasHead = true; }
-      else if (/이름|성함|name/i.test(h) && col.name < 0 && h.length <= 60) { col.name = i; hasHead = true; }
+      else if (/이름|성함|성명|신청자|name/i.test(h) && col.name < 0 && h.length <= 60) { col.name = i; hasHead = true; }
       else if (/사연|이유|내용/.test(h) && col.text < 0) col.text = i; // 예전 사연 설문의 칸 — 같은 응답을 두 번 넣지 않으려고 읽기만 한다
     });
     if (hasHead && col.name < 0) col.name = col.ts + 1;
@@ -768,7 +768,7 @@ X.admin = (function () {
     wordClear: function () { S.usedWords = []; commit(); paintTool(); },
 
     stOpen: function () { S.storyOpen = !S.storyOpen; commit(); republish(); paintTool(); toast(S.storyOpen ? '신청 접수를 열었습니다 (' + X.STORY_UNTIL_TXT + '까지)' : '신청 접수를 닫았습니다'); },
-    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: applyNames() }); if (!S.joinUrl) toast(stOn() ? 'QR을 띄웠습니다. 구글 설문 주소가 없어 이 QR은 이 PC에서만 신청됩니다 — [선물 추첨]에 설문 주소를 넣어 주세요.' : 'QR을 띄웠습니다. 접수는 닫혀 있습니다.', true); },
+    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: applyNames() }); if (!S.joinUrl) toast(stOn() ? 'QR을 띄웠습니다. 구글 설문 주소가 없어 이 QR은 이 PC에서만 신청됩니다 — [QR선물신청]에 설문 주소를 넣어 주세요.' : 'QR을 띄웠습니다. 접수는 닫혀 있습니다.', true); },
     stFilter: function (t) { S.ui.storyFilter = t.dataset.f; commit(); paintTool(); },
     apDraw: function () { // 결과를 먼저 정해 기록하고, 스크린은 그 결과로 가는 연출만 한다
       if (busy()) return;

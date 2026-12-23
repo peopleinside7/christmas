@@ -8,7 +8,7 @@ X.join = (function () {
   // 이 화면에서 보낸 신청은 같은 브라우저의 관리자에게만 간다. 관리자를 연 적 없는 기기(회중 휴대전화)에서는 보낼 길이 없다
   function reach() { return !!(X.load(X.K.state) || X.load(X.K.screen)); }
   function shellHtml(inner) {
-    return '<div class="join"><div class="in"><div class="hdr"><div class="k">주성령교회 · 2026 성탄절</div><h1>성탄 <em>선물 추첨</em><br>신청하기</h1></div><div class="card">' + inner + '</div><div class="foot">시범 모드 · 이 기기에서 보낸 신청만 관리자 화면에 전달됩니다</div></div></div>';
+    return '<div class="join"><div class="in"><div class="hdr"><div class="k">하늘 영광 땅에 평화 ~ Merry Christmas !!</div><h1>QR <em>선물신청</em></h1></div><div class="card">' + inner + '</div><div class="foot">시범 모드 · 이 기기에서 보낸 신청만 관리자 화면에 전달됩니다</div></div></div>';
   }
   function render() {
     open = isOpen();
@@ -22,12 +22,12 @@ X.join = (function () {
     }
     if (!reach()) { // 사라질 신청을 받지 않는다 — 구글 설문 QR로 안내
       view = 'closed';
-      root.innerHTML = shellHtml('<div class="done"><i>Merry Christmas</i><b>선물 추첨 신청을 준비하고 있습니다</b><p>잠시 후 스크린의 QR을 다시 찍어 주세요.</p><p class="hint">진행자 안내: 관리자 [선물 추첨]에 구글 설문 주소를 넣으면 QR이 설문으로 바로 연결됩니다.</p></div>');
+      root.innerHTML = shellHtml('<div class="done"><i>Merry Christmas</i><b>선물 추첨 신청을 준비하고 있습니다</b><p>잠시 후 스크린의 QR을 다시 찍어 주세요.</p><p class="hint">진행자 안내: 관리자 [QR선물신청]에 구글 설문 주소를 넣으면 QR이 설문으로 바로 연결됩니다.</p></div>');
       return;
     }
     view = 'form';
-    root.innerHTML = shellHtml('<form novalidate><p class="agree">선물을 받고 싶은 분은 <b>이름</b>을 적어 주세요.<br>당첨되면 스크린에 이름이 나옵니다.</p>' +
-      '<div class="fld"><label class="lbl" for="jn">이름</label><input class="inp" id="jn" maxlength="20" autocomplete="name" placeholder="예: 홍길동 (같은 이름이 있으면 부서도 함께)"></div>' +
+    root.innerHTML = shellHtml('<form novalidate><p class="agree">선물을 받고 싶은 분은 아래 신청자 이름란에 <b>본인 이름</b>을 적어 주세요!<br>추첨을 통해 푸짐한 선물을 드립니다~</p>' +
+      '<div class="fld"><label class="lbl" for="jn">신청자 이름</label><input class="inp" id="jn" maxlength="20" autocomplete="name" placeholder="예: 홍길동 (같은 이름이 있으면 부서도 함께)"></div>' +
       '<div class="err" role="alert"></div><button class="btn btn-primary btn-lg" type="submit">신청하기</button></form>');
     X.$('form', root).addEventListener('submit', submit);
   }

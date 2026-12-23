@@ -182,7 +182,7 @@ X.screen = (function () {
   SC.qr = function (dt, d) {
     gbg(dt, d, 0.58);
     sceneEl.innerHTML = '<div class="qr-card"><canvas></canvas></div><div class="qr-u">' + X.esc(dt.url || '') + '</div>' +
-      '<div class="qr-s"><div class="cap">QR 선물 추첨</div><h2>선물 받고 싶은 분은<br>이름을 적어 주세요!</h2><ol><li>휴대전화 카메라로 QR을 비춰 주세요</li><li>이름을 적어 주세요</li><li>[제출]을 누르면 신청 끝!</li></ol><p class="ag">당첨되면 스크린에 이름이 나옵니다</p>' +
+      '<div class="qr-s"><div class="cap mc">하늘 영광 땅에 평화 ~ Merry Christmas !!</div><h2>선물을 받고 싶은 분은<br>이름을 적어 주세요!</h2><ol><li>휴대전화 카메라로 QR을 비춰 주세요</li><li>신청자 이름란에 본인 이름을 적기</li><li>[제출]을 누르면 신청 끝!</li></ol><p class="ag">추첨을 통해 푸짐한 선물을 드립니다~</p>' +
       '<div class="n">지금까지<b>' + (dt.count || 0) + '</b>명 신청</div></div>';
     try { X.qr.draw(X.$('.qr-card canvas', sceneEl), dt.url || '', 640); }
     catch (err) { X.$('.qr-card', sceneEl).innerHTML = '<div class="er">QR을 만들 수 없습니다.<br>' + X.esc(err.message) + '</div>'; }

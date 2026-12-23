@@ -608,7 +608,8 @@ body.r-screen.ui-on{cursor:default}
 
 /* ───────── v0.11.0 — 공개 동의 문항을 빼고 안내 글로 갈음 ───────── */
 .join .agree{background:var(--sage-soft);border:1px solid var(--sage-b);border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.55;color:var(--tx);margin:0 0 14px;font-weight:600}
-.qr-s .ag{font-size:32px;color:var(--s-sub);margin:26px 0 0;font-weight:600}
+.qr-s .ag{font-size:40px;color:var(--s-gold2);margin:26px 0 0;font-weight:800}
+.qr-s .cap.mc{letter-spacing:.03em;font-size:36px;white-space:nowrap}
 .qr-s .ag+.n{margin-top:26px}
 
 /* ───────── v0.10.0 — 「사연 보기」 칸 (사연함 · QR 사연 · 감동사연 공통) ───────── */
