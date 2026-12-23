@@ -26,9 +26,8 @@ X.join = (function () {
       return;
     }
     view = 'form';
-    root.innerHTML = shellHtml('<form novalidate><div class="fld"><label class="lbl" for="jn">이름</label><input class="inp" id="jn" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></div>' +
+    root.innerHTML = shellHtml('<form novalidate><p class="agree">은혜로운 성탄절에 은혜로운 사연을 함께 나누는 것에 동의 부탁드립니다.<br>보내 주신 사연은 예배 중 스크린에 소개될 수 있습니다.</p><div class="fld"><label class="lbl" for="jn">이름</label><input class="inp" id="jn" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></div>' +
       '<div class="fld"><label class="lbl" for="jt">사연 (재미있는 사연 · 감사한 사연 모두 좋아요)</label><textarea class="ta" id="jt" maxlength="200" placeholder="오늘 내가 선물을 받아야 하는 이유를 적어 주세요"></textarea><div class="cnt"><span id="jc">0</span> / 200</div></div>' +
-      '<label class="ck"><input type="checkbox" id="jp"><span>내 사연을 <b>스크린에 공개</b>해도 좋습니다</span></label>' +
       '<label class="ck"><input type="checkbox" id="ji"><span>선정되면 <b>현장 인터뷰</b>에 응하겠습니다</span></label>' +
       '<div class="err" role="alert"></div><button class="btn btn-primary btn-lg" type="submit">보내기</button></form>');
     var ta = X.$('#jt', root);
@@ -42,7 +41,7 @@ X.join = (function () {
     if (text.length < 5) { err.textContent = '사연을 조금만 더 적어 주세요. (5자 이상)'; X.$('#jt', root).focus(); return; }
     if (!isOpen()) { err.textContent = '접수가 마감되었습니다. 진행자에게 말씀해 주세요.'; return; }
     var inbox = X.load(X.K.inbox) || [];
-    inbox.push({ id: X.uid(), name: name, text: text, pub: X.$('#jp', root).checked, interview: X.$('#ji', root).checked, at: Date.now() });
+    inbox.push({ id: X.uid(), name: name, text: text, pub: true, interview: X.$('#ji', root).checked, at: Date.now() });
     X.save(X.K.inbox, inbox);
     view = 'done';
     root.innerHTML = shellHtml('<div class="done"><i>Merry Christmas</i><b>접수되었습니다!</b><p>' + X.esc(name) + ' 님의 사연이 진행자에게 전달되었습니다.<br>스크린을 봐 주세요.</p><button class="btn btn-lg" id="jmore" type="button">하나 더 쓰기</button></div>');
