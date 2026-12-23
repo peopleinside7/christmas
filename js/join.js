@@ -3,7 +3,10 @@
 'use strict';
 X.join = (function () {
   var root, open = null, view = '';
-  function isOpen() { var p = X.load(X.K.screen); return !!(p && p.storyOpen); }
+  // 접수 기간(X.STORY_UNTIL) 안이면 열려 있다 — 진행자가 [접수 닫기]를 눌렀을 때만 닫힌다
+  function isOpen() { if (!X.storyInTime()) return false; var p = X.load(X.K.screen); return p ? p.storyOpen !== false : true; }
+  // 이 화면에서 쓴 사연은 같은 브라우저의 관리자에게만 간다. 관리자를 연 적 없는 기기(회중 휴대전화)에서는 보낼 길이 없다
+  function reach() { return !!(X.load(X.K.state) || X.load(X.K.screen)); }
   function shellHtml(inner) {
     return '<div class="join"><div class="in"><div class="hdr"><div class="k">주성령교회 · 2026 성탄절</div><h1>오늘 내가 꼭 <em>선물</em>을<br>받아야 하는 이유!</h1></div><div class="card">' + inner + '</div><div class="foot">시범 모드 · 이 기기에서 보낸 사연만 관리자 화면에 전달됩니다</div></div></div>';
   }
@@ -12,7 +15,14 @@ X.join = (function () {
     if (view === 'done') return;
     if (!open) {
       view = 'closed';
-      root.innerHTML = shellHtml('<div class="done"><i>Merry Christmas</i><b>지금은 사연 접수 시간이 아닙니다</b><p>진행자의 안내를 기다려 주세요.<br>접수가 열리면 이 화면이 자동으로 바뀝니다.</p></div>');
+      root.innerHTML = shellHtml(X.storyInTime()
+        ? '<div class="done"><i>Merry Christmas</i><b>지금은 사연 접수 시간이 아닙니다</b><p>진행자의 안내를 기다려 주세요.<br>접수가 열리면 이 화면이 자동으로 바뀝니다.</p></div>'
+        : '<div class="done"><i>Merry Christmas</i><b>사연 접수가 끝났습니다</b><p>' + X.STORY_UNTIL_TXT + '까지 받았습니다.<br>보내 주신 분들께 감사드립니다.</p></div>');
+      return;
+    }
+    if (!reach()) { // 잃어버릴 사연을 받지 않는다 — 구글 설문 QR로 안내
+      view = 'closed';
+      root.innerHTML = shellHtml('<div class="done"><i>Merry Christmas</i><b>사연 접수를 준비하고 있습니다</b><p>잠시 후 스크린의 QR을 다시 찍어 주세요.</p><p class="hint">진행자 안내: 관리자 [사연함]에 구글 설문 주소를 넣으면 QR이 설문으로 바로 연결됩니다.</p></div>');
       return;
     }
     view = 'form';

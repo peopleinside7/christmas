@@ -53,7 +53,7 @@ X.admin = (function () {
   function send(scene, data) {
     var prev = X.load(X.K.screen) || {}, pg = curProg();
     if (pg) { if (scene === 'bg') { if (!data.img) data.img = progBg(pg); } else if (!data.bg) data.bg = progBg(pg); } // 프로그램의 배경 사진
-    var p = { seq: (prev.seq || 0) + 1, day: S.day, scene: scene, data: data, at: Date.now(), storyOpen: !!S.storyOpen, prog: pg ? pg.id : '' };
+    var p = { seq: (prev.seq || 0) + 1, day: S.day, scene: scene, data: data, at: Date.now(), storyOpen: stOn(), prog: pg ? pg.id : '' };
     X.save(X.K.screen, p); if (X.bc) X.bc.postMessage(p);
     A.live = p; paintLive(); push(p);
   }
@@ -61,6 +61,11 @@ X.admin = (function () {
     X.api('api/screen', p).then(function (j) {
       if (j && j.status === 403 && !A.warned) { A.warned = true; toast('이 기기에서는 스크린을 조작할 수 없습니다. 관리자는 진행 노트북에서 열어 주세요.', true); }
     });
+  }
+  function stOn() { return !!S.storyOpen && X.storyInTime(); } // 접수는 기간(X.STORY_UNTIL) 동안 열림이 기본 — [접수 닫기]를 눌렀을 때만 닫힌다
+  function stTag() {
+    if (!X.storyInTime()) return '<span class="tag no">접수 기간 끝남 · ' + X.STORY_UNTIL_TXT + '까지</span>';
+    return '<span class="tag ' + (S.storyOpen ? 'ok">접수 열림 · ' + X.STORY_UNTIL_TXT + '까지' : 'no">접수 닫힘') + '</span><button class="btn ' + (S.storyOpen ? '' : 'btn-sage') + '" data-a="stOpen">' + (S.storyOpen ? '접수 닫기' : '접수 열기') + '</button>';
   }
   function republish() { // 장면은 그대로 두고 날짜 · 접수 열림만 다시 알린다
     var p = A.live || { scene: 'bg', data: { variant: 'title' } };
@@ -270,7 +275,7 @@ X.admin = (function () {
       X.api('api/info').then(function (j) { A.info = j && j.status === 200 ? j : null; if (A.info && A.live && A.info.at !== A.live.at) push(A.live); });
     }
     mergeInbox();
-    if (S.sheetAuto && S.sheetUrl && Date.now() - (A.lastFetch || 0) > 20000) sheetFetch(false);
+    if (S.sheetAuto && S.sheetUrl && !A.fetching && Date.now() - (A.lastFetch || 0) >= (A.sheetErr ? SHEET_RETRY : SHEET_MS)) sheetFetch(false);
   }
 
   /* ② 프로그램 화면 — 왼쪽 위 뒤로가기 · 가운데 위 프로그램 메뉴 · 성탄 사진 배경 위의 무대 · 오른쪽 조작판 */
@@ -352,7 +357,7 @@ X.admin = (function () {
     var inApp = !S.joinUrl;
     return '<div class="box"><div class="big-stat"><div><b>' + S.stories.length + '</b><span>접수</span></div><div><b>' + newStories() + '</b><span>새 글</span></div></div>' +
       '<div class="row"><button class="btn btn-primary btn-lg" data-a="stQr">QR 화면 띄우기</button></div>' +
-      (inApp ? '<div class="row" style="margin-top:10px"><span class="tag ' + (S.storyOpen ? 'ok' : 'no') + '">접수 ' + (S.storyOpen ? '열림' : '닫힘') + '</span><button class="btn ' + (S.storyOpen ? '' : 'btn-sage') + '" data-a="stOpen">' + (S.storyOpen ? '접수 닫기' : '접수 열기') + '</button></div>' : '') +
+      (inApp ? '<div class="row" style="margin-top:10px">' + stTag() + '</div>' : '') +
       (S.sheetUrl ? '<div class="row" style="margin-top:10px"><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><span class="hint" id="gStat"></span></div>' : '') +
       '<p class="hint" style="margin-top:10px">QR이 가리키는 곳: ' + e(joinUrl()) + '</p><div class="row" style="margin-top:8px"><button class="btn btn-sm" data-a="go" data-t="story">사연함 · 구글 설문 연결</button></div></div>';
   };
@@ -519,35 +524,42 @@ X.admin = (function () {
     if ((m = u.match(/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/))) return 'https://docs.google.com/spreadsheets/d/' + m[1] + '/gviz/tq?tqx=out:csv' + (g ? '&gid=' + g[1] : '');
     return u;
   }
+  /* 자동 가져오기 간격 — 3초. 한 번 읽는 데 0.5~1.5초가 걸리고, 더 촘촘하면 구글이 요청을 막을 수 있어 이 값이 가장 짧다.
+     읽지 못하면 15초 쉬었다 다시 읽는다. 앞 요청이 끝나기 전에는 새로 보내지 않는다. */
+  var SHEET_MS = 3000, SHEET_RETRY = 15000, SHEET_TIMEOUT = 8000;
   function sheetStat() {
     var el = X.$('#gStat', root); if (!el) return;
-    el.textContent = A.sheetErr ? '읽지 못함: ' + A.sheetErr : A.sheetOk ? '마지막 확인 ' + X.hhmm(A.sheetOk) + ' · 시트 응답 ' + A.sheetRows + '건' : '';
+    el.textContent = A.sheetErr ? '읽지 못함: ' + A.sheetErr : A.sheetOk ? '마지막 확인 ' + X.hms(A.sheetOk) + ' · 시트 응답 ' + A.sheetRows + '건' + (S.sheetAuto ? ' · ' + SHEET_MS / 1000 + '초마다 확인 중' : '') : '';
     el.style.color = A.sheetErr ? 'var(--red)' : '';
   }
   function sheetFetch(manual) {
     if (!S.sheetUrl) { if (manual) toast('응답 시트 주소를 적고 [주소 저장]을 먼저 눌러 주세요.', true); return; }
-    A.lastFetch = Date.now();
-    fetch(sheetCsvUrl(S.sheetUrl), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('응답 ' + r.status); return r.text(); }).then(function (t) {
+    if (A.fetching) return;
+    A.lastFetch = Date.now(); A.fetching = true;
+    var ac = window.AbortController ? new AbortController() : null, to = ac && setTimeout(function () { ac.abort(); }, SHEET_TIMEOUT);
+    fetch(sheetCsvUrl(S.sheetUrl), { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(function (r) { if (!r.ok) throw new Error('응답 ' + r.status); return r.text(); }).then(function (t) {
       if (/^\s*<(!doctype|html)/i.test(t)) throw new Error('시트가 공유되어 있지 않습니다');
       var rows = X.parseTable(t, ','), n = importRows(rows, 'form');
-      A.sheetErr = ''; A.sheetOk = Date.now(); A.sheetRows = Math.max(0, rows.length - 1); sheetStat();
+      clearTimeout(to); A.fetching = false; A.sheetErr = ''; A.sheetOk = Date.now(); A.sheetRows = Math.max(0, rows.length - 1); sheetStat();
       if (n) arrived(n); else if (manual) toast('새 응답이 없습니다');
     }).catch(function (err) {
-      A.sheetErr = /Failed to fetch|NetworkError/i.test(err.message) ? '연결 실패 (인터넷 · 공유 설정 확인)' : err.message; sheetStat();
+      clearTimeout(to); A.fetching = false;
+      A.sheetErr = err.name === 'AbortError' ? '응답이 늦음 (인터넷 확인)' : /Failed to fetch|NetworkError/i.test(err.message) ? '연결 실패 (인터넷 · 공유 설정 확인)' : /429/.test(err.message) ? '구글이 잠시 막음 — 15초 뒤 다시 읽습니다' : err.message; sheetStat();
       if (manual) toast('시트를 읽지 못했습니다. 공유 설정을 확인하거나 「여러 건 붙여넣기」를 써 주세요.', true);
     });
   }
   TOOL.story = function () {
     var f = S.ui.storyFilter, list = S.stories.filter(function (s) { return f === 'hid' ? s.hid : !s.hid && (f === 'all' || (f === 'pick' && s.pick) || (f === 'pub' && s.pub)); });
-    var h = '<div class="box"><div class="row"><span class="tag ' + (S.storyOpen ? 'ok' : 'no') + '">접수 ' + (S.storyOpen ? '열림' : '닫힘') + '</span><button class="btn ' + (S.storyOpen ? '' : 'btn-sage') + '" data-a="stOpen">' + (S.storyOpen ? '접수 닫기' : '접수 열기') + '</button><button class="btn btn-primary" data-a="stQr">QR 화면 띄우기</button><span class="sp"></span>' +
+    var h = (S.joinUrl ? '' : '<div class="notice">아직 <b>구글 설문 주소</b>가 없습니다. 지금 QR은 이 PC 안에서만 접수되고 회중 휴대전화에서는 접수되지 않습니다. 아래 「설문 주소」에 설문 링크를 넣고 [주소 저장]을 누르면 QR이 설문으로 바로 연결됩니다.</div>') +
+      '<div class="box"><div class="row">' + stTag() + '<button class="btn btn-primary" data-a="stQr">QR 화면 띄우기</button><span class="sp"></span>' +
       '<label class="row"><input type="checkbox" data-c="storyShowName"' + (S.ui.storyShowName ? ' checked' : '') + '> 스크린에 이름 표시</label></div>' +
-      '<p class="hint" style="margin-top:8px">QR이 가리키는 곳: ' + e(joinUrl()) + (!S.joinUrl ? '' : ' — 구글 설문은 설문 편집 화면의 「응답받기」로 열고 닫습니다 (위 접수 열기/닫기는 앱 안 참여 화면에만 적용).') + '</p></div>' +
+      '<p class="hint" style="margin-top:8px">QR이 가리키는 곳: ' + e(joinUrl()) + (!S.joinUrl ? '' : ' — QR을 찍으면 설문이 바로 열립니다. 설문을 닫는 날짜는 구글 설문의 [게시] 설정에서 정합니다 (위 접수 열기/닫기는 앱 안 참여 화면에만 적용).') + '</p></div>' +
       '<div class="box"><h3>구글 설문 연결</h3><div class="g2"><div><label class="lbl" for="gForm">설문 주소 (QR이 가리킬 곳)</label><input class="inp" id="gForm" value="' + e(S.joinUrl) + '" placeholder="https://forms.gle/…"></div>' +
       '<div><label class="lbl" for="gSheet">응답 시트 주소 (자동으로 가져올 때만)</label><input class="inp" id="gSheet" value="' + e(S.sheetUrl) + '" placeholder="https://docs.google.com/spreadsheets/d/…"></div></div>' +
-      '<div class="row" style="margin-top:10px"><button class="btn" data-a="gSave">주소 저장</button><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><label class="row"><input type="checkbox" data-c="sheetAuto"' + (S.sheetAuto ? ' checked' : '') + '> 20초마다 자동으로 가져오기</label><span class="sp"></span><span class="hint" id="gStat"></span></div>' +
-      '<p class="hint" style="margin-top:8px">자동 가져오기는 응답 시트를 「링크가 있는 모든 사용자 · 뷰어」로 공유해야 동작합니다. 시트를 공유하고 싶지 않으면 응답 줄을 복사해 아래 「여러 건 붙여넣기」에 넣으면 됩니다 (머리글 줄 · 타임스탬프 칸은 그대로 붙여도 됩니다).</p></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn" data-a="gSave">주소 저장</button><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><label class="row"><input type="checkbox" data-c="sheetAuto"' + (S.sheetAuto ? ' checked' : '') + '> ' + SHEET_MS / 1000 + '초마다 자동으로 가져오기</label><span class="sp"></span><span class="hint" id="gStat"></span></div>' +
+      '<p class="hint" style="margin-top:8px">자동 가져오기는 <b>' + SHEET_MS / 1000 + '초 간격</b>이 가장 짧은 값입니다 (설문을 보낸 뒤 여기 뜨기까지 몇 초). 응답 시트를 「링크가 있는 모든 사용자 · 뷰어」로 공유해야 동작하고, 시트 주소창의 주소를 그대로 넣어야 합니다 — 「웹에 게시」 주소는 구글이 5분쯤마다만 갱신합니다. 이 관리자 창이 화면에 보이는 동안 가져옵니다. 시트를 공유하고 싶지 않으면 응답 줄을 복사해 아래 「여러 건 붙여넣기」에 넣으면 됩니다 (머리글 줄 · 타임스탬프 칸은 그대로 붙여도 됩니다).</p></div>' +
       '<div class="box"><div class="row" style="margin-bottom:10px">' + [['all', '전체'], ['pick', '선정 ★'], ['pub', '공개 동의'], ['hid', '숨김']].map(function (c) { return '<button class="chip' + (f === c[0] ? ' on' : '') + '" data-a="stFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '<span class="sp"></span><span class="hint">전체 ' + S.stories.length + '건</span></div>';
-    if (!list.length) h += '<div class="empty">' + (S.stories.length ? '이 조건에 맞는 사연이 없습니다.' : '아직 접수된 사연이 없습니다. QR 화면을 띄우고 접수를 열어 주세요.') + '</div>';
+    if (!list.length) h += '<div class="empty">' + (S.stories.length ? '이 조건에 맞는 사연이 없습니다.' : '아직 접수된 사연이 없습니다. [QR 화면 띄우기]를 눌러 주세요.') + '</div>';
     list.forEach(function (s) {
       h += '<div class="story' + (s.hid ? ' hid' : '') + '"><div class="h"><b>' + e(s.name) + '</b><time>' + X.hhmm(s.at) + '</time>' + (s.isNew ? '<span class="tag new">새 글</span>' : '') + (s.pick ? '<span class="tag gold">선정 ★</span>' : '') +
         '<span class="tag ' + (s.pub ? 'ok">공개 동의' : 'no">공개 안 함') + '</span><span class="tag ' + (s.interview ? 'ok">인터뷰 동의' : 'no">인터뷰 안 함') + '</span>' + (s.shown ? '<span class="tag">송출함</span>' : '') + (s.src === 'manual' ? '<span class="tag">대신 입력</span>' : s.src === 'form' ? '<span class="tag">구글 설문</span>' : '') + '</div>';
@@ -747,8 +759,8 @@ X.admin = (function () {
     wordHide: function () { send('word', { word: '', hidden: true }); paintTool(); },
     wordClear: function () { S.usedWords = []; commit(); paintTool(); },
 
-    stOpen: function () { S.storyOpen = !S.storyOpen; commit(); republish(); paintTool(); toast(S.storyOpen ? '사연 접수를 열었습니다' : '사연 접수를 닫았습니다'); },
-    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: S.stories.length }); if (!S.storyOpen && !S.joinUrl) toast('QR을 띄웠습니다. 접수는 아직 닫혀 있습니다 — [접수 열기]를 눌러 주세요.', true); },
+    stOpen: function () { S.storyOpen = !S.storyOpen; commit(); republish(); paintTool(); toast(S.storyOpen ? '사연 접수를 열었습니다 (' + X.STORY_UNTIL_TXT + '까지)' : '사연 접수를 닫았습니다'); },
+    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: S.stories.length }); if (!S.joinUrl) toast(stOn() ? 'QR을 띄웠습니다. 구글 설문 주소가 없어 이 QR은 이 PC에서만 접수됩니다 — 사연함에 설문 주소를 넣어 주세요.' : 'QR을 띄웠습니다. 접수는 닫혀 있습니다.', true); },
     stFilter: function (t) { S.ui.storyFilter = t.dataset.f; commit(); paintTool(); },
     stSend: function (t) {
       var s = story(t.dataset.id); if (!s) return;
@@ -778,7 +790,9 @@ X.admin = (function () {
       if (f && !/^https?:\/\//i.test(f)) return toast('설문 주소는 https:// 로 시작해야 합니다.', true);
       if (sh && !/^https?:\/\//i.test(sh)) return toast('시트 주소는 https:// 로 시작해야 합니다.', true);
       try { X.qr.make(f || appUrl('join.html')); } catch (err) { return toast(err.message + ' — 설문의 「보내기 › 링크 › URL 단축」 주소를 써 주세요.', true); }
-      S.joinUrl = f; S.sheetUrl = sh; A.sheetErr = ''; A.sheetOk = 0; commit(); paintTool(); toast('주소를 저장했습니다');
+      if (sh && sh !== S.sheetUrl) S.sheetAuto = true; // 시트 주소를 새로 넣으면 자동 가져오기를 바로 켠다
+      if (!sh) S.sheetAuto = false;
+      S.joinUrl = f; S.sheetUrl = sh; A.sheetErr = ''; A.sheetOk = 0; A.lastFetch = 0; commit(); paintTool(); toast(sh && S.sheetAuto ? '주소를 저장했습니다 · ' + SHEET_MS / 1000 + '초마다 자동으로 가져옵니다' : '주소를 저장했습니다');
       if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: S.stories.length });
     },
     gFetch: function () { sheetFetch(true); },
@@ -892,7 +906,9 @@ X.admin = (function () {
   };
 
   function mount(el) {
-    root = el; S = X.loadState();
+    root = el; S = X.loadState(); commit();
+    var p0 = X.load(X.K.screen); // 예전에 남은 「접수 닫힘」을 지금 상태로 맞춘다 (장면은 그대로 — seq · at 을 바꾸지 않는다)
+    if (p0 && p0.storyOpen !== stOn()) { p0.storyOpen = stOn(); X.save(X.K.screen, p0); }
     start(); // 비밀번호 없음 — 관리자 주소(admin.html)를 아는 사람이 곧 관리자다 (사용자 지시 2026-12-23)
   }
   return { mount: mount };

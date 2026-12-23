@@ -2,7 +2,7 @@
    기획서: docs/성탄레크앱_웹앱기획서_v1.0.html 14장 데이터 모델 */
 'use strict';
 var X = window.X = {};
-X.VERSION = 'v0.8.1';
+X.VERSION = 'v0.9.0';
 X.K = { state: 'jsr.state', screen: 'jsr.screen', inbox: 'jsr.inbox', hb: 'jsr.hb', lock: 'jsr.lock' };
 
 X.$ = function (s, r) { return (r || document).querySelector(s); };
@@ -17,6 +17,11 @@ X.save = function (k, v) { localStorage.setItem(k, JSON.stringify(v)); };
 X.lines = function (t) { return String(t || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); };
 X.pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
 X.hhmm = function (ts) { var d = new Date(ts); return X.pad2(d.getHours()) + ':' + X.pad2(d.getMinutes()); };
+X.hms = function (ts) { return X.hhmm(ts) + ':' + X.pad2(new Date(ts).getSeconds()); };
+/* 사연 접수 기간 — 따로 열지 않아도 이 날 끝(한국 시각)까지 열려 있다 (사용자 지시 2026-12-23) */
+X.STORY_UNTIL = Date.parse('2026-12-26T23:59:59+09:00');
+X.STORY_UNTIL_TXT = '12월 26일';
+X.storyInTime = function () { return Date.now() <= X.STORY_UNTIL; };
 X.mmss = function (sec) { sec = Math.max(0, Math.floor(sec)); return X.pad2(Math.floor(sec / 60)) + ':' + X.pad2(sec % 60); };
 
 /* 표 읽기 — CSV(쉼표) · 시트에서 복사한 글(탭). 따옴표 안의 줄바꿈 · 쉼표를 지킨다 */
@@ -86,7 +91,7 @@ X.sha256 = function (str) {
 /* 기본값 — 명단은 전부 예시. 실명은 코드에 넣지 않는다 (기획서 15장) */
 X.defaults = function () {
   return {
-    v: 1, day: '24', pw: '', joinUrl: '', sheetUrl: '', sheetAuto: false, showNewName: true, storyOpen: false, sample: true, progBg: {}, progLine: {},
+    v: 1, day: '24', pw: '', joinUrl: '', sheetUrl: '', sheetAuto: false, showNewName: true, storyOpen: true, storyAuto: 1, sample: true, progBg: {}, progLine: {},
     lists: {
       orgs: ['1기관', '2기관', '3기관', '4기관', '5기관', '6기관', '7기관', '8기관'],
       depts: ['예시부서 A', '예시부서 B', '예시부서 C', '예시부서 D', '예시부서 E', '예시부서 F', '예시부서 G', '예시부서 H', '예시부서 I', '예시부서 J'],
@@ -115,6 +120,7 @@ X.defaults = function () {
 X.loadState = function () {
   var d = X.defaults(), s = X.load(X.K.state);
   if (!s || s.v !== 1) return d;
+  if (!s.storyAuto) { s.storyOpen = true; s.storyAuto = 1; } // v0.9.0 — 접수는 기간 동안 열림이 기본 (예전 저장값은 한 번만 열림으로 맞춘다)
   // 새 버전에서 생긴 칸은 기본값으로 채운다 (기존 값은 건드리지 않음)
   Object.keys(d).forEach(function (k) { if (s[k] === undefined) s[k] = d[k]; });
   Object.keys(d.lists).forEach(function (k) { if (s.lists[k] === undefined) s.lists[k] = d.lists[k]; });
