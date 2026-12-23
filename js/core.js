@@ -2,7 +2,7 @@
    기획서: docs/성탄레크앱_웹앱기획서_v1.0.html 14장 데이터 모델 */
 'use strict';
 var X = window.X = {};
-X.VERSION = 'v0.8.0';
+X.VERSION = 'v0.8.1';
 X.K = { state: 'jsr.state', screen: 'jsr.screen', inbox: 'jsr.inbox', hb: 'jsr.hb', lock: 'jsr.lock' };
 
 X.$ = function (s, r) { return (r || document).querySelector(s); };
