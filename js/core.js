@@ -2,7 +2,7 @@
    기획서: docs/성탄레크앱_웹앱기획서_v1.0.html 14장 데이터 모델 */
 'use strict';
 var X = window.X = {};
-X.VERSION = 'v0.12.0';
+X.VERSION = 'v0.13.0';
 X.K = { state: 'jsr.state', screen: 'jsr.screen', inbox: 'jsr.inbox', hb: 'jsr.hb', lock: 'jsr.lock' };
 
 X.$ = function (s, r) { return (r || document).querySelector(s); };
@@ -151,10 +151,9 @@ X.PROGS = {
   ],
   '25': [
     { id: 'open', label: '오프닝', t: 0, tool: 'bg', arg: 'title', bg: 'bg25' },
-    { id: 'qr', label: 'QR 사연', t: 150, tool: 'qr', bg: 'x_cream' },
+    { id: 'qr', label: 'QR 사연', t: 150, tool: 'qr', bg: 'x_cream', again: [390, 570] }, // again = 사연을 소개하러 다시 돌아오는 시간 (예전 「감동사연」 자리 — v0.13.0 사용자 지시로 메뉴를 합침)
     { id: 'word', label: '제시어', t: 180, tool: 'word', bg: 'x_teal' },
     { id: 'leader', label: '단장 사다리', t: 330, tool: 'ladder', arg: 'leader', bg: 'x_red' },
-    { id: 'show', label: '감동사연', t: 390, tool: 'show', bg: 'x_lantern' },
     { id: 'gift', label: '신입생 선물', t: 570, tool: 'wheel', arg: 'gift', bg: 'x_cream' },
     { id: 'special', label: '특별선물 사다리', t: 780, tool: 'ladder', arg: 'special', bg: 'x_teal' },
     { id: 'merry', label: '엔딩', t: 840, tool: 'bg', arg: 'merry', bg: 'x_red' },

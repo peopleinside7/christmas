@@ -31,8 +31,8 @@ X.admin = (function () {
   var TOOLH = {
     bg: ['배경', '문구를 적고 띄웁니다. 진행이 꼬이면 언제든 이 화면으로 돌아오면 됩니다.'], wheel: ['룰렛', '결과는 누르는 순간 정해지고 기록됩니다. 스페이스 = 돌리기.'],
     draw: ['행운번호', '실제 배부한 번호 안에서만, 한 번 나온 번호는 다시 나오지 않습니다. 스페이스 = 추첨.'], ladder: ['사다리', '참석한 사람만 체크 → 만들기 → 한 명씩 출발 또는 전체 공개.'],
-    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], qr: ['QR 사연', 'QR을 띄워 사연을 받습니다. 들어온 사연은 「감동사연」에서 송출합니다.'],
-    show: ['감동사연', '사연을 체크하고 [사연 보기]를 누르면 스크린에 뜹니다.'], story: ['사연함', '구글 설문 연결 · 접수된 사연 관리 · 대신 입력.'],
+    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], qr: ['QR 사연', 'QR을 띄워 사연을 받고, 들어온 사연을 체크해 [사연 보기]로 스크린에 띄웁니다.'],
+    story: ['사연함', '구글 설문 연결 · 접수된 사연 관리 · 대신 입력.'],
     quiz: ['퀴즈', '문제 띄우기 → 초읽기 → 정답 공개. 손들기 방식입니다.'], box: ['선물상자', '번호를 누르면 스크린에서 상자가 열립니다.'],
     lists: ['명단 · 설정', '한 줄에 하나씩 적고 [명단 저장]을 누릅니다.'], wins: ['당첨 기록', '모든 추첨 결과가 시각과 함께 남습니다. 선물요정 전달 확인용.']
   };
@@ -124,7 +124,6 @@ X.admin = (function () {
       case 'ladder': return S.ladder && S.ladder.kind === pg.arg ? sendLadder() : card(ladTitle(pg.arg), '누가 선물의 주인공이 될까요?', 'LADDER');
       case 'word': return send('word', { word: '', hidden: true });
       case 'qr': return send('qr', { url: joinUrl(), count: S.stories.length });
-      case 'show': return card('감동사연', '오늘 내가 꼭 선물을 받아야 하는 이유', 'STORY');
       case 'quiz': return card('성탄 퀴즈', '정답을 아시는 분은 손을 번쩍!', 'QUIZ');
       case 'box': return S.box ? send('box', boxData()) : card('선물상자 뽑기', '마음에 드는 번호를 골라 주세요', 'GIFT BOX');
     }
@@ -218,7 +217,7 @@ X.admin = (function () {
   function newStories() { return S.stories.filter(function (s) { return s.isNew; }).length; }
   function cueKey() {
     var sec = elapsed() / 1000, st = S.timer.running || S.timer.acc > 0;
-    return S.day + ':' + (st ? progs().filter(function (p) { return !p.extra && sec >= p.t; }).length : -1);
+    return S.day + ':' + (st ? progs().filter(function (p) { return !p.extra && sec >= p.t; }).length + '.' + progs().filter(function (p) { return p.again && sec >= p.again[0]; }).length + progs().filter(function (p) { return p.again && sec >= p.again[1]; }).length : -1);
   }
   function paintNav() {
     var n = newStories(), el = X.$('#nav', root);
@@ -228,9 +227,10 @@ X.admin = (function () {
     var pills = X.$('#pills', root); if (!pills) return;
     var sec = elapsed() / 1000, st = S.timer.running || S.timer.acc > 0, main = progs().filter(function (p) { return !p.extra; }), cur = curProg();
     pills.innerHTML = progs().map(function (p) {
-      var nx = main[main.indexOf(p) + 1], now = st && !p.extra && sec >= p.t && (!nx || sec < nx.t);
+      var nx = main[main.indexOf(p) + 1], back = main.some(function (q) { return q.again && sec >= q.again[0] && sec < q.again[1]; }); // 다시 돌아오는 프로그램의 시간인가
+      var now = st && !p.extra && (back ? !!p.again && sec >= p.again[0] && sec < p.again[1] : sec >= p.t && (!nx || sec < nx.t));
       return '<button class="pill' + (p === cur ? ' on' : '') + (p.extra ? ' ex' : '') + (now ? ' now' : '') + '" data-a="prog" data-p="' + p.id + '" role="tab" aria-selected="' + (p === cur) + '">' + (p.extra ? '' : '<small>' + X.mmss(p.t) + '</small>') + e(p.label) +
-        ((p.tool === 'qr' || p.tool === 'show') && n ? '<span class="dot">' + n + '</span>' : '') + '</button>';
+        (p.tool === 'qr' && n ? '<span class="dot">' + n + '</span>' : '') + '</button>';
     }).join('');
     X.$('#stgDay', root).textContent = X.DAYS[S.day].badge;
     X.$('#stg', root).style.backgroundImage = 'url(' + imgUrl(progBg(cur)) + ')';
@@ -336,8 +336,8 @@ X.admin = (function () {
     var td = todayDay(), dd = X.DAYS[td], f = A.pgFilter || 'all';
     var h = (S.sample ? '<div class="notice">지금 명단은 <b>예시</b>입니다. [명단 · 설정]에서 실제 기관 · 부서 · 단장 · 신입생 · 선물로 바꿔 주세요.</div>' : '') +
       '<div class="hero"><div class="s">오늘의 레크리에이션 · ' + e(dd.badge) + '</div><h2>' + e(dd.title) + '</h2><div class="row"><button class="btn btn-primary" data-a="enter" data-d="' + td + '">' + td + '일 시작하기</button><button class="btn m-only" data-a="openScreen">스크린 창 열기</button><a class="btn m-only" href="manual.html" target="_blank" rel="noopener">사용 설명서</a></div></div>' +
-      '<div class="cats"><button class="cat c1" data-a="enter" data-d="24"><h3>Eve<small>12.24 성탄 전야</small></h3><span class="go">프로그램 5개</span></button>' +
-      '<button class="cat sage c2" data-a="enter" data-d="25"><h3>Christmas<small>12.25 성탄절</small></h3><span class="go">프로그램 8개</span></button>' +
+      '<div class="cats"><button class="cat c1" data-a="enter" data-d="24"><h3>Eve<small>12.24 성탄 전야</small></h3><span class="go">프로그램 ' + X.PROGS['24'].filter(function (p) { return !p.extra; }).length + '개</span></button>' +
+      '<button class="cat sage c2" data-a="enter" data-d="25"><h3>Christmas<small>12.25 성탄절</small></h3><span class="go">프로그램 ' + X.PROGS['25'].filter(function (p) { return !p.extra; }).length + '개</span></button>' +
       '<button class="cat c3" data-a="go" data-t="story"><h3>Story<small>사연함 ' + S.stories.length + '건</small></h3><span class="go">사연 관리</span></button></div>' +
       '<div class="sec-h"><h3>프로그램</h3>' + [['all', '전체'], ['24', '24일'], ['25', '25일']].map(function (c) { return '<button class="chip' + (f === c[0] ? ' on' : '') + '" data-a="pgFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div><div class="phs">';
     ['24', '25'].forEach(function (day) {
@@ -355,7 +355,7 @@ X.admin = (function () {
       '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-lg" data-a="bgShow">스크린에 띄우기</button><button class="btn" data-a="bgPhotoOnly">사진만</button></div>' +
       '<p class="hint" style="margin-top:10px">아래 「배경 바꾸기」에서 사진을 고르면 바로 바뀝니다.</p></div>';
   };
-  /* 사연 보기 — 사연함 · 25일 「QR 사연」 · 「감동사연」이 똑같이 쓰는 칸 (사용자 지시 2026-12-23)
+  /* 사연 보기 — 사연함 · 25일 「QR 사연」이 똑같이 쓰는 칸 (사용자 지시 2026-12-23. 「감동사연」 메뉴는 v0.13.0 에서 「QR 사연」으로 합침)
      사연을 체크하고 [사연 보기]를 누르면 스크린에 뜬다. 공개 동의 문항은 없다 (v0.11.0 사용자 지시 — 설문 소개 글의
      안내로 갈음한다). 예전 설문에서 뚜렷하게 거절한 사연(s.no)만 표시가 붙고, 띄우기 전에 한 번 묻는다.
      빨간 큰 단추(스페이스로 눌리는 단추): 「QR 사연」에서는 체크 전 QR · 체크 뒤 사연, 나머지는 늘 [사연 보기] */
@@ -391,9 +391,6 @@ X.admin = (function () {
       (!S.joinUrl ? '<div class="row">' + stTag() + '</div>' : '') +
       (S.sheetUrl ? '<div class="row" style="margin-top:10px"><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><span class="hint" id="gStat"></span></div>' : '') +
       '<p class="hint" style="margin-top:10px">QR이 가리키는 곳: ' + e(joinUrl()) + '</p><div class="row" style="margin-top:8px"><button class="btn btn-sm" data-a="go" data-t="story">사연함 · 구글 설문 연결</button></div></div>' + storyBox(false);
-  };
-  TOOL.show = function () {
-    return storyBox(false) + '<div class="row" style="margin-top:4px"><button class="btn btn-sm" data-a="go" data-t="story">사연함 (고치기 · 숨김 · 대신 입력)</button></div>';
   };
 
   /* 룰렛 */
@@ -670,7 +667,7 @@ X.admin = (function () {
         if (pg.tool === 'ladder' && S.ladder && S.ladder.kind === pg.arg) S.ladder = null;
         if (pg.tool === 'word') S.usedWords = [];
         if (pg.tool === 'box') S.box = null;
-        if (pg.tool === 'show') S.stories.forEach(function (x) { x.shown = false; });
+        if (pg.tool === 'qr') { S.stories.forEach(function (x) { x.shown = false; }); A.stSel = null; }
         if (pg.tool === 'bg') delete S.progLine[pkey(pg)];
         if (pg.id === 'gift') S.ui.giftWho = '';
         A.busyUntil = 0; A.editStory = null; commit();
@@ -777,12 +774,12 @@ X.admin = (function () {
     stOpen: function () { S.storyOpen = !S.storyOpen; commit(); republish(); paintTool(); toast(S.storyOpen ? '사연 접수를 열었습니다 (' + X.STORY_UNTIL_TXT + '까지)' : '사연 접수를 닫았습니다'); },
     stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: S.stories.length }); if (!S.joinUrl) toast(stOn() ? 'QR을 띄웠습니다. 구글 설문 주소가 없어 이 QR은 이 PC에서만 접수됩니다 — 사연함에 설문 주소를 넣어 주세요.' : 'QR을 띄웠습니다. 접수는 닫혀 있습니다.', true); },
     stFilter: function (t) { S.ui.storyFilter = t.dataset.f; commit(); paintTool(); },
-    stView: function () { // 체크한 사연을 스크린에 — 배경은 지금 메뉴의 사진, 사연함에서는 25일 「감동사연」의 사진
+    stView: function () { // 체크한 사연을 스크린에 — 배경은 지금 메뉴의 사진, 사연함에서는 25일 「QR 사연」의 사진
       var s = stSel() && story(A.stSel); if (!s) return toast('보여 줄 사연을 먼저 체크해 주세요.', true);
       function go() {
         s.shown = true; s.isNew = false; commit();
         var d = { id: s.id, name: S.ui.storyShowName ? s.name : '', text: s.text };
-        if (!curProg()) d.bg = S.progBg['25:show'] || 'x_lantern';
+        if (!curProg()) d.bg = S.progBg['25:qr'] || 'x_cream';
         send('story', d); paintTool(); paintNav(); paintHead();
       }
       if (s.no) confirmDlg('공개를 거절한 사연입니다', s.name + ' 님은 설문에서 스크린 공개에 동의하지 않는다고 답했습니다. 그래도 띄울까요?', '띄우기', go, true); else go();
