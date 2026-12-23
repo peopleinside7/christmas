@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>주성령교회 하늘 영광 땅에 평화 Christmas · 웹앱 기획서 v1.3</title>
+<title>주성령교회 하늘 영광 땅에 평화 Christmas · 웹앱 기획서 v1.4</title>
 <style>
 :root{
   --brand:#C1121F;--brand-strong:#9B0E19;--brand-soft:#FDECEF;--brand-line:#F3C4CC;
@@ -73,7 +73,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
 <body>
 <div class="shell">
 <nav class="toc">
-  <div class="lg"><b>★</b><span>하늘 영광 땅에 평화<small>Christmas · 웹앱 기획서 v1.3</small></span></div>
+  <div class="lg"><b>★</b><span>하늘 영광 땅에 평화<small>Christmas · 웹앱 기획서 v1.4</small></span></div>
   <div class="sec">개요</div>
   <a href="#s01"><i>01</i>이 문서 읽는 법</a>
   <a href="#s02"><i>02</i>제품 정의 · 목표</a>
@@ -109,7 +109,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
   <div class="eyebrow">주성령교회 · 2026 성탄절 2부 레크리에이션</div>
   <h1>하늘 영광 땅에 평화 Christmas — 웹앱 기획서</h1>
   <p>12월 24일 · 25일 각 15분. 무대 중앙 대형 스크린에 띄워 놓고 룰렛 · 행운번호 추첨 · 사다리타기 · 제시어 · 감동사연 · 퀴즈 · 선물상자를 진행하는 진행용 웹앱의 제품 요구사항 문서입니다.</p>
-  <div class="tags"><span>문서 v1.3 · 2026-12-22</span><span>기준: 행사기획서 V13 (12/19 최종회의 반영)</span><span>상태: 프로토타입 v0.3.0 반영</span><span>앱 관리자: 유향 박사(레크 · 앱 담당)</span></div>
+  <div class="tags"><span>문서 v1.4 · 2026-12-23</span><span>기준: 행사기획서 V13 (12/19 최종회의 반영)</span><span>상태: 프로토타입 v0.4.0 반영</span><span>앱 관리자: 유향 박사(레크 · 앱 담당)</span></div>
 </div>
 
 <div class="part">개요 — 무엇을, 왜, 누구를 위해</div>
@@ -150,7 +150,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
 <section id="s03">
   <h2><span class="n">03</span>큐시트 ↔ 앱 장면 지도</h2>
   <p>행사기획서 V13의 큐시트에 「스크린에 무엇이 떠 있어야 하는가」를 붙인 표입니다. 관리자 화면 왼쪽의 큐시트가 이 표 그대로입니다.</p>
-  <h3><span class="b d24">24일</span> 성탄 전야 — 2% 부족한 동방박사</h3>
+  <h3><span class="b d24">24일</span> 성탄 전야 — 하늘 영광 땅에 평화 Christmas</h3>
   <table>
     <tr><th>시간</th><th>프로그램</th><th>스크린 장면</th><th>관리자 조작</th></tr>
     <tr><td>입장 전</td><td>행운권 1~100번 배부</td><td>S01 타이틀 배경</td><td>실제 배부 번호 범위 · 미배부 번호 입력</td></tr>
@@ -184,7 +184,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
     <tr><th>역할</th><th>누구</th><th>쓰는 기기</th><th>로그인</th><th>할 수 있는 일</th></tr>
     <tr><td><b>스크린</b> (전체에게 보여 주는 화면)</td><td>회중 전체 · 방송팀 송출</td><td>무대 대형 스크린</td><td>없음</td><td>보기만. 누를 수 있는 것이 없다.</td></tr>
     <tr><td><b>참여자</b> (사용자 화면)</td><td>회원 · 신입생</td><td>본인 휴대전화</td><td><b>없음</b> (아이디 · 가입 없음)</td><td>QR로 들어와 사연 1건 쓰기. 이름만 직접 적는다.</td></tr>
-    <tr><td><b>관리자</b> (어드민)</td><td>앱 담당 박사 1명 (+ 예비 1명)</td><td>진행 노트북</td><td><b>관리자 비밀번호 1개</b></td><td>명단 · 선물 편집, 장면 전환, 추첨, 사연 선정 · 송출, 기록 · 백업.</td></tr>
+    <tr><td><b>관리자</b> (어드민)</td><td>앱 담당 박사 1명 (+ 예비 1명)</td><td>진행 노트북</td><td><b>없음</b> — 관리자 주소(<code>admin.html</code>)로 바로 접속</td><td>명단 · 선물 편집, 장면 전환, 추첨, 사연 선정 · 송출, 기록 · 백업.</td></tr>
   </table>
   <table>
     <tr><th>기능</th><th class="c">스크린</th><th class="c">참여자</th><th class="c">관리자</th></tr>
@@ -194,20 +194,20 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
     <tr><td>추첨 · 장면 전환</td><td class="c">—</td><td class="c">—</td><td class="c">●</td></tr>
     <tr><td>명단 · 선물 · 설정</td><td class="c">—</td><td class="c">—</td><td class="c">●</td></tr>
   </table>
-  <div class="note">관리자 비밀번호는 <b>처음 들어갈 때 직접 정합니다</b>(미리 정해진 값 없음). 스크린 · 참여자 화면에는 관리자 화면으로 가는 버튼을 두지 않습니다.</div>
+  <div class="note"><b>비밀번호를 없앴습니다 (사용자 결정 2026-12-23).</b> 관리자와 스크린은 주소가 다르고, 스크린 · 참여자 화면에는 관리자로 가는 버튼이 없습니다. 스크린을 조작하는 요청은 진행 노트북에서 보낸 것만 받습니다(다른 기기에서 관리자 주소를 열어도 스크린은 바뀌지 않음).</div>
 </section>
 
 <div class="part">화면과 기능</div>
 
 <section id="s05">
   <h2><span class="n">05</span>화면 구조 (IA)</h2>
-  <p>주소는 4개뿐입니다. 한 개의 웹앱 안에서 주소 끝(<code>#/…</code>)으로 나뉩니다.</p>
+  <p>주소는 4개이고 <b>화면마다 파일이 따로</b>입니다. 관리자에서 누르면 스크린이 자동으로 따라옵니다.</p>
   <table>
     <tr><th>주소</th><th>화면</th><th>설명</th></tr>
-    <tr><td><code>#/</code></td><td>첫 화면</td><td>스크린 열기 · 참여하기 · 관리자 세 갈래 안내 (리허설 · 설치용).</td></tr>
-    <tr><td><code>#/screen</code></td><td>스크린</td><td>16:9 전체 화면. 관리자가 보낸 장면을 그대로 그린다.</td></tr>
-    <tr><td><code>#/join</code></td><td>참여자</td><td>휴대전화 세로 화면. QR이 가리키는 주소.</td></tr>
-    <tr><td><code>#/admin</code></td><td>관리자</td><td>비밀번호 → 대시보드 → 24일 · 25일 프로그램 화면.</td></tr>
+    <tr><td><code>index.html</code></td><td>첫 화면</td><td>관리자 · 스크린 · 참여하기 세 갈래 안내.</td></tr>
+    <tr><td><code>screen.html</code></td><td>스크린</td><td>16:9 전체 화면. 관리자가 보낸 장면을 그대로 그린다. 다른 브라우저 · 다른 PC에서 열어도 따라온다(18장).</td></tr>
+    <tr><td><code>join.html</code></td><td>참여자</td><td>휴대전화 세로 화면. (실제 접수는 구글 설문)</td></tr>
+    <tr><td><code>admin.html</code></td><td>관리자</td><td>비밀번호 없이 바로 대시보드 → 24일 · 25일 프로그램 화면.</td></tr>
   </table>
   <pre>
 #/admin ─ 로그인(A0)
@@ -233,7 +233,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
     <tr><td>C03</td><td>결과 먼저, 연출 나중</td><td>추첨 결과는 관리자가 누르는 순간 정해져 저장되고, 스크린은 그 결과로 가는 애니메이션만 보여 준다. 스크린이 멈춰도 결과는 남는다.</td></tr>
     <tr><td>C04</td><td>자동 저장 · 백업</td><td>모든 변경은 즉시 저장. 명단 · 기록 전체를 파일 하나(JSON)로 내보내고 다시 불러올 수 있다.</td></tr>
     <tr><td>C05</td><td>16:9 고정 무대</td><td>스크린은 1920×1080 기준으로 그리고 창 크기에 맞춰 통째로 늘이거나 줄인다. 어느 프로젝터에서도 배치가 같다.</td></tr>
-    <tr><td>C06</td><td>버전 표기</td><td>관리자 화면 왼쪽 아래에 <code>v0.3.0</code>. 「안 바뀌었다」 싶으면 이 숫자부터 확인.</td></tr>
+    <tr><td>C06</td><td>버전 표기</td><td>관리자 화면 왼쪽 아래에 <code>v0.4.0</code>. 「안 바뀌었다」 싶으면 이 숫자부터 확인.</td></tr>
     <tr><td>C07</td><td>긴급 배경</td><td>관리자 어느 화면에서든 「배경으로」 한 번이면 스크린이 타이틀 배경으로 돌아간다.</td></tr>
   </table>
 </section>
@@ -242,7 +242,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
   <h2><span class="n">07</span>스크린 장면 12종</h2>
   <table>
     <tr><th>ID</th><th>장면</th><th>날</th><th>화면에 보이는 것</th><th>움직임</th></tr>
-    <tr><td>S01</td><td>타이틀 배경</td><td><span class="b d24">24</span> <span class="b d25">25</span></td><td>단체 이미지 + 「2% 부족한 동방박사」/「화려하게 변신한 동방박사」 + 교회명</td><td>별빛 · 눈 입자</td></tr>
+    <tr><td>S01</td><td>타이틀 배경</td><td><span class="b d24">24</span> <span class="b d25">25</span></td><td>단체 이미지 + 「하늘 영광 땅에 평화 Christmas」/「화려하게 변신한 동방박사」 + 교회명</td><td>별빛 · 눈 입자</td></tr>
     <tr><td>S02</td><td>Coming Soon</td><td><span class="b d24">24</span></td><td>「내일 성탄절을 기대해 주세요!」</td><td>별빛</td></tr>
     <tr><td>S03</td><td>메리 크리스마스</td><td><span class="b d25">25</span></td><td>「Merry Christmas! 사랑하고 축복합니다」</td><td>금빛 입자</td></tr>
     <tr><td>S04</td><td>룰렛</td><td><span class="b d24">24</span> <span class="b d25">25</span></td><td>원판(기관 · 부서 · 신입생 선물 · 자유) + 제목 + 결과 카드</td><td>약 6초 회전 → 당첨 발표 + 꽃가루</td></tr>
@@ -274,7 +274,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
   <p>관리자는 두 겹입니다. <b>대시보드</b>에서 날짜를 고르고, <b>프로그램 화면</b>에서 그날 순서대로 진행합니다.</p>
   <table>
     <tr><th>ID</th><th>화면</th><th>하는 일</th></tr>
-    <tr><td>A0</td><td>관리자 로그인</td><td>처음: 비밀번호 정하기(8자 이상, 두 번 입력). 이후: 비밀번호 입력. 5번 틀리면 1분 잠금.</td></tr>
+    <tr><td>A0</td><td>(없음)</td><td>로그인 화면을 없앴다. <code>admin.html</code> 을 열면 바로 대시보드.</td></tr>
     <tr><td>A1</td><td>대시보드 (첫 화면)</td><td>ui참조 main 시안 구조. 왼쪽 메뉴 6개(홈 · 24일 · 25일 · 사연함 · 당첨 기록 · 명단/설정) / 가운데 인사말 · 큰 배너 · 카드 3장 · 프로그램 카드 / 오른쪽 달력(24 · 25일을 누르면 바로 들어감) · 지금 스크린 미리보기 · 최근 당첨.</td></tr>
     <tr><td>A2</td><td>프로그램 화면</td><td>성탄 사진 배경 전체 화면. <b>왼쪽 위 뒤로가기</b>(대시보드 첫 화면으로) · <b>가운데 위 프로그램 메뉴</b>(큐시트 순서, 시작 시각 표기, 지금 순서에 금색 점) · 가운데 무대(스크린과 같은 화면) · 오른쪽 조작판 · 오른쪽 위 진행 시계 / 스크린 창 열기 / 조작판 숨기기.</td></tr>
     <tr><td>A3</td><td>사연함</td><td>구글 설문 연결 · 접수함(새 글 · 선정 ★ · 숨김 · 고치기) · 대신 입력 · 여러 건 붙여넣기.</td></tr>
@@ -302,7 +302,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
   <ul>
     <li>모든 프로그램의 조작판 아래 「배경 바꾸기」에서 사진 10장 중 하나로 바꿀 수 있고, 프로그램별로 기억됩니다.</li>
     <li>단축키: 스페이스 = 지금 누를 것(돌리기 · 추첨 · 전체 공개) / ← → = 앞뒤 프로그램 / H = 조작판 숨기기.</li>
-    <li>송출은 두 가지 중 고릅니다. ① 스크린 창(<code>#/screen</code>)을 둘째 화면에 띄우기 — 회중에게 조작판이 보이지 않음. ② 프로그램 화면을 그대로 띄우고 조작판을 숨기기(H) — 창 하나로 진행.</li>
+    <li>송출은 두 가지 중 고릅니다. ① 스크린 창(<code>screen.html</code>)을 둘째 화면에 띄우기 — 회중에게 조작판이 보이지 않음. ② 프로그램 화면을 그대로 띄우고 조작판을 숨기기(H) — 창 하나로 진행.</li>
   </ul>
 </section>
 
@@ -318,7 +318,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
     <tr><td>FR-06</td><td>사연 발표</td><td><b>공개 동의가 켜진 사연만</b> 송출 버튼이 눌린다. 이름 표시 여부 선택. 300자까지 한 화면.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
     <tr><td>FR-07</td><td>신입생 선물 룰렛</td><td>신입생 1명 선택 → 남은 선물 중 1개. 선물 재고 0이면 원판에서 빠진다. 신입생당 1회.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
     <tr><td>FR-08</td><td>신입생 특별선물 사다리</td><td>신입생 명단 기반. 17명 이상이면 사다리 대신 룰렛을 권한다.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
-    <tr><td>FR-09</td><td>관리자</td><td>명단 수정 · 추첨 · 중복 방지 · 방송화면 제어 · 비밀번호.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
+    <tr><td>FR-09</td><td>관리자</td><td>명단 수정 · 추첨 · 중복 방지 · 방송화면 제어.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
     <tr><td>FR-10</td><td>배경화면</td><td>타이틀 3종 + 사진 10장. 한 번 눌러 전환.</td><td><span class="b p0">P0</span></td><td><span class="b done">프로토</span></td></tr>
     <tr><td>FR-11</td><td>큐시트 · 진행 시계</td><td>V13 큐시트 내장. 시작을 누르면 경과 시간과 지금 순서가 표시되고, 15분을 넘으면 빨갛게.</td><td><span class="b p1">P1</span></td><td><span class="b done">프로토</span></td></tr>
     <tr><td>FR-12</td><td>퀴즈</td><td>OX · 4지선다. 초읽기 10초. 손들기 방식(휴대전화 응답 없음).</td><td><span class="b p1">P1</span></td><td><span class="b done">프로토</span></td></tr>
@@ -418,7 +418,7 @@ state = {
   used:   { words[], ticketNos[], giftBy{신입생: 선물} },
   box:    { items[], opened[] },
   timer:  { startedAt, pausedMs },
-  pw:     "비밀번호의 SHA-256 값",   joinUrl: "QR이 가리킬 주소"
+  joinUrl: "QR이 가리킬 주소", sheetUrl: "응답 시트 주소", progBg{…}: 프로그램별 배경
 }
 screen = { seq, day, scene: "bg|wheel|draw|ladder|word|qr|story|quiz|box", data{…}, at, storyOpen }
   </pre>
@@ -430,7 +430,7 @@ screen = { seq, day, scene: "bg|wheel|draw|ladder|word|qr|story|quiz|box", data{
     <tr><th>항목</th><th>원칙</th></tr>
     <tr><td>모으는 정보</td><td>사연 작성자 이름 · 사연 본문 · 동의 2개뿐. 전화번호 · 생년월일은 받지 않는다.</td></tr>
     <tr><td>명단 (단장 · 신입생)</td><td>진행 노트북 브라우저에만 저장. 앱 코드 · 문서 · 공개 배포본에는 실명을 넣지 않는다(예시 값만).</td></tr>
-    <tr><td>관리자 비밀번호</td><td>값 자체가 아니라 SHA-256 값으로 저장. 다만 <b>프로토타입은 서버가 없어 「가림막」 수준</b>입니다 — 브라우저를 다룰 줄 아는 사람은 우회할 수 있으므로 진행 노트북을 남에게 맡기지 않는다.</td></tr>
+    <tr><td>관리자 접근</td><td>비밀번호가 없으므로 <b>관리자 주소를 여는 사람이 곧 관리자</b>입니다. 진행 노트북을 남에게 맡기지 않습니다. 진행용 서버는 기본으로 이 노트북 안에서만 열리고(127.0.0.1), 「스크린 공유」로 켜도 다른 기기는 스크린을 <b>보기만</b> 합니다 — 조작 요청은 이 노트북에서 보낸 것만 받습니다. 명단 · 사연 · 기록은 서버가 아니라 관리자 브라우저에만 있습니다.</td></tr>
     <tr><td>구글 설문 · 응답 시트</td><td>자동 가져오기를 쓰려면 응답 시트를 「링크가 있는 모든 사용자 · 뷰어」로 열어야 한다 — 주소를 아는 사람은 공개에 동의하지 않은 사연도 볼 수 있으므로 <b>시트 주소는 어디에도 올리지 않고</b>, 행사 직후 공유를 「제한됨」으로 되돌린다. 걱정되면 공유하지 않고 붙여넣기로 쓴다. 행사 종료 후 1주 안에 응답을 지운다.</td></tr>
     <tr><td>행사 후</td><td>[명단 · 설정 › 전체 초기화]로 노트북의 명단 · 사연 · 기록을 지운다. 필요한 기록은 먼저 백업.</td></tr>
   </table>
@@ -483,7 +483,7 @@ screen = { seq, day, scene: "bg|wheel|draw|ladder|word|qr|story|quiz|box", data{
 │            │ 주성령교회 성탄 레크리에이션                         │ s  m  t  w  t  f  s  │
 │ ▌홈        │ ┌───────────────────────────────────────────┐ │       1  2  3  4  5  │
 │  24일      │ │ 오늘의 레크리에이션 · 12.24      ╭ 트리 사진 ╮│ │ … (22) 23 ●24 ●25 26 │
-│  25일      │ │ 2% 부족한 동방박사              │         ││ │                     │
+│  25일      │ │ 하늘 영광 땅에 평화 Christmas              │         ││ │                     │
 │  사연함     │ │ [24일 시작하기]                 ╰─────────╯│ │ 지금 스크린           │
 │  당첨 기록   │ └───────────────────────────────────────────┘ │ ┌─────────────────┐ │
 │  명단 · 설정 │ ┌ Eve ──────┐ ┌ Christmas ─┐ ┌ Story ────┐   │ │ (스크린 미리보기)   │ │
@@ -567,9 +567,10 @@ screen = { seq, day, scene: "bg|wheel|draw|ladder|word|qr|story|quiz|box", data{
   <table>
     <tr><th>항목</th><th>결정</th><th>이유</th></tr>
     <tr><td>프레임워크</td><td>없음 (순수 HTML · CSS · JS)</td><td>설치 · 빌드 없이 더블클릭/정적 호스팅으로 실행. 이틀 안에 고칠 수 있어야 한다.</td></tr>
-    <tr><td>장면 연동</td><td>localStorage + storage 이벤트 + BroadcastChannel + 0.5초 확인</td><td>세 겹으로 받아 한 가지가 막혀도 스크린이 따라온다.</td></tr>
+    <tr><td>장면 연동</td><td>① 같은 브라우저: localStorage + storage 이벤트 + BroadcastChannel ② 진행용 서버(<code>server.py</code>): 관리자가 장면을 서버에 올리고 스크린이 0.4초마다 받아 간다</td><td>②가 있어서 스크린을 다른 브라우저 · 다른 PC에서 열어도 따라온다. 서버가 없으면 ①만으로 동작한다. 기기 시계가 달라도 서버 시각에 맞춰 연출한다.</td></tr>
     <tr><td>무작위</td><td><code>crypto.getRandomValues</code></td><td>추첨의 공정성. 결과는 누르는 순간 한 번만 뽑는다.</td></tr>
     <tr><td>QR 생성</td><td>앱 안에서 직접 그림 (외부 서비스 호출 없음)</td><td>행사장 인터넷 상태와 무관하게 QR이 뜬다.</td></tr>
+    <tr><td>진행용 서버</td><td><code>실행.bat</code> → <code>server.py</code> (파이썬 기본 기능만). <code>실행_스크린공유.bat</code> 은 같은 와이파이의 다른 PC도 스크린을 열 수 있게 한다</td><td>설치할 것이 없고, 지금 장면 하나만 기억한다. 폴더의 숨김 파일 · 실행 파일은 내주지 않는다.</td></tr>
     <tr><td>송출 방식</td><td>노트북 「확장」 디스플레이 — 스크린 창을 둘째 화면으로 옮겨 F11</td><td>회중에게 관리자 화면이 보이지 않는다.</td></tr>
   </table>
 </section>
@@ -635,10 +636,11 @@ screen = { seq, day, scene: "bg|wheel|draw|ladder|word|qr|story|quiz|box", data{
     <tr><td>v1.1</td><td>2026-12-22</td><td>디자인 참조 반영 — 16장(성탄 사진 4장 기반 색 · 배경) · 17장(main 시안 구조의 관리자 홈) · 5 · 9장 화면 설명. 프로토타입 v0.1.0과 맞춤.</td></tr>
     <tr><td>v1.2</td><td>2026-12-22</td><td>사연 접수를 구글 설문으로 결정 — 8 · 9 · 10 · 15 · 18 · 19 · 22장. 프로토타입 v0.2.0과 맞춤. 앱 제목을 「하늘 영광 땅에 평화 Christmas」로 정함(v0.2.1).</td></tr>
     <tr><td>v1.3</td><td>2026-12-22</td><td>관리자 화면 전면 개편 — 대시보드(main 시안 구조) + 날짜별 프로그램 화면(뒤로가기 · 상단 프로그램 메뉴 · 성탄 사진 배경). 5 · 9 · 17장. 프로토타입 v0.3.0과 맞춤.</td></tr>
+    <tr><td>v1.4</td><td>2026-12-23</td><td>24일 제목을 「하늘 영광 땅에 평화 Christmas」로, 관리자 비밀번호 삭제, 화면별 주소 분리(admin · screen · join), 진행용 서버로 스크린 자동 반영. 4 · 5 · 9 · 15 · 18장. 프로토타입 v0.4.0과 맞춤.</td></tr>
   </table>
 </section>
 
-<div class="foot">주성령교회 2026 성탄절 2부 레크리에이션 · 하늘 영광 땅에 평화 Christmas 웹앱 기획서 v1.3 · 본 문서는 제작용 기획서이며 행사 내용의 기준은 행사기획서 V13입니다.</div>
+<div class="foot">주성령교회 2026 성탄절 2부 레크리에이션 · 하늘 영광 땅에 평화 Christmas 웹앱 기획서 v1.4 · 본 문서는 제작용 기획서이며 행사 내용의 기준은 행사기획서 V13입니다.</div>
 </main>
 </div>
 </body>

@@ -2,7 +2,7 @@
    기획서: docs/성탄레크앱_웹앱기획서_v1.0.html 14장 데이터 모델 */
 'use strict';
 var X = window.X = {};
-X.VERSION = 'v0.3.0';
+X.VERSION = 'v0.4.0';
 X.K = { state: 'jsr.state', screen: 'jsr.screen', inbox: 'jsr.inbox', hb: 'jsr.hb', lock: 'jsr.lock' };
 
 X.$ = function (s, r) { return (r || document).querySelector(s); };
@@ -82,7 +82,6 @@ X.sha256 = function (str) {
   for (i = 0; i < 8; i++) for (j = 3; j + 1; j--) { var b = (hash[i] >> (j * 8)) & 255; result += (b < 16 ? '0' : '') + b.toString(16); }
   return result;
 };
-X.pwHash = function (pw) { return X.sha256('jsr-xmas-2026:' + pw); };
 
 /* 기본값 — 명단은 전부 예시. 실명은 코드에 넣지 않는다 (기획서 15장) */
 X.defaults = function () {
@@ -125,7 +124,7 @@ X.loadState = function () {
 };
 
 X.DAYS = {
-  '24': { badge: '12.24 성탄 전야', title: '2% 부족한 동방박사', sub: '별을 따라 주성령교회에 도착 · 성탄 선물 대축제', img: 'bg24', game: 'x_teal' },
+  '24': { badge: '12.24 성탄 전야', title: '하늘 영광 땅에 평화 Christmas', sub: '별을 따라 주성령교회에 도착 · 성탄 선물 대축제', img: 'bg24', game: 'x_teal' },
   '25': { badge: '12.25 성탄절', title: '화려하게 변신한 동방박사', sub: '예수님의 탄생을 축하합니다 · 성탄 선물 대축제', img: 'bg25', game: 'x_red' }
 };
 X.IMGS = { bg24: '사막의 동방박사', bg25: '왕실 예복 단체', x_red: '빨간 성탄 트리', x_cream: '크림빛 트리와 눈사람', x_teal: '청록 금빛 장식', x_lantern: '랜턴과 눈사람', earth: '지구와 별', desert: '별빛 사막', hall: '황금빛 예배당', heaven: '빛의 교회' };
@@ -211,6 +210,25 @@ X.ladderPath = function (rungs, start) {
   }
   pts.push([c, 1]);
   return { end: c, pts: pts };
+};
+
+/* 진행용 서버(server.py)와 주고받기 — 서버가 있으면 다른 브라우저 · 다른 PC의 스크린도 관리자를 따라온다.
+   서버가 없으면(그냥 파일만 올린 경우) 조용히 넘어가고 같은 브라우저 안에서만 연동된다.
+   skew = 서버 시계와 이 기기 시계의 차이. 스크린은 X.now() 로 연출 시각을 맞춘다. */
+X.net = { on: null, skew: 0, retryAt: 0 };
+X.now = function () { return Date.now() + X.net.skew; };
+X.api = function (path, body) {
+  if (location.protocol === 'file:' || (X.net.on === false && Date.now() < X.net.retryAt)) return Promise.resolve(null);
+  var t0 = Date.now(), opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Xmas': '1' }, body: JSON.stringify(body) } : { cache: 'no-store' };
+  return fetch(path, opt).then(function (r) {
+    if (r.status === 404 || r.status === 405 || r.status === 501) { X.net.on = false; X.net.retryAt = Date.now() + 30000; return null; }
+    return r.json().then(function (j) {
+      X.net.on = true;
+      if (j && j.now) X.net.skew = Math.round(j.now - (t0 + Date.now()) / 2);
+      if (j) j.status = r.status;
+      return j;
+    });
+  }).catch(function () { X.net.on = false; X.net.retryAt = Date.now() + 5000; return null; });
 };
 
 /* 창 사이 알림 — storage 이벤트가 막힌 환경을 위한 보조 통로 */

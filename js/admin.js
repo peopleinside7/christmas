@@ -54,7 +54,12 @@ X.admin = (function () {
     if (pg) { if (scene === 'bg') { if (!data.img) data.img = progBg(pg); } else if (!data.bg) data.bg = progBg(pg); } // 프로그램의 배경 사진
     var p = { seq: (prev.seq || 0) + 1, day: S.day, scene: scene, data: data, at: Date.now(), storyOpen: !!S.storyOpen, prog: pg ? pg.id : '' };
     X.save(X.K.screen, p); if (X.bc) X.bc.postMessage(p);
-    A.live = p; paintLive();
+    A.live = p; paintLive(); push(p);
+  }
+  function push(p) { // 진행용 서버에도 보낸다 → 다른 브라우저 · 다른 PC의 스크린이 따라온다
+    X.api('api/screen', p).then(function (j) {
+      if (j && j.status === 403 && !A.warned) { A.warned = true; toast('이 기기에서는 스크린을 조작할 수 없습니다. 관리자는 진행 노트북에서 열어 주세요.', true); }
+    });
   }
   function republish() { // 장면은 그대로 두고 날짜 · 접수 열림만 다시 알린다
     var p = A.live || { scene: 'bg', data: { variant: 'title' } };
@@ -83,40 +88,9 @@ X.admin = (function () {
       default: return { coming: 'Coming Soon', merry: '메리 크리스마스', photo: '사진 · ' + (X.IMGS[d.img] || '') }[d.variant] || '타이틀 배경';
     }
   }
-  function joinUrl() { return S.joinUrl || (location.origin + location.pathname + '#/join'); }
+  function appUrl(file) { return new URL(file, location.href.split(/[?#]/)[0]).href; }
+  function joinUrl() { return S.joinUrl || appUrl('join.html'); }
   function elapsed() { var t = S.timer; return t.acc + (t.running ? Date.now() - t.startedAt : 0); }
-
-  /* ── A0 로그인 ── */
-  function login() {
-    document.body.className = 'r-admin';
-    var first = !S.pw;
-    root.innerHTML = '<div class="login"><form class="card" autocomplete="off"><div class="k">주성령교회 · 2026 성탄절</div><h1>하늘 영광 땅에 평화 Christmas</h1><div class="k" style="margin-bottom:8px">관리자</div>' +
-      '<p>' + (first ? '처음 접속입니다. 이 노트북에서 쓸 관리자 비밀번호를 정해 주세요. (8자 이상)' : '관리자 비밀번호를 입력해 주세요.') + '</p>' +
-      '<div class="fld"><label class="lbl" for="pw1">비밀번호</label><input class="inp" id="pw1" type="password" autocomplete="' + (first ? 'new-password' : 'current-password') + '"></div>' +
-      (first ? '<div class="fld"><label class="lbl" for="pw2">비밀번호 다시 입력</label><input class="inp" id="pw2" type="password" autocomplete="new-password"></div>' : '') +
-      '<div class="err" role="alert"></div><button class="btn btn-primary btn-lg" type="submit">' + (first ? '비밀번호 정하고 시작' : '들어가기') + '</button>' +
-      '<p class="hint" style="margin:12px 0 0">서버가 없는 프로토타입이라 비밀번호는 「가림막」 수준입니다. 진행 노트북을 남에게 맡기지 마세요.</p></form></div>';
-    var err = X.$('.err', root);
-    X.$('#pw1', root).focus();
-    X.$('form', root).onsubmit = function (ev) {
-      ev.preventDefault();
-      var p1 = X.$('#pw1', root).value;
-      if (first) {
-        if (p1.length < 8) { err.textContent = '8자 이상으로 정해 주세요.'; return; }
-        if (p1 !== X.$('#pw2', root).value) { err.textContent = '두 칸의 비밀번호가 다릅니다.'; return; }
-        S.pw = X.pwHash(p1); commit();
-      } else {
-        var lock = X.load(X.K.lock) || { n: 0, until: 0 };
-        if (Date.now() < lock.until) { err.textContent = '5번 틀려 잠겼습니다. ' + Math.ceil((lock.until - Date.now()) / 1000) + '초 뒤에 다시 시도해 주세요.'; return; }
-        if (X.pwHash(p1) !== S.pw) {
-          lock.n++; if (lock.n >= 5) { lock.until = Date.now() + 60000; lock.n = 0; }
-          X.save(X.K.lock, lock); err.textContent = '비밀번호가 맞지 않습니다.'; return;
-        }
-        X.save(X.K.lock, { n: 0, until: 0 });
-      }
-      sessionStorage.setItem('jsr.auth', '1'); start();
-    };
-  }
 
   /* ── 화면 틀 — ① 대시보드(첫 화면 · 사연함 · 당첨 기록 · 명단) ② 프로그램 화면(24일 · 25일 › 프로그램) ── */
   var DECO = '<svg class="lights" viewBox="0 0 380 170"><path d="M4 6C70 78 150 30 214 70s110 70 162 92" fill="none" stroke="#4A3A3E" stroke-width="2.2"/>' +
@@ -191,8 +165,8 @@ X.admin = (function () {
     root.innerHTML = '<div class="deco" aria-hidden="true">' + DECO + '</div><div class="adm"><aside class="sb"><div class="logo">' + ic('gift') + '<span><small>하늘 영광 땅에 평화</small>Christmas</span></div><nav id="nav"></nav>' +
       '<div class="promo-wrap"><div class="promo">스크린 창을 열어<br>무대 화면으로 옮겨 주세요<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><div class="ver">' + X.VERSION + ' · 프로토타입</div></div></aside>' +
       '<main class="mn"><div class="hd" id="hd"></div><div id="tool"></div></main>' +
-      '<aside class="rp"><section id="cal"></section><section><h4>지금 스크린 <span id="liveName"></span></h4><div class="pv"><iframe title="스크린 미리보기" src="' + location.pathname + '#/screen"></iframe></div>' +
-      '<div class="live"><i class="d off" id="hbDot"></i><span id="hbTxt">스크린 창 확인 중</span></div></section>' +
+      '<aside class="rp"><section id="cal"></section><section><h4>지금 스크린 <span id="liveName"></span></h4><div class="pv"><iframe title="스크린 미리보기" src="screen.html"></iframe></div>' +
+      '<div class="live"><i class="d off" id="hbDot"></i><span id="hbTxt">스크린 창 확인 중</span></div><p class="hint" id="netTxt" style="margin-top:6px"></p></section>' +
       '<section><h4>최근 당첨 <span id="winN"></span></h4><div class="wins-av" id="winsMini"></div></section><div class="art" aria-hidden="true"></div></aside></div>';
     X.$('#cal', root).innerHTML = calHtml();
     fit(); paint(); tick();
@@ -235,7 +209,7 @@ X.admin = (function () {
     var n = newStories();
     el.innerHTML = '<div class="hi"><small>Merry Christmas!</small><b>주성령교회 성탄 레크리에이션</b></div><span class="sp"></span>' +
       '<button class="ic" data-a="go" data-t="story" title="새 사연">' + ic('bell') + (n ? '<span class="dot">' + n + '</span>' : '') + '</button>' +
-      '<button class="ic" data-a="go" data-t="lists" title="명단 · 설정">' + ic('gear') + '</button><button class="ic" data-a="logout" title="나가기">' + ic('out') + '</button>';
+      '<button class="ic" data-a="go" data-t="lists" title="명단 · 설정">' + ic('gear') + '</button>';
   }
   function paintLive() {
     var el = X.$('#liveName', root); if (el) el.textContent = liveLabel();
@@ -259,8 +233,14 @@ X.admin = (function () {
     }
     var dot = X.$('#hbDot', root);
     if (dot) {
-      var on = Date.now() - (X.load(X.K.hb) || 0) < 4500;
-      dot.className = 'd' + (on ? '' : ' off'); X.$('#hbTxt', root).textContent = on ? '스크린 창 연결됨' : '스크린 창이 열려 있지 않습니다';
+      var n = A.info ? A.info.screens : (Date.now() - (X.load(X.K.hb) || 0) < 4500 ? 1 : 0);
+      dot.className = 'd' + (n ? '' : ' off'); X.$('#hbTxt', root).textContent = n ? '스크린 ' + (n > 1 ? n + '곳 ' : '') + '연결됨 — 누르는 대로 자동 반영' : '열려 있는 스크린 창이 없습니다';
+      var nt = X.$('#netTxt', root);
+      if (nt) nt.textContent = !A.info ? '같은 브라우저의 스크린 창만 연동됩니다 (진행용 서버 없음).' : A.info.shared && A.info.lan.length ? '다른 PC 스크린 주소: http://' + A.info.lan[0] + ':' + A.info.port + '/screen.html' : '';
+    }
+    if (Date.now() - (A.infoAt || 0) > 2000) { // 서버 상태 확인 — 서버가 다시 켜졌으면 지금 장면을 다시 보내 준다
+      A.infoAt = Date.now();
+      X.api('api/info').then(function (j) { A.info = j && j.status === 200 ? j : null; if (A.info && A.live && A.info.at !== A.live.at) push(A.live); });
     }
     mergeInbox();
     if (S.sheetAuto && S.sheetUrl && Date.now() - (A.lastFetch || 0) > 20000) sheetFetch(false);
@@ -275,7 +255,7 @@ X.admin = (function () {
       '<button class="tbtn txt" data-a="closeWin" id="btnCloseWin" hidden>발표 닫기</button><button class="tchip" data-a="tToggle" title="진행 시계 — 눌러서 시작 · 멈춤"><b id="clk">00:00</b><span>/ 15:00</span></button>' +
       '<button class="tbtn" data-a="tReset" title="시계 처음으로" aria-label="시계 처음으로">' + ic('reset') + '</button><button class="tbtn" data-a="openScreen" title="스크린 창 열기" aria-label="스크린 창 열기">' + ic('screen') + '</button>' +
       '<button class="tbtn" data-a="panel" title="조작판 보이기 · 숨기기 (H)" aria-label="조작판 보이기 · 숨기기">' + ic('panel') + '</button></div>' +
-      '<div class="stg-body"><div class="stg-view" id="stgView"><div class="stg-frame" id="stgFrame"><iframe title="무대 화면" src="' + location.pathname + '?stage#/screen"></iframe></div></div><aside class="stg-panel" id="tool"></aside></div></div>';
+      '<div class="stg-body"><div class="stg-view" id="stgView"><div class="stg-frame" id="stgFrame"><iframe title="무대 화면" src="screen.html?stage"></iframe></div></div><aside class="stg-panel" id="tool"></aside></div></div>';
     fit(); paintNav(); paintTool(); tick();
   }
 
@@ -316,7 +296,7 @@ X.admin = (function () {
       '<p class="hint" style="margin-top:10px">아래 「배경 바꾸기」에서 사진을 고르면 바로 바뀝니다.</p></div>';
   };
   TOOL.qr = function () {
-    var inApp = /#\/join$/.test(joinUrl());
+    var inApp = !S.joinUrl;
     return '<div class="box"><div class="big-stat"><div><b>' + S.stories.length + '</b><span>접수</span></div><div><b>' + newStories() + '</b><span>새 글</span></div></div>' +
       '<div class="row"><button class="btn btn-primary btn-lg" data-a="stQr">QR 화면 띄우기</button></div>' +
       (inApp ? '<div class="row" style="margin-top:10px"><span class="tag ' + (S.storyOpen ? 'ok' : 'no') + '">접수 ' + (S.storyOpen ? '열림' : '닫힘') + '</span><button class="btn ' + (S.storyOpen ? '' : 'btn-sage') + '" data-a="stOpen">' + (S.storyOpen ? '접수 닫기' : '접수 열기') + '</button></div>' : '') +
@@ -506,7 +486,7 @@ X.admin = (function () {
     var f = S.ui.storyFilter, list = S.stories.filter(function (s) { return f === 'hid' ? s.hid : !s.hid && (f === 'all' || (f === 'pick' && s.pick) || (f === 'pub' && s.pub)); });
     var h = '<div class="box"><div class="row"><span class="tag ' + (S.storyOpen ? 'ok' : 'no') + '">접수 ' + (S.storyOpen ? '열림' : '닫힘') + '</span><button class="btn ' + (S.storyOpen ? '' : 'btn-sage') + '" data-a="stOpen">' + (S.storyOpen ? '접수 닫기' : '접수 열기') + '</button><button class="btn btn-primary" data-a="stQr">QR 화면 띄우기</button><span class="sp"></span>' +
       '<label class="row"><input type="checkbox" data-c="storyShowName"' + (S.ui.storyShowName ? ' checked' : '') + '> 스크린에 이름 표시</label></div>' +
-      '<p class="hint" style="margin-top:8px">QR이 가리키는 곳: ' + e(joinUrl()) + (/#\/join$/.test(joinUrl()) ? '' : ' — 구글 설문은 설문 편집 화면의 「응답받기」로 열고 닫습니다 (위 접수 열기/닫기는 앱 안 참여 화면에만 적용).') + '</p></div>' +
+      '<p class="hint" style="margin-top:8px">QR이 가리키는 곳: ' + e(joinUrl()) + (!S.joinUrl ? '' : ' — 구글 설문은 설문 편집 화면의 「응답받기」로 열고 닫습니다 (위 접수 열기/닫기는 앱 안 참여 화면에만 적용).') + '</p></div>' +
       '<div class="box"><h3>구글 설문 연결</h3><div class="g2"><div><label class="lbl" for="gForm">설문 주소 (QR이 가리킬 곳)</label><input class="inp" id="gForm" value="' + e(S.joinUrl) + '" placeholder="https://forms.gle/…"></div>' +
       '<div><label class="lbl" for="gSheet">응답 시트 주소 (자동으로 가져올 때만)</label><input class="inp" id="gSheet" value="' + e(S.sheetUrl) + '" placeholder="https://docs.google.com/spreadsheets/d/…"></div></div>' +
       '<div class="row" style="margin-top:10px"><button class="btn" data-a="gSave">주소 저장</button><button class="btn btn-sage" data-a="gFetch">시트에서 지금 가져오기</button><label class="row"><input type="checkbox" data-c="sheetAuto"' + (S.sheetAuto ? ' checked' : '') + '> 20초마다 자동으로 가져오기</label><span class="sp"></span><span class="hint" id="gStat"></span></div>' +
@@ -568,10 +548,9 @@ X.admin = (function () {
       '<div class="g3" style="margin-top:10px"><div><label class="lbl" for="lsFrom">행운권 시작 번호</label><input class="inp" id="lsFrom" type="number" value="' + t.from + '"></div><div><label class="lbl" for="lsTo">끝 번호</label><input class="inp" id="lsTo" type="number" value="' + t.to + '"></div><div><label class="lbl" for="lsEx">미배부 번호 (쉼표로)</label><input class="inp" id="lsEx" value="' + e(t.excluded.join(', ')) + '" placeholder="예: 98, 99, 100"></div></div></div>' +
       '<div class="box"><h3>25일 — 부서단장 · 신입생 · 선물 · 제시어</h3><div class="g2">' + ta('lsLeaders', '부서단장', L.leaders) + ta('lsNew', '신입생', L.newcomers) + ta('lsGifts', '신입생 선물', L.gifts.map(function (g) { return g.name + '*' + g.qty; }), '선물명*수량') + ta('lsWords', '제시어 후보', L.words) + '</div>' +
       '<label class="row" style="margin-top:10px"><input type="checkbox" id="lsShowNew"' + (S.showNewName ? ' checked' : '') + '> 신입생 이름을 스크린에 표시</label></div>' +
-      '<div class="box"><h3>참여 주소 (QR이 가리키는 곳)</h3><input class="inp" id="lsJoin" value="' + e(S.joinUrl) + '" placeholder="' + e(location.origin + location.pathname + '#/join') + '"><p class="hint">비워 두면 지금 주소를 씁니다. 공개 주소에 올린 뒤에는 그 주소를 적어 주세요.</p>' +
+      '<div class="box"><h3>참여 주소 (QR이 가리키는 곳)</h3><input class="inp" id="lsJoin" value="' + e(S.joinUrl) + '" placeholder="' + e(appUrl('join.html')) + '"><p class="hint">비워 두면 지금 주소를 씁니다. 공개 주소에 올린 뒤에는 그 주소를 적어 주세요.</p>' +
       '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-lg" data-a="lsSave">명단 저장</button></div></div>' +
-      '<div class="box"><h3>백업 · 초기화</h3><div class="row"><button class="btn" data-a="bkExport">백업 파일 내려받기</button><label class="btn">백업 불러오기<input type="file" accept=".json,application/json" data-c="bkImport" hidden></label><span class="sp"></span><button class="btn btn-danger" data-a="resetAll">전체 초기화</button></div></div>' +
-      '<div class="box"><h3>관리자 비밀번호 바꾸기</h3><div class="g2"><div><label class="lbl" for="npw1">새 비밀번호 (8자 이상)</label><input class="inp" id="npw1" type="password" autocomplete="new-password"></div><div><label class="lbl" for="npw2">다시 입력</label><input class="inp" id="npw2" type="password" autocomplete="new-password"></div></div><div class="row" style="margin-top:10px"><button class="btn" data-a="pwSave">비밀번호 바꾸기</button></div></div>';
+      '<div class="box"><h3>백업 · 초기화</h3><div class="row"><button class="btn" data-a="bkExport">백업 파일 내려받기</button><label class="btn">백업 불러오기<input type="file" accept=".json,application/json" data-c="bkImport" hidden></label><span class="sp"></span><button class="btn btn-danger" data-a="resetAll">전체 초기화</button></div></div>';
   };
 
   /* 당첨 기록 */
@@ -609,8 +588,7 @@ X.admin = (function () {
     },
     bgShow: function () { var pg = curProg(); send('bg', { variant: pg.arg, line: S.progLine[pkey(pg)] || '' }); },
     bgPhotoOnly: function () { var pg = curProg(); send('bg', { variant: 'photo', line: S.progLine[pkey(pg)] || '' }); },
-    logout: function () { sessionStorage.removeItem('jsr.auth'); location.reload(); },
-    openScreen: function () { window.open(location.pathname + '#/screen', 'jsr-screen', 'width=1280,height=720'); },
+    openScreen: function () { window.open('screen.html', 'jsr-screen', 'width=1280,height=720'); },
     closeWin: function () { var d = JSON.parse(JSON.stringify(A.live.data)); delete d.win; send(A.live.scene, d); },
     tToggle: function () {
       if (S.timer.running) { S.timer.acc = elapsed(); S.timer.running = false; } else { S.timer.running = true; S.timer.startedAt = Date.now(); }
@@ -693,7 +671,7 @@ X.admin = (function () {
     wordClear: function () { S.usedWords = []; commit(); paintTool(); },
 
     stOpen: function () { S.storyOpen = !S.storyOpen; commit(); republish(); paintTool(); toast(S.storyOpen ? '사연 접수를 열었습니다' : '사연 접수를 닫았습니다'); },
-    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: S.stories.length }); if (!S.storyOpen && /#\/join$/.test(joinUrl())) toast('QR을 띄웠습니다. 접수는 아직 닫혀 있습니다 — [접수 열기]를 눌러 주세요.', true); },
+    stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: S.stories.length }); if (!S.storyOpen && !S.joinUrl) toast('QR을 띄웠습니다. 접수는 아직 닫혀 있습니다 — [접수 열기]를 눌러 주세요.', true); },
     stFilter: function (t) { S.ui.storyFilter = t.dataset.f; commit(); paintTool(); },
     stSend: function (t) {
       var s = story(t.dataset.id); if (!s) return;
@@ -722,7 +700,7 @@ X.admin = (function () {
       var f = X.$('#gForm', root).value.trim(), sh = X.$('#gSheet', root).value.trim();
       if (f && !/^https?:\/\//i.test(f)) return toast('설문 주소는 https:// 로 시작해야 합니다.', true);
       if (sh && !/^https?:\/\//i.test(sh)) return toast('시트 주소는 https:// 로 시작해야 합니다.', true);
-      try { X.qr.make(f || (location.origin + location.pathname + '#/join')); } catch (err) { return toast(err.message + ' — 설문의 「보내기 › 링크 › URL 단축」 주소를 써 주세요.', true); }
+      try { X.qr.make(f || appUrl('join.html')); } catch (err) { return toast(err.message + ' — 설문의 「보내기 › 링크 › URL 단축」 주소를 써 주세요.', true); }
       S.joinUrl = f; S.sheetUrl = sh; A.sheetErr = ''; A.sheetOk = 0; commit(); paintTool(); toast('주소를 저장했습니다');
       if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: S.stories.length });
     },
@@ -779,15 +757,9 @@ X.admin = (function () {
       a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); toast('백업 파일을 내려받았습니다');
     },
     resetAll: function () {
-      confirmDlg('전체 초기화', '명단 · 사연 · 당첨 기록 · 사다리 · 선물상자가 모두 지워지고 예시 값으로 돌아갑니다. 비밀번호는 그대로입니다.\n되돌릴 수 없으니 먼저 백업 파일을 내려받아 주세요.', '모두 지우기', function () {
-        var pw = S.pw; S = X.defaults(); S.pw = pw; commit(); X.save(X.K.inbox, []); A.live = null; send('bg', { variant: 'title' }); renderDash(); toast('초기화했습니다');
+      confirmDlg('전체 초기화', '명단 · 사연 · 당첨 기록 · 사다리 · 선물상자가 모두 지워지고 예시 값으로 돌아갑니다.\n되돌릴 수 없으니 먼저 백업 파일을 내려받아 주세요.', '모두 지우기', function () {
+        S = X.defaults(); commit(); X.save(X.K.inbox, []); A.live = null; send('bg', { variant: 'title' }); renderDash(); toast('초기화했습니다');
       }, true);
-    },
-    pwSave: function () {
-      var a = X.$('#npw1', root).value, b = X.$('#npw2', root).value;
-      if (a.length < 8) return toast('8자 이상으로 정해 주세요.', true);
-      if (a !== b) return toast('두 칸의 비밀번호가 다릅니다.', true);
-      S.pw = X.pwHash(a); commit(); paintTool(); toast('비밀번호를 바꿨습니다');
     },
     winVoid: function (t) { var w = S.wins.filter(function (x) { return x.id === t.dataset.id; })[0]; if (!w) return; w.void = !w.void; commit(); paintWins(); paintTool(); },
     winCopy: function () {
@@ -826,7 +798,7 @@ X.admin = (function () {
       rd.onload = function () {
         var d; try { d = JSON.parse(rd.result); } catch (err) { d = null; }
         if (!d || d.v !== 1 || !d.lists || !Array.isArray(d.wins)) return toast('이 앱의 백업 파일이 아닙니다.', true);
-        confirmDlg('백업을 불러올까요?', '지금의 명단 · 사연 · 기록이 백업 파일 내용으로 바뀝니다. 비밀번호는 그대로입니다.', '불러오기', function () { var pw = S.pw; X.save(X.K.state, d); S = X.loadState(); S.pw = pw; commit(); paint(); toast('백업을 불러왔습니다'); });
+        confirmDlg('백업을 불러올까요?', '지금의 명단 · 사연 · 기록이 백업 파일 내용으로 바뀝니다.', '불러오기', function () { X.save(X.K.state, d); S = X.loadState(); commit(); paint(); toast('백업을 불러왔습니다'); });
       };
       rd.readAsText(f); t.value = '';
     }
@@ -834,7 +806,7 @@ X.admin = (function () {
 
   function mount(el) {
     root = el; S = X.loadState();
-    if (sessionStorage.getItem('jsr.auth') === '1' && S.pw) start(); else login();
+    start(); // 비밀번호 없음 — 관리자 주소(admin.html)를 아는 사람이 곧 관리자다 (사용자 지시 2026-12-23)
   }
   return { mount: mount };
 })();

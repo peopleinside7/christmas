@@ -13,4 +13,6 @@ _*.csv
 _patch.py
 .claude/
 node_modules/
+__pycache__/
+*.pyc
 .env*

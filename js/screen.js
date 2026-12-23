@@ -9,7 +9,7 @@ X.screen = (function () {
   function every(fn, ms) { var id = setInterval(fn, ms); jobs.push(function () { clearInterval(id); }); }
   function frame(fn) { // fn(now) 이 false 를 돌려주면 멈춘다
     var id = 0, stop = false;
-    function tick() { if (stop) return; if (fn(Date.now()) === false) return; id = requestAnimationFrame(tick); }
+    function tick() { if (stop) return; if (fn(X.now()) === false) return; id = requestAnimationFrame(tick); }
     id = requestAnimationFrame(tick);
     jobs.push(function () { stop = true; cancelAnimationFrame(id); });
   }
@@ -35,7 +35,7 @@ X.screen = (function () {
       sceneEl.innerHTML = dt.line ? '<div class="bgl"><span>' + e(dt.line) + '</span></div>' : '';
     } else {
       setBg(dt.img || d.img, 0);
-      sceneEl.innerHTML = '<div class="bgt"><div class="k">주성령교회 · 2026 성탄절 2부</div><h1>' + (cur.day === '24' ? '<em>2%</em> 부족한 동방박사' : '<em>화려하게 변신한</em> 동방박사') + '</h1><p>' + e(dt.line || d.sub) + '</p></div>';
+      sceneEl.innerHTML = '<div class="bgt"><div class="k">주성령교회 · 2026 성탄절 2부</div><h1>' + (cur.day === '24' ? '하늘 영광 땅에 평화<br><em class="en">Christmas</em>' : '<em>화려하게 변신한</em> 동방박사') + '</h1><p>' + e(dt.line || d.sub) + '</p></div>';
     }
   };
 
@@ -78,7 +78,7 @@ X.screen = (function () {
     if (dt.result == null) return;
     var seg = 360 / n, target = 360 * 7 + (360 - (dt.result + 0.5 + (dt.off || 0)) * seg);
     function done() { cv.style.transform = 'rotate(' + target + 'deg)'; res.innerHTML = '<div class="rc"><small>' + e(dt.resLabel || '결과') + '</small><b style="font-size:' + fs(String(items[dt.result]).length, [[5, 112], [8, 88], [12, 66], [99, 50]]) + 'px">' + e(items[dt.result]) + '</b></div>'; }
-    if (Date.now() >= dt.spinAt + dt.dur) return done();
+    if (X.now() >= dt.spinAt + dt.dur) return done();
     frame(function (now) {
       var t = (now - dt.spinAt) / dt.dur;
       if (t >= 1) { done(); return false; }
@@ -104,12 +104,12 @@ X.screen = (function () {
       capEl.innerHTML = dt.cur != null ? '<b>' + winners.length + '번째</b> 행운의 주인공 · 손을 들어 주세요!' : '행운권 번호를 확인해 주세요';
       if (fresh) burst(70);
     }
-    if (dt.cur == null || Date.now() >= dt.at + dt.dur) return settle(false);
+    if (dt.cur == null || X.now() >= dt.at + dt.dur) return settle(false);
     board(winners.slice(0, -1), false);
     capEl.innerHTML = '<b>' + winners.length + '번째</b> 행운번호는?';
     var span = (dt.to - dt.from + 1) || 100;
     every(function () {
-      if (Date.now() >= dt.at + dt.dur) { stopAll(); settle(true); return; }
+      if (X.now() >= dt.at + dt.dur) { stopAll(); settle(true); return; }
       numEl.innerHTML = numHtml(dt.from + Math.floor(Math.random() * span));
     }, 55);
   };
@@ -162,7 +162,7 @@ X.screen = (function () {
         el.textContent = label || '·'; el.className = 'lb bot ' + (label ? 'hit' : 'miss');
       });
     }
-    var animating = anim && Date.now() < anim.at + anim.dur ? anim.who : [];
+    var animating = anim && X.now() < anim.at + anim.dur ? anim.who : [];
     var still = shown.filter(function (k) { return animating.indexOf(k) < 0; });
     base(); still.forEach(function (k) { trace(k, 1); }); labels(still);
     if (!animating.length) return;
@@ -203,7 +203,7 @@ X.screen = (function () {
       ch.map(function (c, i) { return '<div class="' + (dt.reveal ? (i === dt.answer ? 'ok' : 'no') : '') + '">' + (ox ? '' : '<b>' + (i + 1) + '</b>') + '<span>' + e(c) + '</span></div>'; }).join('') + '</div></div>';
     var tm = X.$('.tm', sceneEl);
     if (dt.reveal || !dt.endAt) return;
-    function tick() { var left = Math.ceil((dt.endAt - Date.now()) / 1000); if (left > 0) { tm.textContent = left; tm.className = 'tm'; } else { tm.textContent = '시간 종료!'; tm.className = 'tm end'; } }
+    function tick() { var left = Math.ceil((dt.endAt - X.now()) / 1000); if (left > 0) { tm.textContent = left; tm.className = 'tm'; } else { tm.textContent = '시간 종료!'; tm.className = 'tm end'; } }
     tick(); every(tick, 200);
   };
 
@@ -214,7 +214,7 @@ X.screen = (function () {
     var ch = (780 - (rows - 1) * 24) / rows, base = Math.min(ch, (1720 - (cols - 1) * 24) / cols);
     var h = '<div class="bxt">' + e(dt.title || '선물상자를 골라 주세요') + '</div><div class="bxg" style="grid-template-columns:repeat(' + cols + ',1fr);grid-template-rows:repeat(' + rows + ',1fr)">';
     for (var i = 0; i < n; i++) {
-      var op = Object.prototype.hasOwnProperty.call(opened, i), just = dt.last && dt.last.i === i && Date.now() - dt.last.at < 1500;
+      var op = Object.prototype.hasOwnProperty.call(opened, i), just = dt.last && dt.last.i === i && X.now() - dt.last.at < 1500;
       if (!op) h += '<div class="bx"><div class="no" style="font-size:' + Math.round(base * 0.26) + 'px">' + (i + 1) + '</div></div>';
       else {
         var label = opened[i], blank = !label.win;
@@ -262,7 +262,8 @@ X.screen = (function () {
 
   /* ── 받기 · 그리기 ── */
   function apply(p) {
-    if (!p || !p.scene) p = { seq: 0, day: '24', scene: 'bg', data: { variant: 'title' }, at: 0 };
+    if (!p || !p.scene) { if (cur) return; p = { seq: 0, day: '24', scene: 'bg', data: { variant: 'title' }, at: 0 }; }
+    else if (cur && (p.at || 0) < (cur.at || 0)) return; // 더 오래된 장면으로는 돌아가지 않는다 (다른 브라우저에 남은 옛 기록 · 늦게 온 응답)
     var key = JSON.stringify([p.day, p.scene, p.data]);
     if (key === curKey) return;
     curKey = key; cur = p; render();
@@ -277,7 +278,7 @@ X.screen = (function () {
     if (cur.scene !== lastScene) { confP = []; sceneEl.classList.remove('enter'); void sceneEl.offsetWidth; sceneEl.classList.add('enter'); } // 장면이 바뀌면 남은 꽃가루를 치운다
     lastScene = cur.scene;
     if (dt.win) {
-      var wait = dt.win.at - Date.now();
+      var wait = dt.win.at - X.now();
       if (wait <= 0) showWin(dt.win, wait > -1500); else later(function () { showWin(dt.win, true); }, wait);
     }
   }
@@ -297,8 +298,12 @@ X.screen = (function () {
     window.addEventListener('storage', function (ev) { if (ev.key === X.K.screen) apply(X.load(X.K.screen)); });
     if (X.bc) X.bc.onmessage = function (ev) { if (ev.data && ev.data.scene) apply(ev.data); };
     setInterval(function () { apply(X.load(X.K.screen)); }, 500);
+    if (!embedded) { // 진행용 서버가 있으면 서버에서도 받는다 — 관리자와 다른 브라우저 · 다른 PC여도 따라온다
+      var cid = X.uid(), ask = function () { X.api('api/screen?hb=1&c=' + cid).then(function (j) { if (j && j.payload) apply(j.payload); }); };
+      ask(); setInterval(ask, 400);
+    }
     if (!embedded) {
-      var beat = function () { X.save(X.K.hb, Date.now()); }; beat(); setInterval(beat, 1500);
+      var beat = function () { X.save(X.K.hb, X.now()); }; beat(); setInterval(beat, 1500);
       var full = function () { var el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function () {}); };
       document.addEventListener('dblclick', full);
       document.addEventListener('keydown', function (ev) { if (ev.key === 'f' || ev.key === 'F') full(); });
