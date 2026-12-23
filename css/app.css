@@ -579,6 +579,14 @@ body.ui-on .fsbtn{opacity:1;pointer-events:auto}
 body.r-screen.ui-on{cursor:default}
 .fshint{animation:none}
 
+/* ───────── v0.15.0 — 인터넷 저장소 표시 ───────── */
+.boot{min-height:100vh;display:grid;place-items:center;color:var(--tx2);font-size:15px;font-weight:700}
+.cloudTxt{font-weight:700}
+.cloudTxt.ok{color:var(--sage-strong)}
+.cloudTxt.off{color:var(--red)}
+.box.cloud p{margin:6px 0 0}
+.box.cloud .cloudTxt{font-size:15px}
+
 /* ───────── v0.14.0 — 선물 추첨 (이름만 신청) ───────── */
 .ap-it{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:12px;padding:7px 8px 7px 14px;margin-bottom:6px;background:#fff}
 .ap-it b{font-size:15.5px}

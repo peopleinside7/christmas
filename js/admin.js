@@ -38,7 +38,116 @@ X.admin = (function () {
   };
 
   /* ── 공통 ── */
-  function commit() { X.save(X.K.state, S); }
+  function commit() { X.save(X.K.state, S); if (CLOUD.on) cloudTouch(); }
+
+  /* ── 인터넷 저장소 (v0.15.0, 사용자 지시 2026-12-23 · 잠금 없음) ──
+     명단 · 설정(S)을 api/state 에 두고 모든 PC가 같이 쓴다. 열 때 저장소 것을 먼저 받아 오고, 고칠 때마다 올리고,
+     다른 PC가 고치면 5초 안에 받아 와 다시 그린다. 날짜(day) · 진행 시계 · 화면 배치(LOCAL_UI)는 PC마다 따로 둔다 —
+     집에서 25일을 눌러도 방송실 화면이 바뀌지 않게. 같은 것을 두 PC가 동시에 고치면 먼저 올린 쪽이 남고 늦은 쪽은 그 내용을 받는다.
+     저장소가 없거나 닿지 않으면 이 PC에만 저장하고 15초마다 다시 붙어 본다. 스크린 장면(jsr.screen)은 올리지 않는다. */
+  var CLOUD = { on: false, rev: 0, last: '', dirty: false, busy: false, polled: 0, okAt: 0, tried: 0, err: '', off: 0, id: X.uid() };
+  var CLOUD_POLL = 5000, CLOUD_KEY = 'jsr.cloudRev', CLOUD_PREV = 'jsr.state.prev', LOCAL_UI = ['panelOff', 'storyFilter', 'wheelKind', 'ladderKind'];
+  function shared(st) { // 모든 PC가 같이 쓰는 부분
+    var o = {}; Object.keys(st).forEach(function (k) { if (k !== 'day' && k !== 'timer' && k !== 'ui' && k !== 'pw') o[k] = st[k]; });
+    o.ui = {}; Object.keys(st.ui || {}).forEach(function (k) { if (LOCAL_UI.indexOf(k) < 0) o.ui[k] = st.ui[k]; });
+    return o;
+  }
+  function canon(v) { // 칸 순서와 상관없이 같은 내용이면 같은 글이 되게
+    if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
+    return JSON.stringify(v === undefined ? null : v);
+  }
+  function cloudReq(method, body, q) {
+    var ac = window.AbortController ? new AbortController() : null, to = ac && setTimeout(function () { ac.abort(); }, 8000);
+    return fetch('api/state' + (q || ''), { method: method, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json', 'X-Xmas': '1' } : { 'X-Xmas': '1' }, body: body ? JSON.stringify(body) : undefined, signal: ac ? ac.signal : undefined }).then(function (r) {
+      clearTimeout(to);
+      if (r.status === 200 || r.status === 409) return r.json().then(function (j) { if (r.status === 409) j.conflict = true; return j; });
+      var er = new Error(r.status === 503 ? '저장소가 아직 연결되지 않았습니다' : r.status === 404 ? '저장소 통로가 없습니다' : '응답 ' + r.status); er.status = r.status; throw er;
+    }, function (err) { clearTimeout(to); throw new Error(err.name === 'AbortError' ? '응답이 늦음' : '연결 실패'); });
+  }
+  function adopt(doc, keepPrev) { // 저장소 내용을 이 PC에 들인다 (이 PC의 날짜 · 시계 · 화면 배치는 그대로)
+    if (keepPrev && !S.sample) X.save(CLOUD_PREV, { at: Date.now(), state: S });
+    var cs = doc.state, o = {};
+    Object.keys(cs).forEach(function (k) { if (k !== 'ui') o[k] = cs[k]; });
+    o.day = S.day; o.timer = S.timer; o.pw = S.pw || ''; o.ui = {};
+    Object.keys(cs.ui || {}).forEach(function (k) { o.ui[k] = cs.ui[k]; });
+    LOCAL_UI.forEach(function (k) { if (S.ui && S.ui[k] !== undefined) o.ui[k] = S.ui[k]; });
+    X.save(X.K.state, o); S = X.loadState(); X.save(X.K.state, S);
+    CLOUD.rev = doc.rev; CLOUD.last = canon(shared(S)); CLOUD.dirty = false; CLOUD.wait = false; CLOUD.okAt = Date.now(); CLOUD.err = ''; X.save(CLOUD_KEY, doc.rev);
+  }
+  function cloudTouch() { if (canon(shared(S)) === CLOUD.last) return; CLOUD.dirty = true; clearTimeout(CLOUD.t); CLOUD.t = setTimeout(cloudPush, 700); paintCloud(); }
+  function cloudPush() {
+    if (!CLOUD.on || CLOUD.busy || !CLOUD.dirty) return;
+    var sh = shared(S), js = canon(sh);
+    CLOUD.busy = true; CLOUD.dirty = false;
+    cloudReq('PUT', { base: CLOUD.rev, by: CLOUD.id, state: sh }).then(function (j) {
+      if (j.conflict) {
+        if (!j.state) { CLOUD.rev = 0; CLOUD.dirty = true; return; } // 저장소가 그사이 비워졌다 → 다시 올린다
+        adopt(j, true); repaintAll(); toast('다른 PC가 먼저 저장해 그 내용을 받아왔습니다. 방금 고친 것이 빠졌으면 다시 해 주세요.', true); return;
+      }
+      CLOUD.rev = j.rev; CLOUD.last = js; CLOUD.okAt = Date.now(); CLOUD.err = ''; X.save(CLOUD_KEY, j.rev);
+      if (canon(shared(S)) !== js) CLOUD.dirty = true; // 올리는 사이에 또 고쳤다
+    }, function (err) { CLOUD.dirty = true; CLOUD.err = err.message; }).then(function () {
+      CLOUD.busy = false;
+      if (CLOUD.dirty) { clearTimeout(CLOUD.t); CLOUD.t = setTimeout(cloudPush, CLOUD.err ? 4000 : 300); }
+      paintCloud();
+    });
+  }
+  function cloudInit() { // 처음 붙을 때 — 어느 쪽 내용을 쓸지 정한다
+    CLOUD.tried = Date.now();
+    return cloudReq('GET').then(function (doc) {
+      CLOUD.on = true; CLOUD.off = 0; CLOUD.err = ''; CLOUD.okAt = Date.now();
+      var synced = X.load(CLOUD_KEY), mine = canon(shared(S));
+      if (!doc.state) { CLOUD.rev = 0; CLOUD.last = S.sample ? mine : ''; CLOUD.dirty = !S.sample; return; } // 빈 저장소 — 이 PC에 실제 내용이 있으면 올린다
+      var theirs = canon(doc.state);
+      if (theirs === mine) { CLOUD.rev = doc.rev; CLOUD.last = mine; X.save(CLOUD_KEY, doc.rev); return; }
+      if (S.sample || (synced != null && synced !== doc.rev)) return adopt(doc, true); // 이 PC는 예시 값이거나, 맞춘 뒤에 다른 PC가 고쳤다 → 받아 온다
+      if (synced != null) { CLOUD.rev = doc.rev; CLOUD.last = theirs; CLOUD.dirty = true; return; } // 저장소는 그대로인데 이 PC만 고쳤다(올리지 못한 채 닫음) → 올린다
+      return new Promise(function (done) { // 처음 만났는데 양쪽 내용이 다르다 → 묻는다
+        chooseDlg('어느 내용을 쓸까요?', '인터넷 저장소에 다른 PC가 올린 명단 · 설정이 이미 있고, 이 PC에도 따로 입력한 내용이 있습니다. 고르지 않은 쪽 내용은 사라집니다 (이 PC 것은 「명단 · 설정」에서 한 번 되살릴 수 있습니다).',
+          '저장소 내용 받아오기', function () { adopt(doc, true); done(); }, '이 PC 내용을 올리기', function () { CLOUD.rev = doc.rev; CLOUD.last = theirs; CLOUD.dirty = true; done(); });
+      });
+    }).catch(function (err) { CLOUD.on = false; CLOUD.err = err.message; CLOUD.off = err.status || -1; });
+  }
+  function cloudBusyUi() { // 지금 받아 와 다시 그리면 방해가 되는가
+    var ae = document.activeElement, tool = X.$('#tool', root);
+    if (X.$('#modal').innerHTML || Date.now() < A.busyUntil) return true; // 확인 창이 떠 있거나 스크린 연출 중
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== 'checkbox' && root.contains(ae) && Date.now() - (A.typedAt || 0) < 4000) return true; // 방금까지 글을 쓰고 있었다 (커서만 놓여 있는 것은 아님)
+    return !!tool && X.$$('input:not([type=checkbox]):not([type=file]),textarea', tool).some(function (el) { return !el.dataset.le && !el.dataset.c && el.value !== el.defaultValue; }); // 저장하지 않은 글이 남아 있다
+  }
+  function cloudTick() {
+    var now = Date.now();
+    if (!CLOUD.on) { if (now - CLOUD.tried > 15000) cloudInit().then(function () { if (CLOUD.on) { repaintAll(); if (CLOUD.dirty) cloudPush(); } paintCloud(); }); return; }
+    if (CLOUD.busy || CLOUD.dirty || document.hidden || now - CLOUD.polled < CLOUD_POLL) return;
+    CLOUD.polled = now;
+    cloudReq('GET', null, '?rev=1').then(function (j) {
+      CLOUD.okAt = Date.now(); CLOUD.err = '';
+      if (j.rev === CLOUD.rev || CLOUD.busy || CLOUD.dirty) return;
+      return cloudReq('GET').then(function (doc) {
+        if (CLOUD.busy || CLOUD.dirty) return;
+        if (!doc.state) { CLOUD.rev = 0; CLOUD.last = ''; X.save(CLOUD_KEY, 0); if (!S.sample) { CLOUD.dirty = true; cloudPush(); } return; } // 저장소가 비워졌다 → 이 PC 것을 다시 올린다
+        if (doc.rev === CLOUD.rev) return;
+        if (cloudBusyUi()) { CLOUD.wait = true; CLOUD.polled = Date.now() - CLOUD_POLL + 1500; return; } // 글을 쓰는 중 · 연출 중이면 조금 뒤에
+        adopt(doc, false); repaintAll(); toast('다른 PC에서 고친 내용을 받아왔습니다');
+      });
+    }).catch(function (err) { CLOUD.err = err.message; }).then(paintCloud);
+  }
+  function cloudText() {
+    if (!CLOUD.on) return CLOUD.off === 503 ? '인터넷 저장소 미연결 · 이 PC에만 저장' : '이 PC에만 저장 중';
+    if (CLOUD.err) return '저장소 연결 끊김 · 다시 시도 중';
+    if (CLOUD.wait) return '다른 PC가 고친 내용이 있습니다 · 입력을 마치면 받아옵니다';
+    if (CLOUD.dirty || CLOUD.busy) return '인터넷 저장소에 올리는 중…';
+    return '인터넷 저장소와 같음 · ' + X.hms(CLOUD.okAt);
+  }
+  function paintCloud() {
+    X.$$('.cloudTxt', root).forEach(function (el) { el.textContent = cloudText(); el.className = 'cloudTxt' + (CLOUD.on && !CLOUD.err ? ' ok' : ' off'); });
+  }
+  function repaintAll() { if (A.view === 'dash') paint(); else { paintNav(); paintTool(); paintWins(); } paintCloud(); }
+  function chooseDlg(title, body, aLabel, aFn, bLabel, bFn) {
+    var m = X.$('#modal');
+    m.innerHTML = '<div class="dlg" role="dialog" aria-modal="true"><h3>' + e(title) + '</h3><p>' + e(body) + '</p><div class="row"><span class="sp"></span><button class="btn" data-m="b">' + e(bLabel) + '</button><button class="btn btn-primary" data-m="a">' + e(aLabel) + '</button></div></div>';
+    m.onclick = function (ev) { var b = ev.target.closest('[data-m]'); if (!b) return; m.innerHTML = ''; m.onclick = null; (b.dataset.m === 'a' ? aFn : bFn)(); };
+  }
   function toast(msg, err) {
     var t = X.$('#toast'), d = document.createElement('div');
     d.textContent = msg; if (err) d.className = 'err'; t.appendChild(d);
@@ -154,6 +263,7 @@ X.admin = (function () {
       if (ev.origin !== location.origin || !ev.data || ev.data.jsr !== 'screen-ready') return;
       A.win = ev.source; delegateFs();
     });
+    root.addEventListener('input', function () { A.typedAt = Date.now(); }, true);
     root.addEventListener('change', function (ev) { var t = ev.target.closest('[data-c]'); if (t && CH[t.dataset.c]) CH[t.dataset.c](t); });
     root.addEventListener('input', function (ev) { // 바로 고치기 — 0.35초 쉬면 저장하고 스크린에 반영
       var t = ev.target.closest('[data-le]'); if (!t) return;
@@ -195,7 +305,7 @@ X.admin = (function () {
     A.view = 'dash'; if (!A.page) A.page = 'home'; A.tool = A.page; A.editStory = null;
     document.body.className = 'r-admin';
     root.innerHTML = '<div class="deco" aria-hidden="true">' + DECO + '</div><div class="adm"><aside class="sb"><button class="logo" data-a="go" data-t="home" title="홈으로 바로가기" aria-label="홈으로 바로가기">' + ic('gift') + '<span><small>하늘 영광 땅에 평화</small>Christmas</span></button><nav id="nav"></nav>' +
-      '<div class="promo-wrap"><div class="promo">① 스크린 창 열기<br>② 다른 모니터로 옮기기<br>③ F11 (전체 화면)<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><a class="nv man" href="manual.html" target="_blank" rel="noopener">' + ic('book') + '방송팀 사용 설명서</a><div class="ver">' + X.VERSION + ' · 프로토타입</div></div></aside>' +
+      '<div class="promo-wrap"><div class="promo">① 스크린 창 열기<br>② 다른 모니터로 옮기기<br>③ F11 (전체 화면)<button class="btn btn-primary" data-a="openScreen">스크린 창 열기</button></div><a class="nv man" href="manual.html" target="_blank" rel="noopener">' + ic('book') + '방송팀 사용 설명서</a><div class="ver">' + X.VERSION + ' · 프로토타입<br><span class="cloudTxt"></span></div></div></aside>' +
       '<main class="mn"><div class="hd" id="hd"></div><div id="tool"></div></main>' +
       '<aside class="rp"><section id="cal"></section><section><h4>지금 스크린 <span id="liveName"></span></h4><div class="pv"><iframe title="스크린 미리보기" src="screen.html"></iframe></div>' +
       '<div class="live"><i class="d off" id="hbDot"></i><span id="hbTxt">스크린 창 확인 중</span></div><p class="hint" id="netTxt" style="margin-top:6px"></p></section>' +
@@ -277,6 +387,7 @@ X.admin = (function () {
       X.api('api/info').then(function (j) { A.info = j && j.status === 200 ? j : null; if (A.info && A.live && A.info.at !== A.live.at) push(A.live); });
     }
     mergeInbox();
+    cloudTick();
     if (S.sheetAuto && S.sheetUrl && !A.fetching && Date.now() - (A.lastFetch || 0) >= (A.sheetErr ? SHEET_RETRY : SHEET_MS)) sheetFetch(false);
   }
 
@@ -619,7 +730,10 @@ X.admin = (function () {
   TOOL.lists = function () {
     var L = S.lists, t = L.tickets;
     function ta(id, label, arr, hint) { return '<div><label class="lbl" for="' + id + '">' + label + ' (' + arr.length + ')</label><textarea class="ta" id="' + id + '" style="min-height:150px">' + e(arr.join('\n')) + '</textarea>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>'; }
+    var prev = X.load(CLOUD_PREV);
     return (S.sample ? '<div class="notice">지금은 <b>예시 명단</b>입니다. 실제 명단으로 바꾼 뒤 [명단 저장]을 눌러 주세요.</div>' : '') +
+      '<div class="box cloud"><h3>인터넷 저장소</h3><p><span class="cloudTxt"></span></p><p class="hint">여기서 고친 명단 · 선물 · 설정 · 추첨 신청 · 당첨 기록은 인터넷 저장소에 올라가, 이 관리자 주소를 여는 <b>모든 PC</b>에 똑같이 나옵니다(5초 안). 날짜 선택 · 진행 시계 · 스크린 화면은 PC마다 따로입니다. 두 PC에서 같은 때 고치면 먼저 저장한 쪽이 남으니, 행사 중에는 방송실 PC 한 대에서만 눌러 주세요. 행사가 끝나면 아래 [전체 초기화]로 저장소의 내용도 함께 지워집니다.</p>' +
+      (prev && prev.state ? '<div class="row" style="margin-top:8px"><button class="btn btn-sm" data-a="cloudPrev">이 PC의 이전 내용 되살리기 (' + X.hhmm(prev.at) + ' 저장)</button><span class="hint">저장소 내용을 받아오기 전에 이 PC에 있던 내용입니다.</span></div>' : '') + '</div>' +
       '<div class="box"><h3>24일 — 기관 · 부서 · 행운권</h3><div class="g2">' + ta('lsOrgs', '기관', L.orgs) + ta('lsDepts', '부서', L.depts) + '</div>' +
       '<div class="g3" style="margin-top:10px"><div><label class="lbl" for="lsFrom">행운권 시작 번호</label><input class="inp" id="lsFrom" type="number" value="' + t.from + '"></div><div><label class="lbl" for="lsTo">끝 번호</label><input class="inp" id="lsTo" type="number" value="' + t.to + '"></div><div><label class="lbl" for="lsEx">미배부 번호 (쉼표로)</label><input class="inp" id="lsEx" value="' + e(t.excluded.join(', ')) + '" placeholder="예: 98, 99, 100"></div></div></div>' +
       '<div class="box"><h3>25일 — 부서단장 · 초대손님 · 선물 · 제시어</h3><div class="g2">' + ta('lsLeaders', '부서단장', L.leaders) + ta('lsNew', '초대손님', L.newcomers) + ta('lsGifts', '초대손님 선물', L.gifts.map(function (g) { return g.name + '*' + g.qty; }), '선물명*수량') + ta('lsWords', '제시어 후보', L.words) + '</div>' +
@@ -862,8 +976,14 @@ X.admin = (function () {
       a.download = '하늘영광땅에평화_백업_' + d.getFullYear() + X.pad2(d.getMonth() + 1) + X.pad2(d.getDate()) + '_' + X.pad2(d.getHours()) + X.pad2(d.getMinutes()) + '.json';
       a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); toast('백업 파일을 내려받았습니다');
     },
+    cloudPrev: function () {
+      var prev = X.load(CLOUD_PREV); if (!prev || !prev.state) return toast('되살릴 내용이 없습니다.');
+      confirmDlg('이 PC의 이전 내용 되살리기', '지금의 명단 · 설정이 이 PC에 있던 이전 내용으로 바뀌고, 인터넷 저장소에도 그대로 올라가 모든 PC에 반영됩니다.', '되살리기', function () {
+        X.save(X.K.state, prev.state); S = X.loadState(); localStorage.removeItem(CLOUD_PREV); commit(); paint(); toast('이전 내용을 되살렸습니다');
+      });
+    },
     resetAll: function () {
-      confirmDlg('전체 초기화', '명단 · 추첨 신청 · 당첨 기록 · 사다리 · 선물상자가 모두 지워지고 예시 값으로 돌아갑니다.\n되돌릴 수 없으니 먼저 백업 파일을 내려받아 주세요.', '모두 지우기', function () {
+      confirmDlg('전체 초기화', '명단 · 추첨 신청 · 당첨 기록 · 사다리 · 선물상자가 모두 지워지고 예시 값으로 돌아갑니다. 인터넷 저장소의 내용도 함께 지워져 모든 PC에서 사라집니다.\n되돌릴 수 없으니 먼저 백업 파일을 내려받아 주세요.', '모두 지우기', function () {
         S = X.defaults(); commit(); X.save(X.K.inbox, []); A.live = null; send('bg', { variant: 'title' }); renderDash(); toast('초기화했습니다');
       }, true);
     },
@@ -922,10 +1042,14 @@ X.admin = (function () {
   };
 
   function mount(el) {
-    root = el; S = X.loadState(); commit();
-    var p0 = X.load(X.K.screen); // 예전에 남은 「접수 닫힘」을 지금 상태로 맞춘다 (장면은 그대로 — seq · at 을 바꾸지 않는다)
-    if (p0 && p0.storyOpen !== stOn()) { p0.storyOpen = stOn(); X.save(X.K.screen, p0); }
-    start(); // 비밀번호 없음 — 관리자 주소(admin.html)를 아는 사람이 곧 관리자다 (사용자 지시 2026-12-23)
+    root = el; S = X.loadState(); X.save(X.K.state, S);
+    root.innerHTML = '<div class="boot">명단 · 설정을 불러오는 중…</div>';
+    cloudInit().then(function () { // 저장소 것을 먼저 받아 온 뒤에 화면을 연다 — 예시 값이 저장소를 덮어쓰지 않게
+      var p0 = X.load(X.K.screen); // 예전에 남은 「접수 닫힘」을 지금 상태로 맞춘다 (장면은 그대로 — seq · at 을 바꾸지 않는다)
+      if (p0 && p0.storyOpen !== stOn()) { p0.storyOpen = stOn(); X.save(X.K.screen, p0); }
+      start(); // 비밀번호 없음 — 관리자 주소(admin.html)를 아는 사람이 곧 관리자다 (사용자 지시 2026-12-23)
+      paintCloud(); if (CLOUD.dirty) cloudPush();
+    });
   }
   return { mount: mount };
 })();

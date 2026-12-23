@@ -75,7 +75,7 @@ git checkout vX.Y.Z -- index.html css js assets       # ② 그 버전의 앱 �
 # ③ X.VERSION 을 새 PATCH 번호로 → 점검 → CHANGELOG "vX.Y.Z 상태로 되돌림" → 커밋 · 태그 · 푸시
 ```
 
-- **데이터는 git에 없다.** 명단 · 추첨 신청 · 당첨 기록은 진행 노트북의 브라우저(localStorage)에 있다. 되돌리기 전에 [명단 · 설정 › 백업 파일 내려받기]를 안내한다.
+- **데이터는 git에 없다.** 명단 · 추첨 신청 · 당첨 기록은 각 PC의 브라우저(localStorage)와, v0.15.0 부터는 인터넷 저장소(`api/state` → Vercel 에 연결한 Redis)에 있다. 저장소 주소 · 열쇠는 Vercel 환경 변수에만 둔다(코드 · 문서에 적지 않는다). 되돌리기 전에 [명단 · 설정 › 백업 파일 내려받기]를 안내한다.
 - 저장 구조(`X.defaults()` · `X.loadState()`)가 다른 버전으로 되돌릴 때는 백업 호환을 먼저 확인한다.
 
 ### 2.4 커밋 규칙
@@ -125,7 +125,8 @@ git checkout vX.Y.Z -- index.html css js assets       # ② 그 버전의 앱 �
 ├─ README.md            ← 실행 방법 · 구글 설문 연결 순서 (사용자용)
 ├─ 실행.bat             ← 더블클릭으로 켜기 (server.py 시작 + 관리자 화면 열기). 줄바꿈은 CRLF, 글자는 UTF-8(BOM 없음)
 ├─ 실행_스크린공유.bat   ← 같은 와이파이의 다른 PC도 스크린을 열 수 있게 켜기 (server.py --lan)
-├─ server.py            ← 진행용 서버: 파일 내주기 + /api/screen(지금 장면 하나) + /api/info. 파이썬 기본 기능만
+├─ server.py            ← 진행용 서버: 파일 내주기 + /api/screen(지금 장면 하나) + /api/info + /api/state(명단 같이 쓰기 · 기억만 함). 파이썬 기본 기능만
+├─ api/state.js         ← 공개 주소(Vercel)의 인터넷 저장소 통로. 잠금 없음(사용자 지시 2026-12-23) — 다시 잠그지 않는다. 날짜 · 진행 시계 · 화면 배치(LOCAL_UI)는 올리지 않는다
 ├─ index.html           ← 첫 화면 (세 갈래 안내)
 ├─ admin.html · screen.html · join.html  ← 화면마다 주소가 따로다. 내용은 같고 window.X_ROUTE 만 다르다. 스크립트 주소 끝의 ?v= 는 X.VERSION 과 같이 올린다
 ├─ manual.html          ← 방송팀 사용 설명서. 관리자 사이드바 맨 아래 메뉴에서 새 창으로 열린다. 화면 · 단추 이름을 바꾸면 여기도 같이 고친다

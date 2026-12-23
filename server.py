@@ -26,6 +26,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 LOCK = threading.Lock()
 STATE = {'payload': None}   # 지금 장면 (서버를 끄면 사라진다 — 관리자 화면이 다시 보내 준다)
 SEEN = {}                   # 스크린 화면 → 마지막으로 물어본 시각
+CLOUD = {'rev': 0, 'doc': None}   # /api/state — 명단 · 설정 (공개 주소에서는 Vercel 저장소가 이 일을 한다)
+MAX_STATE = 900000
 MAX_BODY = 300000
 OPTS = {'lan': False, 'port': 8765}
 LOOPBACK = ('127.0.0.1', '::1', '::ffff:127.0.0.1')
@@ -104,6 +106,11 @@ class Handler(SimpleHTTPRequestHandler):
             p = STATE['payload'] or {}
             return self.send_json(200, {'now': now_ms(), 'seq': p.get('seq', 0), 'at': p.get('at', 0), 'screens': screens,
                                         'control': self.is_local(), 'shared': OPTS['lan'], 'lan': lan_ips() if OPTS['lan'] else [], 'port': OPTS['port']})
+        if url.path == '/api/state':
+            with LOCK:
+                if 'rev' in parse_qs(url.query):
+                    return self.send_json(200, {'rev': CLOUD['rev']})
+                return self.send_json(200, CLOUD['doc'] or {'rev': 0, 'state': None})
         if url.path.startswith('/api/'):
             return self.send_json(404, {'error': 'not found'})
         if self.blocked(url.path):
@@ -115,7 +122,52 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(404)
         return super().do_HEAD()
 
+    def read_json(self, limit):
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            n = 0
+        if n <= 0 or n > limit:
+            return None
+        try:
+            return json.loads(self.rfile.read(n).decode('utf-8'))
+        except (ValueError, UnicodeDecodeError):
+            return None
+
+    def put_state(self):
+        if not self.is_local() or self.headers.get('X-Xmas') != '1':
+            return self.send_json(403, {'error': 'forbidden'})
+        b = self.read_json(MAX_STATE)
+        st = b.get('state') if isinstance(b, dict) else None
+        if not isinstance(st, dict) or st.get('v') != 1 or not isinstance(st.get('lists'), dict) or not isinstance(st.get('wins'), list) or not isinstance(st.get('stories'), list):
+            return self.send_json(400, {'error': 'bad state'})
+        with LOCK:
+            cur = CLOUD['rev']
+            if cur and b.get('base') != cur:
+                return self.send_json(409, CLOUD['doc'])
+            rev = max(now_ms(), cur + 1)
+            CLOUD['rev'] = rev
+            CLOUD['doc'] = {'rev': rev, 'at': now_ms(), 'by': str(b.get('by') or '')[:40], 'state': st}
+        return self.send_json(200, {'rev': rev})
+
+    def do_PUT(self):
+        if urlsplit(self.path).path != '/api/state':
+            return self.send_json(404, {'error': 'not found'})
+        return self.put_state()
+
+    def do_DELETE(self):
+        if urlsplit(self.path).path != '/api/state':
+            return self.send_json(404, {'error': 'not found'})
+        if not self.is_local() or self.headers.get('X-Xmas') != '1':
+            return self.send_json(403, {'error': 'forbidden'})
+        with LOCK:
+            CLOUD['rev'] = 0
+            CLOUD['doc'] = None
+        return self.send_json(200, {'ok': True})
+
     def do_POST(self):
+        if urlsplit(self.path).path == '/api/state':
+            return self.put_state()
         if urlsplit(self.path).path != '/api/screen':
             return self.send_json(404, {'error': 'not found'})
         if not self.is_local():
