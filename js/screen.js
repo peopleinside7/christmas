@@ -191,12 +191,18 @@ X.screen = (function () {
   /* 선물 추첨 — 신청한 이름이 빠르게 돌다가 점점 느려져 당첨자에서 멈춘다 (결과는 관리자가 이미 정해 보낸 값) */
   SC.pick = function (dt, d) {
     gbg(dt, d, 0.55);
-    var e = X.esc, names = (dt.names || []).slice(), res = String(dt.result || '');
-    sceneEl.innerHTML = '<div class="pk"><div class="cap">LUCKY NAME</div><h2>' + (dt.prize ? e(dt.prize) + '의 주인공은?' : '선물의 주인공은?') + '</h2><div class="slot"><b></b></div><div class="c"></div></div>';
+    var e = X.esc, names = (dt.names || []).slice(), res = String(dt.result || ''), many = (dt.results || []).length > 1 ? dt.results : null, prev = dt.prev || [];
+    sceneEl.innerHTML = '<div class="pk"><div class="cap">LUCKY NAME</div><h2>' + (dt.prize ? e(dt.prize) + '의 주인공은?' : '선물의 주인공은?') + '</h2><div class="slot"><b></b></div><div class="c"></div>' +
+      (prev.length ? '<div class="prev"><span>앞서 당첨</span>' + prev.slice(-14).map(function (n) { return '<i>' + e(n) + '</i>'; }).join('') + '</div>' : '') + '</div>';
     var slot = X.$('.slot', sceneEl), b = X.$('b', slot), c = X.$('.c', sceneEl);
-    function show(t) { t = String(t); b.textContent = t; b.style.fontSize = fs(t.length, [[3, 300], [4, 250], [6, 190], [9, 140], [14, 100], [99, 72]]) + 'px'; }
-    function settle(fresh) { slot.className = 'slot set'; show(res); c.innerHTML = '<b>' + (dt.no || 1) + '번째</b> 선물의 주인공 · 축하합니다!'; if (fresh) burst(70); }
-    c.innerHTML = '신청 <b>' + (dt.total || 0) + '</b>명 가운데 한 분!';
+    function show(t) { t = String(t); b.className = ''; b.textContent = t; b.style.fontSize = fs(t.length, [[3, 280], [4, 240], [6, 180], [9, 136], [14, 98], [99, 70]]) + 'px'; }
+    function showMany() { b.className = 'many'; b.innerHTML = many.map(function (n) { return '<i>' + e(n) + '</i>'; }).join(''); b.style.fontSize = fs(many.length, [[2, 150], [3, 124], [4, 104], [6, 84], [9, 68], [99, 54]]) + 'px'; }
+    function settle(fresh) {
+      slot.className = 'slot set'; if (many) showMany(); else show(res);
+      c.innerHTML = many ? '선물의 주인공 <b>' + many.length + '명</b> · 축하합니다!' : '<b>' + (dt.no || 1) + '번째</b> 선물의 주인공 · 축하합니다!';
+      if (fresh) burst(70);
+    }
+    c.innerHTML = '신청 <b>' + (dt.total || 0) + '</b>명 가운데 ' + (many ? many.length + '분!' : '한 분!');
     if (!res) return show('?');
     if (X.now() >= dt.at + dt.dur) return settle(false);
     if (!names.length) names = [res];

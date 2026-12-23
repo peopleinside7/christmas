@@ -31,7 +31,7 @@ X.admin = (function () {
   var TOOLH = {
     bg: ['배경', '문구를 적고 띄웁니다. 진행이 꼬이면 언제든 이 화면으로 돌아오면 됩니다.'], wheel: ['룰렛', '결과는 누르는 순간 정해지고 기록됩니다. 스페이스 = 돌리기.'],
     draw: ['행운번호', '실제 배부한 번호 안에서만, 한 번 나온 번호는 다시 나오지 않습니다. 스페이스 = 추첨.'], ladder: ['사다리', '참석한 사람만 체크 → 만들기 → 한 명씩 출발 또는 전체 공개.'],
-    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], qr: ['QR선물신청', 'QR을 띄워 이름을 신청받고, [추첨하기]로 선물의 주인공을 뽑습니다.'],
+    word: ['제시어', '단어를 누르면 바로 스크린에 뜹니다. 쓴 단어는 흐리게 표시됩니다.'], qr: ['QR선물신청', 'QR을 띄워 이름을 신청받고, [랜덤 추첨]이나 [체크한 사람 당첨]으로 선물의 주인공을 정합니다.'],
     story: ['QR선물신청', '구글 설문 연결 · 신청자 관리 · 추첨.'],
     quiz: ['퀴즈', '문제 띄우기 → 초읽기 → 정답 공개. 손들기 방식입니다.'], box: ['선물상자', '번호를 누르면 스크린에서 상자가 열립니다.'],
     lists: ['명단 · 설정', '한 줄에 하나씩 적고 [명단 저장]을 누릅니다.'], wins: ['당첨 기록', '모든 추첨 결과가 시각과 함께 남습니다. 선물요정 전달 확인용.']
@@ -286,7 +286,7 @@ X.admin = (function () {
   }
   /* 스크린 창 — 열려 있으면 그 창을 쓰고, 없을 때만 새로 연다 (창을 두 개 만들지 않는다) */
   var SHOWS = { bgShow: 1, bgPhotoOnly: 1, wheelShow: 1, wheelSpin: 1, drawShow: 1, drawGo: 1, drawRedo: 1, ladMake: 1, ladShow: 1, ladGo: 1, ladAll: 1,
-    wordShow: 1, wordCustom: 1, wordRandom: 1, wordHide: 1, stQr: 1, apDraw: 1, qzShow: 1, qzNext: 1, qzTimer: 1, qzReveal: 1, boxNew: 1, boxShow: 1, boxOpen: 1 };
+    wordShow: 1, wordCustom: 1, wordRandom: 1, wordHide: 1, stQr: 1, apDraw: 1, apPickSel: 1, qzShow: 1, qzNext: 1, qzTimer: 1, qzReveal: 1, boxNew: 1, boxShow: 1, boxOpen: 1 };
   function winAlive() { try { return !!A.win && !A.win.closed; } catch (err) { return false; } }
   function screenOpen() { return winAlive() || Date.now() - (X.load(X.K.hb) || 0) < 4500 || !!(A.info && A.info.screens); }
   function delegateFs() { // 지금 누른 것을 근거로 스크린 창이 전체 화면이 될 수 있게 권한을 넘긴다 (브라우저가 지원할 때)
@@ -475,28 +475,36 @@ X.admin = (function () {
   function applyUniq() { var seen = {}, out = []; S.stories.forEach(function (s) { var k = nameKey(s.name); if (s.hid || !k || seen[k]) return; seen[k] = 1; out.push(s.name); }); return out; }
   function applyNames() { return applyUniq().length; }
   function applyPool() { var won = applyWon(); return applyUniq().filter(function (n) { return !won[nameKey(n)]; }); } // 뽑을 수 있는 이름
+  function applyWinList() { return S.wins.filter(function (w) { return w.kind === 'apply' && !w.void; }).map(function (w) { return w.who; }).reverse(); } // 당첨된 순서대로
+  function apSelNames() { // 체크한 이름 가운데 지금 당첨시킬 수 있는 것 (이미 당첨 · 제외된 이름은 뺀다)
+    var won = applyWon(), sel = A.apSel || {};
+    return applyUniq().filter(function (n) { var k = nameKey(n); return sel[k] && !won[k]; });
+  }
+  function applySend(d) { if (!curProg()) d.bg = S.progBg['25:qr'] || 'x_cream'; send('pick', d); paintWins(); paintTool(); paintNav(); paintHead(); }
   function applyBtns() {
     var pool = applyPool().length, qrFirst = A.tool === 'qr' && !S.stories.length;
-    return '<button class="btn btn-lg' + (qrFirst ? ' btn-primary' : '') + '" data-a="stQr">QR코드 보기</button><button class="btn btn-lg' + (qrFirst ? '' : ' btn-primary') + '" data-a="apDraw"' + (pool ? '' : ' disabled') + '>추첨하기</button>';
+    return '<button class="btn btn-lg' + (qrFirst ? ' btn-primary' : '') + '" data-a="stQr">QR코드 보기</button><button class="btn btn-lg' + (qrFirst ? '' : ' btn-primary') + '" data-a="apDraw"' + (pool ? '' : ' disabled') + '>랜덤 추첨</button>';
   }
+  function applySelBtn() { var n = apSelNames().length; return '<button class="btn btn-sage" data-a="apPickSel"' + (n ? '' : ' disabled') + '>체크한 사람 당첨' + (n ? ' (' + n + '명)' : '') + '</button><span class="hint">이름을 체크한 뒤 누릅니다</span>'; }
   function storyBox(manage) {
-    var f = manage ? S.ui.storyFilter : 'all', won = applyWon(), uniq = applyUniq(), pool = applyPool().length, wonN = uniq.filter(function (n) { return won[nameKey(n)]; }).length, seen = {}, dup = {};
+    var f = manage ? S.ui.storyFilter : 'all', won = applyWon(), uniq = applyUniq(), pool = applyPool().length, wonN = uniq.filter(function (n) { return won[nameKey(n)]; }).length, seen = {}, dup = {}, sel = A.apSel || {};
     if (!/^(all|left|won|hid)$/.test(f)) f = 'all';
     S.stories.forEach(function (s) { var k = nameKey(s.name); if (s.hid) return; if (seen[k]) dup[s.id] = 1; seen[k] = 1; });
     var h = '<div class="box sv"><div class="row"><h3>선물 추첨</h3><span class="hint">신청 ' + uniq.length + '명 · 남은 사람 ' + pool + '명 · 당첨 ' + wonN + '명' + (newStories() ? ' · 새 신청 ' + newStories() + '건' : '') + '</span></div>' +
-      '<div class="row sv-btn">' + applyBtns() + '</div>' +
+      '<div class="row sv-btn">' + applyBtns() + '</div><div class="row sv-sel">' + applySelBtn() + '</div>' +
       '<label class="lbl" for="apPrize">선물 이름 (비워도 됩니다 · 적으면 당첨 화면에 같이 나옵니다)</label><input class="inp" id="apPrize" maxlength="24" data-c="apPrize" value="' + e(S.ui.applyPrize || '') + '" placeholder="예: 커피 쿠폰">' +
-      '<p class="hint" style="margin-top:10px">[추첨하기]를 누르면 신청한 이름 가운데 한 명이 스크린에서 뽑힙니다. 한 번 당첨된 이름은 다시 뽑히지 않고, 같은 이름으로 여러 번 신청해도 한 번으로 칩니다. 잘못 뽑혔으면 [당첨 기록]에서 「무효」로 바꾸면 다시 뽑을 수 있습니다.</p>';
+      '<p class="hint" style="margin-top:10px"><b>랜덤 추첨</b>은 누를 때마다 신청한 이름 가운데 한 명을 뽑습니다. 연달아 눌러도 한 번 당첨된 이름은 다시 나오지 않습니다. <b>체크한 사람 당첨</b>은 이름을 직접 체크해 당첨자로 정합니다. 같은 이름으로 여러 번 신청해도 한 번으로 치고, 잘못 정했으면 [당첨 기록]에서 「무효」로 바꾸면 됩니다.</p>';
     if (!manage) { // 프로그램 화면 — 이름만 작게
       if (!uniq.length) return h + '<div class="empty">아직 신청한 사람이 없습니다.<br>[QR코드 보기]로 QR을 띄우면 신청한 이름이 여기에 올라옵니다.</div></div>';
-      return h + '<div class="items ap-chips">' + uniq.slice(0, 120).map(function (n) { return '<span class="' + (won[nameKey(n)] ? 'won' : '') + '">' + e(n) + '</span>'; }).join('') + (uniq.length > 120 ? '<span>외 ' + (uniq.length - 120) + '명</span>' : '') + '</div></div>';
+      return h + '<div class="items ap-chips">' + uniq.slice(0, 200).map(function (n) { var k = nameKey(n), w = won[k]; return '<button type="button" class="apc' + (w ? ' won' : '') + (!w && sel[k] ? ' on' : '') + '" data-a="apCheck" data-n="' + e(n) + '"' + (w ? ' disabled' : '') + '>' + e(n) + '</button>'; }).join('') + (uniq.length > 200 ? '<span>외 ' + (uniq.length - 200) + '명</span>' : '') + '</div></div>';
     }
     h += '<div class="row sv-f">' + [['all', '전체'], ['left', '남은 사람'], ['won', '당첨'], ['hid', '제외']].map(function (c) { return '<button class="chip' + (f === c[0] ? ' on' : '') + '" data-a="stFilter" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
     var list = S.stories.filter(function (s) { var w = won[nameKey(s.name)]; return f === 'hid' ? s.hid : !s.hid && (f === 'won' ? w : f === 'left' ? !w : true); });
     if (!list.length) return h + '<div class="empty">' + (S.stories.length ? '이 조건에 맞는 신청이 없습니다.' : '아직 신청한 사람이 없습니다.<br>[QR코드 보기]로 QR을 띄우면 신청한 이름이 여기에 올라옵니다.') + '</div></div>';
     list.forEach(function (s) {
       var w = won[nameKey(s.name)] && !dup[s.id];
-      h += '<div class="ap-it' + (w ? ' won' : '') + (s.hid ? ' hid' : '') + '"><b>' + e(s.name) + '</b><time>' + X.hhmm(s.at) + '</time>' + (w ? '<span class="tag gold">당첨 ★</span>' : '') + (dup[s.id] ? '<span class="tag">같은 이름 — 한 번으로 침</span>' : '') + (s.isNew ? '<span class="tag new">새 신청</span>' : '') + (s.src === 'manual' ? '<span class="tag">대신 입력</span>' : s.src === 'form' ? '<span class="tag">구글 설문</span>' : '') +
+      var k = nameKey(s.name), can = !s.hid && !dup[s.id] && !won[k];
+      h += '<div class="ap-it' + (w ? ' won' : '') + (s.hid ? ' hid' : '') + (can && sel[k] ? ' on' : '') + '"><input type="checkbox" data-c="apSel" data-n="' + e(s.name) + '"' + (can && sel[k] ? ' checked' : '') + (can ? '' : ' disabled') + ' aria-label="' + e(s.name) + ' 체크"><b>' + e(s.name) + '</b><time>' + X.hhmm(s.at) + '</time>' + (w ? '<span class="tag gold">당첨 ★</span>' : '') + (dup[s.id] ? '<span class="tag">같은 이름 — 한 번으로 침</span>' : '') + (s.isNew ? '<span class="tag new">새 신청</span>' : '') + (s.src === 'manual' ? '<span class="tag">대신 입력</span>' : s.src === 'form' ? '<span class="tag">구글 설문</span>' : '') +
         '<span class="sp"></span><button class="btn btn-sm" data-a="stHide" data-id="' + s.id + '">' + (s.hid ? '되살리기' : '제외') + '</button></div>';
     });
     return h + '</div>';
@@ -884,18 +892,33 @@ X.admin = (function () {
     stOpen: function () { S.storyOpen = !S.storyOpen; commit(); republish(); paintTool(); toast(S.storyOpen ? '신청 접수를 열었습니다 (' + X.STORY_UNTIL_TXT + '까지)' : '신청 접수를 닫았습니다'); },
     stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: applyNames() }); if (!S.joinUrl) toast(stOn() ? 'QR을 띄웠습니다. 구글 설문 주소가 없어 이 QR은 이 PC에서만 신청됩니다 — [QR선물신청]에 설문 주소를 넣어 주세요.' : 'QR을 띄웠습니다. 접수는 닫혀 있습니다.', true); },
     stFilter: function (t) { S.ui.storyFilter = t.dataset.f; commit(); paintTool(); },
-    apDraw: function () { // 결과를 먼저 정해 기록하고, 스크린은 그 결과로 가는 연출만 한다
-      if (busy()) return;
+    apDraw: function () { // 결과를 먼저 정해 기록하고, 스크린은 그 결과로 가는 연출만 한다. 연달아 눌러도 된다 — 앞사람은 이미 기록됐다
       var pool = applyPool(); if (!pool.length) return toast(S.stories.length ? '뽑을 사람이 남아 있지 않습니다.' : '아직 신청한 사람이 없습니다.', true);
       var pz = X.$('#apPrize', root); if (pz) S.ui.applyPrize = pz.value.trim().slice(0, 24);
-      var idx = X.rnd(pool.length), who = pool[idx], total = applyNames(), prize = S.ui.applyPrize || '', now = Date.now(), dur = pool.length > 1 ? 5000 : 1500;
+      var idx = X.rnd(pool.length), who = pool[idx], total = applyNames(), prize = S.ui.applyPrize || '', now = Date.now(), dur = pool.length > 1 ? 3500 : 1200, prev = applyWinList();
       var roll = X.shuffle(pool.filter(function (n, i) { return i !== idx; })).slice(0, 30);
       S.stories.forEach(function (x) { x.isNew = false; });
+      if (A.apSel) delete A.apSel[nameKey(who)];
       addWin('apply', who, prize);
       A.busyUntil = now + dur;
-      var d = { names: roll, result: who, total: total, no: Object.keys(applyWon()).length, prize: prize, at: now, dur: dur, win: { title: '축하합니다!', name: who, sub: prize ? prize + '의 주인공입니다' : '선물의 주인공입니다', at: now + dur + 900 } };
-      if (!curProg()) d.bg = S.progBg['25:qr'] || 'x_cream';
-      send('pick', d); paintWins(); paintTool(); paintNav(); paintHead();
+      applySend({ names: roll, result: who, results: [who], prev: prev, total: total, no: prev.length + 1, prize: prize, at: now, dur: dur, win: { title: '축하합니다!', name: who, sub: prize ? prize + '의 주인공입니다' : '선물의 주인공입니다', at: now + dur + 900 } });
+    },
+    apPickSel: function () { // 체크한 사람을 당첨자로 정한다
+      var names = apSelNames(); if (!names.length) return toast('당첨시킬 이름을 먼저 체크해 주세요.', true);
+      var pz = X.$('#apPrize', root); if (pz) S.ui.applyPrize = pz.value.trim().slice(0, 24);
+      var total = applyNames(), prize = S.ui.applyPrize || '', now = Date.now(), dur = 900, prev = applyWinList(), label = names.join(' · ');
+      S.stories.forEach(function (x) { x.isNew = false; });
+      names.forEach(function (n) { addWin('apply', n, prize); });
+      A.apSel = {}; A.busyUntil = now + dur;
+      var d = { names: names, result: label, results: names, prev: prev, total: total, no: prev.length + names.length, prize: prize, at: now, dur: dur };
+      if (label.length <= 14) d.win = { title: '축하합니다!', name: label, sub: prize ? prize + '의 주인공입니다' : '선물의 주인공입니다', at: now + dur + 900 }; // 이름이 길면 축하 창 없이 명단 화면만
+      applySend(d);
+    },
+    apCheck: function (t) { // 프로그램 화면의 이름을 눌러 체크 — 다시 그리지 않고 표시만 바꾼다
+      var k = nameKey(t.dataset.n); A.apSel = A.apSel || {};
+      if (A.apSel[k]) delete A.apSel[k]; else A.apSel[k] = 1;
+      t.classList.toggle('on', !!A.apSel[k]);
+      var b = X.$('#tool .sv-sel', root); if (b) b.innerHTML = applySelBtn();
     },
     apClear: function () {
       if (!S.stories.length) return toast('지울 신청이 없습니다.');
@@ -1025,6 +1048,12 @@ X.admin = (function () {
     ladderPrize: function (t) { S.ui.ladderPrize = t.value; commit(); },
     storyShowName: function (t) { S.ui.storyShowName = t.checked; commit(); },
     apPrize: function (t) { S.ui.applyPrize = t.value.trim().slice(0, 24); commit(); },
+    apSel: function (t) { // 관리 화면의 체크 칸
+      var k = nameKey(t.dataset.n); A.apSel = A.apSel || {};
+      if (t.checked) A.apSel[k] = 1; else delete A.apSel[k];
+      var row = t.closest('.ap-it'); if (row) row.classList.toggle('on', t.checked);
+      var b = X.$('#tool .sv-sel', root); if (b) b.innerHTML = applySelBtn();
+    },
     sheetAuto: function (t) { if (t.checked && !S.sheetUrl) { t.checked = false; return toast('응답 시트 주소를 적고 [주소 저장]을 먼저 눌러 주세요.', true); } S.sheetAuto = t.checked; commit(); if (t.checked) sheetFetch(true); },
     boxCount: function (t) { S.ui.boxCount = Math.min(20, Math.max(6, parseInt(t.value, 10) || 12)); commit(); },
     boxBlank: function (t) { S.ui.boxBlank = t.value; commit(); },
