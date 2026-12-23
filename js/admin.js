@@ -97,7 +97,7 @@ X.admin = (function () {
     [[38, 42, '#C1121F'], [84, 62, '#EFB9C5'], [130, 62, '#7FA596'], [176, 58, '#8E6BB8'], [222, 76, '#C1121F'], [262, 102, '#F4A38A'], [300, 128, '#7FA596'], [338, 148, '#8E6BB8']].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="7.5" fill="' + c[2] + '"/>'; }).join('') + '</svg>' +
     '<svg class="trees tl" viewBox="0 0 150 120"><path d="M34 16l22 34H44l18 28H48l16 26H4l16-26H6l18-28H12z" fill="#7FA596"/><path d="M104 36l18 28h-10l15 24h-11l13 20H79l13-20H81l15-24H86z" fill="#9DBBAF"/><rect x="30" y="104" width="8" height="14" fill="#6B5A4E"/><rect x="100" y="108" width="7" height="10" fill="#6B5A4E"/></svg>' +
     '<svg class="trees tr" viewBox="0 0 150 120"><path d="M110 10l24 36h-13l19 30h-14l17 28H77l17-28H80l19-30H86z" fill="#7FA596"/><path d="M40 44l16 25h-9l13 21H50l11 16H19l11-16H20l13-21h-9z" fill="#9DBBAF"/><rect x="106" y="104" width="8" height="14" fill="#6B5A4E"/><rect x="36" y="106" width="7" height="12" fill="#6B5A4E"/></svg>';
-  var NAV = [['home', '홈', 'home'], ['d24', '24일 · 성탄 전야', 'moon'], ['d25', '25일 · 성탄절', 'tree'], ['story', '사연함', 'story'], ['wins', '당첨 기록', 'wins'], ['lists', '명단 · 설정', 'lists']];
+  var NAV = [['home', '홈', 'home', '홈'], ['d24', '24일 · 성탄 전야', 'moon', '24일'], ['d25', '25일 · 성탄절', 'tree', '25일'], ['story', '사연함', 'story', '사연함'], ['wins', '당첨 기록', 'wins', '기록'], ['lists', '명단 · 설정', 'lists', '설정']]; // 넷째 값 = 휴대전화 아래 메뉴의 짧은 이름
 
   function progs(day) { return X.PROGS[day || S.day]; }
   function curProg() { if (A.view !== 'stage') return null; var l = progs(); return l.filter(function (p) { return p.id === A.prog; })[0] || l[0]; }
@@ -195,7 +195,7 @@ X.admin = (function () {
   function paintNav() {
     var n = newStories(), el = X.$('#nav', root);
     if (el) el.innerHTML = NAV.map(function (v) {
-      return '<button class="nv' + (A.page === v[0] ? ' on' : '') + '" data-a="go" data-t="' + v[0] + '">' + ic(v[2]) + v[1] + (v[0] === 'story' && n ? '<span class="dot">' + n + '</span>' : '') + '</button>';
+      return '<button class="nv' + (A.page === v[0] ? ' on' : '') + '" data-a="go" data-t="' + v[0] + '">' + ic(v[2]) + '<span class="nl">' + v[1] + '</span><span class="ns">' + v[3] + '</span>' + (v[0] === 'story' && n ? '<span class="dot">' + n + '</span>' : '') + '</button>';
     }).join('');
     var pills = X.$('#pills', root); if (!pills) return;
     var sec = elapsed() / 1000, st = S.timer.running || S.timer.acc > 0, main = progs().filter(function (p) { return !p.extra; }), cur = curProg();
@@ -305,7 +305,7 @@ X.admin = (function () {
   TOOL.home = function () {
     var td = todayDay(), dd = X.DAYS[td], f = A.pgFilter || 'all';
     var h = (S.sample ? '<div class="notice">지금 명단은 <b>예시</b>입니다. [명단 · 설정]에서 실제 기관 · 부서 · 단장 · 신입생 · 선물로 바꿔 주세요.</div>' : '') +
-      '<div class="hero"><div class="s">오늘의 레크리에이션 · ' + e(dd.badge) + '</div><h2>' + e(dd.title) + '</h2><div class="row"><button class="btn btn-primary" data-a="enter" data-d="' + td + '">' + td + '일 시작하기</button></div></div>' +
+      '<div class="hero"><div class="s">오늘의 레크리에이션 · ' + e(dd.badge) + '</div><h2>' + e(dd.title) + '</h2><div class="row"><button class="btn btn-primary" data-a="enter" data-d="' + td + '">' + td + '일 시작하기</button><button class="btn m-only" data-a="openScreen">스크린 창 열기</button></div></div>' +
       '<div class="cats"><button class="cat c1" data-a="enter" data-d="24"><h3>Eve<small>12.24 성탄 전야</small></h3><span class="go">프로그램 5개</span></button>' +
       '<button class="cat sage c2" data-a="enter" data-d="25"><h3>Christmas<small>12.25 성탄절</small></h3><span class="go">프로그램 8개</span></button>' +
       '<button class="cat c3" data-a="go" data-t="story"><h3>Story<small>사연함 ' + S.stories.length + '건</small></h3><span class="go">사연 관리</span></button></div>' +
