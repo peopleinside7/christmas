@@ -2,7 +2,7 @@
    기획서: docs/성탄레크앱_웹앱기획서_v1.0.html 14장 데이터 모델 */
 'use strict';
 var X = window.X = {};
-X.VERSION = 'v0.16.0';
+X.VERSION = 'v0.16.1';
 X.K = { state: 'jsr.state', screen: 'jsr.screen', inbox: 'jsr.inbox', hb: 'jsr.hb', lock: 'jsr.lock' };
 
 X.$ = function (s, r) { return (r || document).querySelector(s); };
@@ -110,7 +110,7 @@ X.defaults = function () {
       { q: '2% 부족한 황금 박사가 "황금"이라며 들고 온 것은?', choices: ['금반지', '배추', '금메달', '황금 향'], answer: 1 },
       { q: '동방박사들은 별을 보고 아기 예수님을 찾아왔다.', choices: ['O', 'X'], answer: 0 }
     ],
-    stories: [], wins: [], usedWords: [],
+    stories: [], wins: [], usedWords: [], applySkip: [],
     ladder: null, box: null,
     timer: { startedAt: 0, acc: 0, running: false },
     ui: { wheelKind: 'org', wheelExcl: true, freeTitle: '자유 룰렛', freeItems: '', ladderKind: 'leader', ladderSel: {}, ladderWinners: 1, ladderPrize: '선물 당첨',

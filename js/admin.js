@@ -480,6 +480,11 @@ X.admin = (function () {
     var won = applyWon(), sel = A.apSel || {};
     return applyUniq().filter(function (n) { var k = nameKey(n); return sel[k] && !won[k]; });
   }
+  function applyWipe() { // 신청을 모두 비운다. 설문 시트에서 온 응답은 표식(id)을 남겨 두어 자동 가져오기로 되돌아오지 않게 한다 — 새로 들어오는 응답만 받는다
+    var skip = S.applySkip || [];
+    S.stories.forEach(function (x) { if (/^f/.test(x.id) && skip.indexOf(x.id) < 0) skip.push(x.id); });
+    S.applySkip = skip.slice(-4000); S.stories = []; A.apSel = {}; X.save(X.K.inbox, []);
+  }
   function applySend(d) { if (!curProg()) d.bg = S.progBg['25:qr'] || 'x_cream'; send('pick', d); paintWins(); paintTool(); paintNav(); paintHead(); }
   function applyBtns() {
     var pool = applyPool().length, qrFirst = A.tool === 'qr' && !S.stories.length;
@@ -626,7 +631,7 @@ X.admin = (function () {
     toast('새 신청 ' + n + '건이 도착했습니다');
     paintNav(); paintHead();
     var ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.type !== 'checkbox' && X.$('#tool', root).contains(ae);
-    if (/^(story|show|qr)$/.test(A.tool) && !A.editStory && !typing) paintTool();
+    if (/^(story|show|qr|home)$/.test(A.tool) && !A.editStory && !typing) paintTool(); // 홈의 「QR선물신청 n명」 카드도 바로 맞춘다
     if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: applyNames() });
   }
 
@@ -652,7 +657,7 @@ X.admin = (function () {
     rows.slice(hasHead ? 1 : 0).forEach(function (r) {
       var name = String(r[col.name] || '').trim(), text = col.text >= 0 ? String(r[col.text] || '').trim() : ''; if (!name) return;
       var id = 'f' + X.sha256((col.ts >= 0 ? r[col.ts] : '') + '|' + name + '|' + text).slice(0, 16);
-      if (S.stories.some(function (x) { return x.id === id; })) return;
+      if (S.stories.some(function (x) { return x.id === id; }) || (S.applySkip || []).indexOf(id) >= 0) return; // 이미 있거나, 리셋으로 지운 응답
       S.stories.unshift({ id: id, name: name.slice(0, 20), text: '', pub: true, interview: false, at: Date.now(), src: src, isNew: src === 'form', pick: false, shown: false, hid: false }); n++;
     });
     if (n) commit();
@@ -698,7 +703,8 @@ X.admin = (function () {
       '<p class="hint" style="margin-top:8px">설문 문항은 <b>이름</b> 하나면 됩니다. 자동 가져오기는 <b>' + SHEET_MS / 1000 + '초 간격</b>이 가장 짧은 값입니다 (설문을 보낸 뒤 여기 뜨기까지 몇 초). 응답 시트를 「링크가 있는 모든 사용자 · 뷰어」로 공유해야 동작하고, 시트 주소창의 주소를 그대로 넣어야 합니다 — 「웹에 게시」 주소는 구글이 5분쯤마다만 갱신합니다. 이 관리자 창이 화면에 보이는 동안 가져옵니다.</p></div>' +
       '<div class="box"><h3>대신 입력 (현장 · 구두 신청)</h3><div class="row"><input class="inp" id="stName" maxlength="20" placeholder="이름" style="flex:1;min-width:160px"><button class="btn" data-a="stAdd">신청 추가</button></div>' +
       '<details style="margin-top:14px"><summary class="hint" style="cursor:pointer">이름 여러 개 붙여넣기</summary><p class="hint" style="margin:8px 0">한 줄에 한 명씩 적거나, 구글 응답 시트에서 줄을 골라 복사해 그대로 붙여넣습니다 (머리글 줄까지 같이 복사하면 「이름」 칸을 정확히 읽습니다). 이미 들어온 신청은 다시 들어가지 않습니다.</p><textarea class="ta" id="stBulk"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="stBulk">붙여넣은 이름 추가</button></div></details>' +
-      '<div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)"><span class="hint">리허설 뒤에 신청 명단을 비울 때</span><span class="sp"></span><button class="btn btn-sm btn-danger" data-a="apClear">신청 모두 지우기</button></div></div>';
+      '<div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)"><span class="hint">리허설 뒤에 신청 명단을 비울 때 (25일 「QR선물신청」의 리셋도 같은 일을 합니다)</span><span class="sp"></span>' +
+      ((S.applySkip || []).length ? '<button class="btn btn-sm" data-a="apUnskip">지운 설문 응답 다시 받기 (' + S.applySkip.length + '건)</button>' : '') + '<button class="btn btn-sm btn-danger" data-a="apClear">신청 모두 지우기</button></div></div>';
   };
 
   /* 퀴즈 */
@@ -780,9 +786,10 @@ X.admin = (function () {
     progReset: function () { // 이 프로그램만 처음 상태로 — 기록이 있을 때만 한 번 묻는다
       var pg = curProg(), day = S.day, kinds = { org: ['org'], dept: ['dept'], draw: ['ticket'], leader: ['leader'], special: ['special'], gift: ['gift'], box: ['box'], qr: ['apply'] }[pg.id] || [];
       function mine(w) { return kinds.indexOf(w.kind) >= 0 && (pg.id === 'gift' || pg.id === 'qr' || w.day === day); }
-      var n = S.wins.filter(mine).length;
+      var n = S.wins.filter(mine).length, m = pg.id === 'qr' ? S.stories.length : 0;
       function go() {
         S.wins = S.wins.filter(function (w) { return !mine(w); });
+        if (pg.id === 'qr') applyWipe(); // 신청 명단 · 새 신청 알림까지 지운다 (사용자 지시 2026-12-24)
         if (pg.tool === 'ladder' && S.ladder && S.ladder.kind === pg.arg) S.ladder = null;
         if (pg.tool === 'word') S.usedWords = [];
         if (pg.tool === 'box') S.box = null;
@@ -792,7 +799,8 @@ X.admin = (function () {
         initScene(pg, true); paintNav(); paintTool(); paintWins();
         toast(pg.label + ' — 처음 상태로 되돌렸습니다');
       }
-      if (n) confirmDlg(pg.label + ' 리셋', '이 프로그램의 당첨 기록 ' + n + '건이 지워지고 처음 상태로 돌아갑니다. 되돌릴 수 없습니다.', '리셋', go, true); else go();
+      if (m) confirmDlg(pg.label + ' 리셋', '신청 ' + m + '건' + (n ? '과 당첨 기록 ' + n + '건' : '') + '이 지워지고 「지금까지 0명 신청」으로 돌아갑니다. 설문 시트에 이미 있는 응답은 다시 들어오지 않고, 이제부터 들어오는 응답만 받습니다.\n실수로 지웠으면 [QR선물신청] 메뉴 맨 아래 [지운 설문 응답 다시 받기]로 되살릴 수 있습니다.', '리셋', go, true);
+      else if (n) confirmDlg(pg.label + ' 리셋', '이 프로그램의 당첨 기록 ' + n + '건이 지워지고 처음 상태로 돌아갑니다. 되돌릴 수 없습니다.', '리셋', go, true); else go();
     },
     panel: function () { S.ui.panelOff = !S.ui.panelOff; commit(); X.$('#stg', root).classList.toggle('nopanel', S.ui.panelOff); fit(); },
     pgFilter: function (t) { A.pgFilter = t.dataset.f; paintTool(); },
@@ -922,7 +930,16 @@ X.admin = (function () {
     },
     apClear: function () {
       if (!S.stories.length) return toast('지울 신청이 없습니다.');
-      confirmDlg('신청 모두 지우기', '신청 ' + S.stories.length + '건이 모두 지워집니다. 당첨 기록은 그대로 남습니다. 응답 시트 자동 가져오기가 켜져 있으면 시트에 남은 응답은 다시 들어옵니다.\n되돌릴 수 없습니다.', '모두 지우기', function () { S.stories = []; commit(); paintTool(); paintNav(); paintHead(); toast('신청을 모두 지웠습니다'); }, true);
+      confirmDlg('신청 모두 지우기', '신청 ' + S.stories.length + '건이 모두 지워집니다. 당첨 기록은 그대로 남습니다. 설문 시트에 이미 있는 응답은 다시 들어오지 않고, 이제부터 들어오는 응답만 받습니다.\n실수로 지웠으면 아래 [지운 설문 응답 다시 받기]로 되살릴 수 있습니다.', '모두 지우기', function () {
+        applyWipe(); commit(); paintTool(); paintNav(); paintHead(); if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: applyNames() }); toast('신청을 모두 지웠습니다');
+      }, true);
+    },
+    apUnskip: function () { // 리셋으로 지운 설문 응답을 다시 받는다 (실수로 지웠을 때)
+      var n = (S.applySkip || []).length; if (!n) return toast('다시 받을 응답이 없습니다.');
+      confirmDlg('지운 설문 응답 다시 받기', '리셋이나 [신청 모두 지우기]로 지운 설문 응답 ' + n + '건을 다시 받습니다. 설문 시트에 남아 있는 응답이 신청 명단에 다시 들어옵니다.', '다시 받기', function () {
+        S.applySkip = []; commit(); paintTool();
+        if (S.sheetUrl) sheetFetch(true); else toast('응답 시트 주소가 없어 자동으로는 들어오지 않습니다. 시트에서 복사해 붙여넣어 주세요.', true);
+      });
     },
     stHide: function (t) { var s = story(t.dataset.id); s.hid = !s.hid; s.isNew = false; commit(); paintTool(); paintNav(); paintHead(); },
     stAdd: function () {
