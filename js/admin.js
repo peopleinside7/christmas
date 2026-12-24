@@ -487,8 +487,8 @@ X.admin = (function () {
   }
   function applySend(d) { if (!curProg()) d.bg = S.progBg['25:qr'] || 'x_cream'; send('pick', d); paintWins(); paintTool(); paintNav(); paintHead(); }
   function applyBtns() {
-    var pool = applyPool().length, qrFirst = A.tool === 'qr' && !S.stories.length;
-    return '<button class="btn btn-lg' + (qrFirst ? ' btn-primary' : '') + '" data-a="stQr">QR코드 보기</button><button class="btn btn-lg' + (qrFirst ? '' : ' btn-primary') + '" data-a="apDraw"' + (pool ? '' : ' disabled') + '>랜덤 추첨</button>';
+    var any = applyNames(), qrFirst = A.tool === 'qr' && !S.stories.length;
+    return '<button class="btn btn-lg' + (qrFirst ? ' btn-primary' : '') + '" data-a="stQr">QR코드 보기</button><button class="btn btn-lg' + (qrFirst ? '' : ' btn-primary') + '" data-a="apDraw"' + (any ? '' : ' disabled') + '>랜덤 추첨</button>';
   }
   function applySelBtn() { var n = apSelNames().length; return '<button class="btn btn-sage" data-a="apPickSel"' + (n ? '' : ' disabled') + '>체크한 사람 당첨' + (n ? ' (' + n + '명)' : '') + '</button><span class="hint">이름을 체크한 뒤 누릅니다</span>'; }
   function storyBox(manage) {
@@ -799,7 +799,7 @@ X.admin = (function () {
         initScene(pg, true); paintNav(); paintTool(); paintWins();
         toast(pg.label + ' — 처음 상태로 되돌렸습니다');
       }
-      if (m) confirmDlg(pg.label + ' 리셋', '신청 ' + m + '건' + (n ? '과 당첨 기록 ' + n + '건' : '') + '이 지워지고 「지금까지 0명 신청」으로 돌아갑니다. 설문 시트에 이미 있는 응답은 다시 들어오지 않고, 이제부터 들어오는 응답만 받습니다.\n실수로 지웠으면 [QR선물신청] 메뉴 맨 아래 [지운 설문 응답 다시 받기]로 되살릴 수 있습니다.', '리셋', go, true);
+      if (m) confirmDlg(pg.label + ' 리셋', '신청 ' + m + '건' + (n ? '과 당첨 기록 ' + n + '건' : '') + '이 지워지고 「지금까지 0명 신청」으로 돌아갑니다. 설문 시트에 이미 있는 응답은 자동으로는 다시 들어오지 않고, 이제부터 들어오는 응답만 받습니다.\n지운 명단을 다시 불러오려면 [시트에서 지금 가져오기]를 누르면 됩니다.', '리셋', go, true);
       else if (n) confirmDlg(pg.label + ' 리셋', '이 프로그램의 당첨 기록 ' + n + '건이 지워지고 처음 상태로 돌아갑니다. 되돌릴 수 없습니다.', '리셋', go, true); else go();
     },
     panel: function () { S.ui.panelOff = !S.ui.panelOff; commit(); X.$('#stg', root).classList.toggle('nopanel', S.ui.panelOff); fit(); },
@@ -901,7 +901,13 @@ X.admin = (function () {
     stQr: function () { try { X.qr.make(joinUrl()); } catch (err) { return toast(err.message, true); } send('qr', { url: joinUrl(), count: applyNames() }); if (!S.joinUrl) toast(stOn() ? 'QR을 띄웠습니다. 구글 설문 주소가 없어 이 QR은 이 PC에서만 신청됩니다 — [QR선물신청]에 설문 주소를 넣어 주세요.' : 'QR을 띄웠습니다. 접수는 닫혀 있습니다.', true); },
     stFilter: function (t) { S.ui.storyFilter = t.dataset.f; commit(); paintTool(); },
     apDraw: function () { // 결과를 먼저 정해 기록하고, 스크린은 그 결과로 가는 연출만 한다. 연달아 눌러도 된다 — 앞사람은 이미 기록됐다
-      var pool = applyPool(); if (!pool.length) return toast(S.stories.length ? '뽑을 사람이 남아 있지 않습니다.' : '아직 신청한 사람이 없습니다.', true);
+      var pool = applyPool();
+      if (!pool.length) { // 신청한 사람이 모두 당첨됐다 → 처음부터 다시 뽑을지 묻는다 (신청 명단은 그대로)
+        var all = applyNames(); if (!all) return toast('아직 신청한 사람이 없습니다.', true);
+        return confirmDlg('모두 당첨됐습니다', '신청한 ' + all + '명이 모두 당첨됐습니다. 선물 추첨의 당첨 기록을 지우고 처음부터 다시 뽑을까요? 신청 명단은 그대로 둡니다.', '다시 뽑기', function () {
+          S.wins = S.wins.filter(function (w) { return w.kind !== 'apply'; }); commit(); paintWins(); ACT.apDraw();
+        });
+      }
       var pz = X.$('#apPrize', root); if (pz) S.ui.applyPrize = pz.value.trim().slice(0, 24);
       var idx = X.rnd(pool.length), who = pool[idx], total = applyNames(), prize = S.ui.applyPrize || '', now = Date.now(), dur = pool.length > 1 ? 3500 : 1200, prev = applyWinList();
       var roll = X.shuffle(pool.filter(function (n, i) { return i !== idx; })).slice(0, 30);
@@ -930,7 +936,7 @@ X.admin = (function () {
     },
     apClear: function () {
       if (!S.stories.length) return toast('지울 신청이 없습니다.');
-      confirmDlg('신청 모두 지우기', '신청 ' + S.stories.length + '건이 모두 지워집니다. 당첨 기록은 그대로 남습니다. 설문 시트에 이미 있는 응답은 다시 들어오지 않고, 이제부터 들어오는 응답만 받습니다.\n실수로 지웠으면 아래 [지운 설문 응답 다시 받기]로 되살릴 수 있습니다.', '모두 지우기', function () {
+      confirmDlg('신청 모두 지우기', '신청 ' + S.stories.length + '건이 모두 지워집니다. 당첨 기록은 그대로 남습니다. 설문 시트에 이미 있는 응답은 자동으로는 다시 들어오지 않고, 이제부터 들어오는 응답만 받습니다.\n지운 명단을 다시 불러오려면 [시트에서 지금 가져오기]를 누르면 됩니다.', '모두 지우기', function () {
         applyWipe(); commit(); paintTool(); paintNav(); paintHead(); if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: applyNames() }); toast('신청을 모두 지웠습니다');
       }, true);
     },
@@ -964,7 +970,10 @@ X.admin = (function () {
       S.joinUrl = f; S.sheetUrl = sh; A.sheetErr = ''; A.sheetOk = 0; A.lastFetch = 0; commit(); paintTool(); toast(sh && S.sheetAuto ? '주소를 저장했습니다 · ' + SHEET_MS / 1000 + '초마다 자동으로 가져옵니다' : '주소를 저장했습니다');
       if (A.live && A.live.scene === 'qr') send('qr', { url: joinUrl(), count: applyNames() });
     },
-    gFetch: function () { sheetFetch(true); },
+    gFetch: function () { // 직접 누른 가져오기는 리셋으로 지운 응답까지 다시 불러온다 (사용자 지시 2026-12-24). 자동 가져오기는 지운 응답을 건너뛴다
+      if ((S.applySkip || []).length) { S.applySkip = []; commit(); }
+      sheetFetch(true);
+    },
 
     qzShow: function (t) { quizSend(+t.dataset.i); },
     qzNext: function () { var cur = A.live && A.live.scene === 'quiz' ? A.live.data.no - 1 : -1; if (cur + 1 >= S.quiz.length) return toast('마지막 문제입니다.', true); quizSend(cur + 1); },
