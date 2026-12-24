@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>사회자 진행표 · 하늘 영광 땅에 평화 Christmas</title>
+<style>
+  :root{--red:#C1121F;--red-d:#8E0D17;--gold:#B8862B;--gold-s:#FFF4D6;--sage:#2F6B5A;--sage-s:#E6F1EC;--ink:#221A1A;--sub:#6B5E5E;--line:#E4D6D6;--cream:#FFFBF5}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:#EFE7E2;color:var(--ink);font-family:"Pretendard","Noto Sans KR","Malgun Gothic","맑은 고딕",sans-serif;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px 10px 4px;font-size:14px;color:var(--sub)}
+  .bar a,.bar button{font:inherit;font-weight:800;color:#fff;background:var(--red);border:0;border-radius:10px;padding:8px 16px;text-decoration:none;cursor:pointer}
+  .bar a.g{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+  /* 한 장 = 4:3. 글자 크기는 장의 너비에 맞춰 함께 커지고 작아진다 */
+  .page{width:min(96vw,calc((100vh - 70px) * 4 / 3),1440px);aspect-ratio:4/3;margin:12px auto 22px;background:var(--cream);border-radius:1.2cqw;box-shadow:0 10px 40px rgba(60,20,20,.18);container-type:inline-size;overflow:hidden;position:relative}
+  .in{position:absolute;inset:0;padding:2.4cqw 2.8cqw 2cqw;display:flex;flex-direction:column;font-size:1.46cqw;line-height:1.36}
+  .top{display:flex;align-items:flex-end;gap:1.6cqw;border-bottom:.35cqw solid var(--red);padding-bottom:1cqw}
+  .day{flex:none;background:var(--red);color:#fff;border-radius:1cqw;padding:.5cqw 1.5cqw;font-size:3.4cqw;font-weight:900;line-height:1.1}
+  .d25 .day{background:var(--sage)} .d25 .top{border-color:var(--sage)}
+  .top h1{margin:0;font-size:2.5cqw;line-height:1.15;font-weight:900}
+  .top h1 small{display:block;font-size:1.3cqw;font-weight:700;color:var(--sub);margin-bottom:.3cqw}
+  .top .url{margin-left:auto;text-align:right;font-size:1.12cqw;color:var(--sub);font-weight:700}
+  .top .url b{display:block;color:var(--ink);font-size:1.22cqw}
+  .how{display:grid;grid-template-columns:repeat(4,1fr);gap:.8cqw;margin:1.1cqw 0 1cqw}
+  .how div{background:#fff;border:.12cqw solid var(--line);border-radius:.9cqw;padding:.7cqw .9cqw;font-size:1.2cqw;line-height:1.32}
+  .how b{display:block;color:var(--red);font-size:1.26cqw;margin-bottom:.15cqw}
+  .d25 .how b{color:var(--sage)}
+  table{width:100%;border-collapse:separate;border-spacing:0 .42cqw;flex:1;table-layout:fixed}
+  th{font-size:1.12cqw;color:var(--sub);text-align:left;font-weight:800;padding:0 .9cqw .1cqw}
+  td{background:#fff;border-top:.12cqw solid var(--line);border-bottom:.12cqw solid var(--line);padding:.62cqw .9cqw;vertical-align:middle}
+  td:first-child{border-left:.12cqw solid var(--line);border-radius:.9cqw 0 0 .9cqw;text-align:center;font-weight:900;font-size:1.9cqw;color:var(--red);padding:.4cqw 0}
+  td:last-child{border-right:.12cqw solid var(--line);border-radius:0 .9cqw .9cqw 0}
+  .d25 td:first-child{color:var(--sage)}
+  td.what{font-weight:800;font-size:1.56cqw}
+  td.what small{display:block;font-weight:600;font-size:1.1cqw;color:var(--sub)}
+  .menu{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:.28cqw 1.15cqw;font-weight:800;font-size:1.42cqw;white-space:nowrap}
+  .menu.same{background:#fff;color:var(--sub);border:.14cqw dashed #B9A9A9}
+  .btn{display:inline-block;background:var(--red);color:#fff;border-radius:.6cqw;padding:.05cqw .75cqw;font-weight:800;white-space:nowrap}
+  .btn.w{background:#fff;color:var(--ink);border:.14cqw solid #B9A9A9}
+  .btn.y{background:#FFD978;color:#3A2A12}
+  .arrow{color:var(--sub);font-weight:800;margin:0 .15cqw}
+  tr.spare td{background:var(--gold-s);border-color:#EAD9A6}
+  tr.spare td:first-child{color:var(--gold);font-size:1.15cqw}
+  tr.star td{background:var(--sage-s);border-color:#C5DDD2}
+  tr.star td:first-child{font-size:1.7cqw}
+  .foot{display:flex;gap:1cqw;align-items:center;margin-top:.7cqw;font-size:1.14cqw;color:var(--sub)}
+  .foot b{color:var(--red-d)}
+  .foot .sp{margin-left:auto;white-space:nowrap}
+  @media print{
+    @page{size:280mm 210mm;margin:0}
+    body{background:#fff}
+    .bar{display:none}
+    .page{width:280mm;height:210mm;aspect-ratio:auto;margin:0;border-radius:0;box-shadow:none;break-after:page;page-break-after:always}
+  }
+</style>
+</head>
+<body>
+<div class="bar"><span>사회자 진행표 — 4:3 한 장씩 (24일 · 25일)</span><button type="button" onclick="window.print()">인쇄 / PDF 저장</button><a class="g" href="admin.html">관리자 화면</a><a class="g" href="manual.html">방송팀 사용 설명서</a></div>
+
+<!-- ───────── 12월 24일 ───────── -->
+<section class="page d24"><div class="in">
+  <div class="top">
+    <div class="day">12.24</div>
+    <h1><small>하늘 영광 땅에 평화 Christmas · 사회자 진행표</small>성탄 전야 레크리에이션 (15분)</h1>
+    <div class="url">관리자 주소<b>christmas316aa117aa.vercel.app/admin.html</b></div>
+  </div>
+  <div class="how">
+    <div><b>① 들어가기</b>관리자 → 왼쪽 메뉴 <span class="btn w">24일 · 성탄 전야</span></div>
+    <div><b>② 순서 넘기기</b>가운데 위 <span class="menu">메뉴</span>를 누르면 그 화면이 스크린에 바로 뜹니다</div>
+    <div><b>③ 빨간 큰 단추</b>지금 누를 것입니다. 키보드 <span class="btn w">스페이스</span>로도 눌립니다</div>
+    <div><b>④ 당첨 화면 닫기</b>오른쪽 위 노란 <span class="btn y">발표 닫기</span></div>
+  </div>
+  <table>
+    <colgroup><col style="width:5%"><col style="width:25%"><col style="width:17%"><col style="width:53%"></colgroup>
+    <tr><th></th><th>진행</th><th>가운데 위 메뉴</th><th>누르는 것</th></tr>
+    <tr><td>1</td><td class="what">영상 · 버진로드 등장<small>영상은 방송팀이 틉니다</small></td><td><span class="menu">오프닝</span></td><td>메뉴를 누르면 타이틀 화면이 뜹니다. 더 누를 것 없음</td></tr>
+    <tr><td>2</td><td class="what">만담 · 예물 공개</td><td><span class="menu same">오프닝 그대로</span></td><td>누를 것 없음</td></tr>
+    <tr><td>3</td><td class="what">목동 회원 인터뷰 2명</td><td><span class="menu same">오프닝 그대로</span></td><td>누를 것 없음</td></tr>
+    <tr><td>4</td><td class="what">기관 룰렛 <small>선물 1개</small></td><td><span class="menu">기관 룰렛</span></td><td><span class="btn">돌리기</span><span class="arrow">→</span>약 6초 뒤 당첨 화면<span class="arrow">→</span><span class="btn y">발표 닫기</span></td></tr>
+    <tr><td>5</td><td class="what">부서 룰렛 <small>선물 1개</small></td><td><span class="menu">부서 룰렛</span></td><td><span class="btn">돌리기</span><span class="arrow">→</span>당첨 화면<span class="arrow">→</span><span class="btn y">발표 닫기</span></td></tr>
+    <tr><td>6</td><td class="what">개인 룰렛 선물 <small>행운권 번호 10개</small></td><td><span class="menu">행운번호</span></td><td><span class="btn">추첨</span>을 한 번에 한 번호씩 <b>10번</b>. 자리에 없으면 <span class="btn w">부재 — 다시 뽑기</span></td></tr>
+    <tr><td>7</td><td class="what">성탄절 행사 예고</td><td><span class="menu">예고</span></td><td>메뉴를 누르면 「내일 성탄절을 기대해 주세요!」 화면이 뜹니다</td></tr>
+    <tr class="spare"><td>예비</td><td class="what">퀴즈</td><td><span class="menu">퀴즈</span></td><td>문제 <span class="btn w">띄우기</span><span class="arrow">→</span><span class="btn w">초읽기 10초</span><span class="arrow">→</span><span class="btn">정답 공개</span><span class="arrow">→</span>다음 문제</td></tr>
+    <tr class="spare"><td>예비</td><td class="what">선물상자 뽑기</td><td><span class="menu">선물상자</span></td><td><span class="btn">판 만들기</span><span class="arrow">→</span>회중이 고른 <b>번호 단추</b>를 누르면 그 상자가 열립니다</td></tr>
+  </table>
+  <div class="foot"><span><b>잘못 뽑았을 때</b> 오른쪽 위 집 모양(홈) → 당첨 기록 → 그 줄의 「무효」. 행운번호는 무효로 해도 같은 번호가 다시 나오지 않습니다.</span><span class="sp">예비 순서는 시간이 남을 때만</span></div>
+</div></section>
+
+<!-- ───────── 12월 25일 ───────── -->
+<section class="page d25"><div class="in">
+  <div class="top">
+    <div class="day">12.25</div>
+    <h1><small>하늘 영광 땅에 평화 Christmas · 사회자 진행표</small>성탄절 레크리에이션 (15분)</h1>
+    <div class="url">관리자 주소<b>christmas316aa117aa.vercel.app/admin.html</b></div>
+  </div>
+  <div class="how">
+    <div><b>① 들어가기</b>관리자 → 왼쪽 메뉴 <span class="btn w">25일 · 성탄절</span></div>
+    <div><b>② 순서 넘기기</b>가운데 위 <span class="menu">메뉴</span>를 누르면 그 화면이 스크린에 바로 뜹니다</div>
+    <div><b>③ 빨간 큰 단추</b>지금 누를 것입니다. 키보드 <span class="btn w">스페이스</span>로도 눌립니다</div>
+    <div><b>④ 당첨 화면 닫기</b>오른쪽 위 노란 <span class="btn y">발표 닫기</span></div>
+  </div>
+  <table>
+    <colgroup><col style="width:5%"><col style="width:25%"><col style="width:17%"><col style="width:53%"></colgroup>
+    <tr><th></th><th>진행</th><th>가운데 위 메뉴</th><th>누르는 것</th></tr>
+    <tr><td>1</td><td class="what">영상 · 무대 우측에서 등장<small>영상은 방송팀이 틉니다</small></td><td><span class="menu">오프닝</span></td><td>메뉴를 누르면 타이틀 화면이 뜹니다. 더 누를 것 없음</td></tr>
+    <tr><td>2</td><td class="what">QR 선물 신청 안내<small>회중이 QR을 찍고 이름을 적습니다</small></td><td><span class="menu">QR선물신청</span></td><td>메뉴를 누르면 QR 화면이 뜹니다. 다른 화면에서 다시 띄울 때는 <span class="btn w">QR코드 보기</span></td></tr>
+    <tr><td>3</td><td class="what">제시어 자기소개<small>부서단장</small></td><td><span class="menu">제시어</span></td><td><span class="btn">랜덤 제시어</span> 또는 단어를 직접 누름. 다음 사람 앞에 <span class="btn w">가리기</span></td></tr>
+    <tr><td>4</td><td class="what">단장 사다리</td><td><span class="menu">단장 사다리</span></td><td>참석자만 체크<span class="arrow">→</span><span class="btn">사다리 만들기</span><span class="arrow">→</span><span class="btn">전체 공개</span> (또는 이름을 한 명씩 누름)</td></tr>
+    <tr><td>5</td><td class="what">초대손님 선물<small>또는 특별선물 사다리</small></td><td><span class="menu">초대손님 선물</span></td><td>받을 사람 고르기<span class="arrow">→</span><span class="btn">돌리기</span><span class="arrow">→</span><span class="btn y">발표 닫기</span><span class="arrow">→</span>다음 사람.<br>사다리로 할 때는 <span class="menu">특별선물 사다리</span> <span class="btn">사다리 만들기</span><span class="arrow">→</span><span class="btn">전체 공개</span></td></tr>
+    <tr><td>6</td><td class="what">퀴즈</td><td><span class="menu">퀴즈</span></td><td>문제 <span class="btn w">띄우기</span><span class="arrow">→</span><span class="btn w">초읽기 10초</span><span class="arrow">→</span><span class="btn">정답 공개</span><span class="arrow">→</span>다음 문제</td></tr>
+    <tr class="star"><td>★</td><td class="what">QR 선물 추첨<small>신청이 모인 뒤, 원하는 순서에</small></td><td><span class="menu">QR선물신청</span></td><td><span class="btn">랜덤 추첨</span>을 선물 수만큼 (같은 이름은 다시 안 나옴). 직접 정할 때는 이름 체크<span class="arrow">→</span><span class="btn w">체크한 사람 당첨</span></td></tr>
+    <tr><td>7</td><td class="what">엔딩</td><td><span class="menu">엔딩</span></td><td>메뉴를 누르면 「Merry Christmas!」 화면이 뜹니다</td></tr>
+    <tr class="spare"><td>예비</td><td class="what">선물상자 뽑기</td><td><span class="menu">선물상자</span></td><td><span class="btn">판 만들기</span><span class="arrow">→</span>회중이 고른 <b>번호 단추</b>를 누르면 그 상자가 열립니다</td></tr>
+  </table>
+  <div class="foot"><span><b>주의</b> QR선물신청의 「리셋」은 신청 명단까지 지웁니다 — 행사 중에는 누르지 마세요. <b>잘못 뽑았을 때</b> 홈 → 당첨 기록 → 「무효」.</span><span class="sp">예비 순서는 시간이 남을 때만</span></div>
+</div></section>
+</body>
+</html>
